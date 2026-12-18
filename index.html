@@ -2,1113 +2,1198 @@
 <html lang="ms" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="AI Trade Pilot">
-    <title>AI Trade Pilot • XAUUSD 3-TF</title>
-    <!-- Tailwind CSS -->
+    <meta name="theme-color" content="#090d16">
+    <title>AI Trade Pilot — HFM Cent XAUUSD</title>
+
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- TradingView Widget -->
-    <script src="https://s3.tradingview.com/tv.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        terminal: {
-                            bg: '#09090b',
-                            card: '#18181b',
-                            border: '#27272a',
-                            input: '#020617',
-                            muted: '#a1a1aa'
-                        }
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
                     }
                 }
             }
         };
     </script>
+
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
     <style>
-        body {
-            background-color: #020617;
-            color: #f4f4f5;
+        html, body {
+            background-color: #090d16;
+            color: #f1f5f9;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior-y: none;
         }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @keyframes livePulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.92); }
+        /* iPhone Safe Area Insets */
+        .safe-top {
+            padding-top: max(0.75rem, env(safe-area-inset-top));
         }
-        .live-dot { animation: livePulse 2s infinite; }
-        .tab-content { display: none; animation: fadeIn 0.2s ease-out; }
-        .tab-content.active { display: block; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
+        .safe-bottom {
+            padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
         }
-        .bottom-nav {
-            background: rgba(9, 9, 11, 0.94);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 999px;
         }
     </style>
 </head>
-<body class="font-sans antialiased min-h-screen flex justify-center bg-slate-950">
+<body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
 
-    <!-- Mobile App Shell -->
-    <div class="w-full max-w-md bg-terminal-bg min-h-screen flex flex-col relative shadow-2xl border-x border-terminal-border/80">
+    <!-- Main Container -->
+    <div class="max-w-lg mx-auto min-h-screen flex flex-col safe-top safe-bottom px-3.5 gap-3.5">
 
-        <!-- Sticky Header -->
-        <header class="sticky top-0 z-30 bg-terminal-bg/95 backdrop-blur-md border-b border-terminal-border px-4 py-3 flex items-center justify-between">
+        <!-- Header -->
+        <header class="flex items-center justify-between pt-1 pb-1">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-900/30">
-                    <i data-lucide="radar" class="w-5 h-5 text-zinc-950"></i>
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-bolt text-slate-950 text-base"></i>
                 </div>
                 <div>
-                    <div class="flex items-center gap-1.5">
-                        <h1 class="text-base font-extrabold tracking-tight text-white leading-none">AI Trade Pilot</h1>
-                        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-400 text-[9px] font-mono font-bold">3-TF</span>
-                    </div>
-                    <p class="text-[11px] text-terminal-muted mt-0.5 font-medium">HFM Cent • XAUUSD • Safari PWA</p>
+                    <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">AI Trade Pilot</h1>
+                    <p class="text-[11px] text-slate-400 font-medium">XAUUSD • HFM Cent (USC) • 3-TF</p>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-terminal-card border border-terminal-border text-[11px] font-semibold">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot" id="sessionDot"></span>
-                <span id="sessionText" class="text-emerald-400">Asian</span>
+            <div class="flex items-center gap-2">
+                <span id="headerStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80">
+                    <span id="headerStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                    <span id="headerStatusText">Idle</span>
+                </span>
             </div>
         </header>
 
-        <!-- Error / Diagnostic Banner -->
-        <div id="diagBanner" class="hidden mx-3.5 mt-3 rounded-xl border border-rose-500/50 bg-rose-950/70 px-3 py-2 text-[11px] text-rose-200 flex items-start justify-between gap-2">
-            <div class="flex items-start gap-2">
-                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
-                <span id="diagBannerText">Diagnostik ralat.</span>
-            </div>
-            <button type="button" id="dismissDiagBtn" class="text-rose-300 hover:text-white font-bold text-xs">✕</button>
-        </div>
-
-        <!-- Toast -->
-        <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm hidden">
-            <div id="toastInner" class="px-4 py-3 rounded-xl shadow-2xl border text-xs font-semibold flex items-center gap-2"></div>
-        </div>
-
-        <!-- Main Scrollable Content -->
-        <main class="flex-1 overflow-y-auto pb-24 px-3.5 pt-3">
-
-            <!-- TAB 1: LIVE & 3-TF SIGNAL -->
-            <section id="tab-live" class="tab-content active space-y-3.5">
-
-                <!-- Status Bar -->
-                <div class="flex items-center justify-between bg-terminal-card border border-terminal-border rounded-xl px-3 py-2 text-[11px]">
-                    <div class="flex items-center gap-2">
-                        <span class="text-amber-400 font-bold flex items-center gap-1">
-                            <i data-lucide="layers" class="w-3.5 h-3.5"></i> Confluence:
-                        </span>
-                        <span id="activeTfBadge" class="font-mono font-bold text-white">H4 + H1 + M15</span>
-                    </div>
-                    <span id="mytClock" class="font-mono text-terminal-muted">--:-- MYT</span>
-                </div>
-
-                <!-- TradingView Chart Card -->
-                <div class="bg-terminal-card border border-terminal-border rounded-2xl overflow-hidden shadow-lg">
-                    <div class="flex items-center justify-between gap-2 px-3 py-2 border-b border-terminal-border bg-zinc-900/80">
-                        <span class="text-[11px] font-mono font-bold text-amber-400">OANDA:XAUUSD</span>
-                        <div class="flex items-center gap-1" id="tfSwitcher">
-                            <button type="button" data-tf="240" data-label="H4" class="tf-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border border-transparent text-terminal-muted hover:text-white transition-all">H4</button>
-                            <button type="button" data-tf="60" data-label="H1" class="tf-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border border-transparent text-terminal-muted hover:text-white transition-all">H1</button>
-                            <button type="button" data-tf="15" data-label="M15" class="tf-btn active px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border border-amber-500/50 bg-amber-500/15 text-amber-400 transition-all">M15</button>
-                        </div>
-                    </div>
-                    <div class="w-full h-[270px] bg-slate-950 relative">
-                        <div id="tv_chart_container" class="w-full h-full"></div>
-                    </div>
-                    <div class="px-3 py-2 bg-zinc-950/70 border-t border-terminal-border text-[10px] text-terminal-muted leading-snug">
-                        Nota: Widget TradingView ialah <strong class="text-zinc-300">cross-origin iframe</strong>; analisis OHLC 3-TF datang daripada <strong class="text-amber-400">Twelve Data API</strong> atau mod rujukan selamat (bukan baca piksel carta).
-                    </div>
-                </div>
-
-                <!-- API Settings Drawer -->
-                <div class="bg-terminal-card border border-terminal-border rounded-2xl overflow-hidden">
-                    <button type="button" id="toggleApiDrawer" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-gray-300 hover:bg-zinc-800/50 transition-colors">
-                        <span class="flex items-center gap-2">
-                            <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400"></i>
-                            Tetapan API (Twelve Data OHLC)
-                        </span>
-                        <span id="apiKeyStateLabel" class="text-[10px] font-mono text-amber-400 flex items-center gap-1">
-                            Tiada Key <i data-lucide="chevron-down" id="apiChevron" class="w-3.5 h-3.5 transition-transform"></i>
-                        </span>
-                    </button>
-                    <div id="apiDrawerBody" class="hidden px-3.5 pb-3.5 pt-2 border-t border-terminal-border space-y-2.5">
-                        <p class="text-[11px] text-terminal-muted leading-relaxed">
-                            Masukkan API Key <strong class="text-white">Twelve Data</strong> untuk menarik OHLC <span class="font-mono text-amber-400">4h</span>, <span class="font-mono text-amber-400">1h</span>, dan <span class="font-mono text-amber-400">15min</span> bagi <span class="font-mono text-white">XAU/USD</span>. Disimpan secara tempatan di <span class="font-mono">localStorage</span> Safari.
-                        </p>
-                        <div class="flex gap-2">
-                            <input type="password" id="twelveApiKey" placeholder="Twelve Data API Key..."
-                                class="flex-1 bg-terminal-input border border-terminal-border rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
-                            <button type="button" id="saveApiKeyBtn" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs shrink-0">
-                                Simpan
-                            </button>
-                            <button type="button" id="clearApiKeyBtn" class="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold text-xs shrink-0">
-                                Padam
-                            </button>
-                        </div>
-                        <div class="flex items-center justify-between pt-1">
-                            <label class="flex items-center gap-2 text-[11px] text-amber-300 font-medium cursor-pointer">
-                                <input type="checkbox" id="simDemoToggle" class="rounded border-zinc-600 bg-zinc-900 text-amber-500 focus:ring-amber-500">
-                                <span>Simulated Demo (Non-Live / Bukan untuk entry sebenar)</span>
-                            </label>
-                        </div>
-                        <p id="apiDiagText" class="text-[10px] font-mono text-terminal-muted"></p>
-                    </div>
-                </div>
-
-                <!-- Controls & Auto-Scan Panel -->
-                <div class="bg-terminal-card border border-terminal-border rounded-2xl p-4 space-y-3 shadow-lg">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
-                            <i data-lucide="scan-line" class="w-4 h-4 text-amber-400"></i>
-                            Auto-Scan 3-TF Confluence
-                        </h2>
-                        <span id="modeBadge" class="px-2 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-300 text-[10px] font-mono font-bold">
-                            SAFE WAIT
-                        </span>
-                    </div>
-
-                    <!-- Account & Risk Inputs -->
-                    <div class="grid grid-cols-3 gap-2">
-                        <div>
-                            <label for="scanBalanceUsc" class="block text-[10px] text-terminal-muted mb-1">Balance (USC)</label>
-                            <input type="number" id="scanBalanceUsc" value="1000" min="1" step="any"
-                                class="w-full bg-terminal-input border border-terminal-border rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div>
-                            <label for="scanRiskPct" class="block text-[10px] text-terminal-muted mb-1">Base Risk (%)</label>
-                            <input type="number" id="scanRiskPct" value="2" min="0.1" max="10" step="0.5"
-                                class="w-full bg-terminal-input border border-terminal-border rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div>
-                            <label for="scanSlPips" class="block text-[10px] text-terminal-muted mb-1">SL (Pips)</label>
-                            <input type="number" id="scanSlPips" value="30" min="1" step="1"
-                                class="w-full bg-terminal-input border border-terminal-border rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-amber-500">
-                        </div>
-                    </div>
-
-                    <!-- Guard Toggles -->
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="strictGuardBtn" class="flex items-center justify-between bg-terminal-input border border-amber-500/50 rounded-xl px-3 py-2 text-left">
-                            <div>
-                                <p class="text-[11px] font-bold text-white">Strict Guard</p>
-                                <p id="strictGuardSub" class="text-[10px] text-amber-400 font-mono">ON (A+ only)</p>
-                            </div>
-                            <span id="strictGuardPill" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono font-bold">ON</span>
-                        </button>
-
-                        <button type="button" id="newsGuardToggleBtn" class="flex items-center justify-between bg-terminal-input border border-emerald-500/40 rounded-xl px-3 py-2 text-left">
-                            <div>
-                                <p class="text-[11px] font-bold text-white">News Guard</p>
-                                <p id="newsGuardSub" class="text-[10px] text-emerald-400 font-mono">ACTIVE</p>
-                            </div>
-                            <span id="newsGuardPill" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">ON</span>
-                        </button>
-                    </div>
-
-                    <!-- Manual High-Impact News Lock -->
-                    <label class="flex items-center justify-between bg-terminal-input border border-terminal-border rounded-xl px-3 py-2 cursor-pointer">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="shield-alert" class="w-4 h-4 text-rose-400 shrink-0"></i>
-                            <div>
-                                <p class="text-[11px] font-bold text-white">Manual High-Impact News Lock</p>
-                                <p class="text-[10px] text-terminal-muted">Kunci entry (paksa WAIT) semasa CPI / NFP / FOMC</p>
-                            </div>
-                        </div>
-                        <input type="checkbox" id="manualNewsLock" class="w-4 h-4 rounded border-zinc-600 bg-zinc-900 text-rose-500 focus:ring-rose-500">
-                    </label>
-
-                    <!-- Sentinel Mode (5-min localStorage nextScanAt) -->
-                    <div class="flex items-center justify-between bg-terminal-input border border-terminal-border rounded-xl px-3 py-2.5">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="bell-ring" class="w-4 h-4 text-sky-400"></i>
-                            <div>
-                                <p class="text-[11px] font-bold text-white leading-tight">Sentinel Mode (5m • nextScanAt)</p>
-                                <p id="sentinelStatus" class="text-[10px] text-terminal-muted font-mono">OFF • Manual</p>
-                            </div>
-                        </div>
-                        <button type="button" id="toggleSentinelBtn" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 border border-zinc-700 text-gray-300">
-                            OFF
-                        </button>
-                    </div>
-
-                    <!-- Scan Button -->
-                    <button type="button" id="analyzeBtn"
-                        class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 active:scale-[0.98] text-zinc-950 font-extrabold text-sm shadow-lg shadow-amber-900/30 flex items-center justify-center gap-2 transition-all">
-                        <i data-lucide="radar" class="w-4 h-4"></i>
-                        <span id="analyzeBtnText">Auto-Scan 3-TF Sekarang</span>
-                    </button>
-                </div>
-
-                <!-- Loading Card -->
-                <div id="loadingCard" class="hidden bg-terminal-card border border-terminal-border rounded-2xl p-5 text-center space-y-2.5">
-                    <div class="w-9 h-9 mx-auto rounded-full border-4 border-amber-500/20 border-t-amber-400 animate-spin"></div>
-                    <p class="text-xs font-bold text-white">Mengimbas H4 (4h), H1 (1h) & M15 (15min)...</p>
-                    <p class="text-[10px] text-terminal-muted font-mono">AbortController timeout: 15s</p>
-                </div>
-
-                <!-- Result Card -->
-                <div id="resultCard" class="hidden space-y-3"></div>
-            </section>
-
-            <!-- TAB 2: KALKULATOR HFM CENT -->
-            <section id="tab-calc" class="tab-content space-y-4">
-                <div class="bg-terminal-card border border-terminal-border rounded-2xl p-4 space-y-4 shadow-lg">
-                    <div class="flex items-center gap-2.5 border-b border-terminal-border pb-3">
-                        <div class="p-2 rounded-xl bg-amber-500/15 text-amber-400">
-                            <i data-lucide="calculator" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-sm font-bold text-white">Kalkulator Lot HFM Cent (XAUUSD)</h2>
-                            <p class="text-[11px] text-terminal-muted">Dilaraskan mengikut <span class="font-mono">riskScale</span> keputusan 3-TF</p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[11px] text-terminal-muted mb-1">Balance (USC)</label>
-                            <input type="number" id="calcBalanceUsc" value="1000" step="any"
-                                class="w-full bg-terminal-input border border-terminal-border rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-white">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-terminal-muted mb-1">Risk per Trade (%)</label>
-                            <input type="number" id="calcRiskPct" value="2" step="0.5"
-                                class="w-full bg-terminal-input border border-terminal-border rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-white">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[11px] text-terminal-muted mb-1">SL Distance (Pips)</label>
-                            <input type="number" id="calcSlPips" value="30" step="1"
-                                class="w-full bg-terminal-input border border-terminal-border rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-white">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-terminal-muted mb-1">Risk Scale (3-TF)</label>
-                            <select id="calcRiskScale" class="w-full bg-terminal-input border border-terminal-border rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-amber-400">
-                                <option value="1">1.0x (Grade A+)</option>
-                                <option value="0.5">0.5x (Grade B)</option>
-                                <option value="0" selected>0.0x (WAIT)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="bg-terminal-input border border-terminal-border rounded-xl p-4 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs text-terminal-muted">Cadangan Lot (Cent)</span>
-                            <span id="calcLotOut" class="text-2xl font-mono font-extrabold text-amber-400">0.00</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-3 text-xs font-mono pt-2 border-t border-terminal-border">
-                            <div>
-                                <p class="text-[10px] text-terminal-muted">Risiko Efektif</p>
-                                <p id="calcRiskUscOut" class="font-bold text-rose-400">0.00 USC</p>
-                            </div>
-                            <div>
-                                <p class="text-[10px] text-terminal-muted">Anggaran SL (USD)</p>
-                                <p id="calcSlUsdOut" class="font-bold text-white">$0.00</p>
-                            </div>
-                        </div>
-                        <p id="calcFormulaNote" class="text-[10px] text-terminal-muted leading-relaxed"></p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- TAB 3: JURNAL AI -->
-            <section id="tab-journal" class="tab-content space-y-3.5">
-                <div class="grid grid-cols-3 gap-2">
-                    <div class="bg-terminal-card border border-terminal-border rounded-2xl p-3 text-center">
-                        <p class="text-[10px] text-terminal-muted">Log</p>
-                        <p id="jStatTotal" class="text-base font-mono font-extrabold text-white">0</p>
-                    </div>
-                    <div class="bg-terminal-card border border-terminal-border rounded-2xl p-3 text-center">
-                        <p class="text-[10px] text-terminal-muted">Win Rate</p>
-                        <p id="jStatWr" class="text-base font-mono font-extrabold text-emerald-400">0%</p>
-                    </div>
-                    <div class="bg-terminal-card border border-terminal-border rounded-2xl p-3 text-center">
-                        <p class="text-[10px] text-terminal-muted">W / L</p>
-                        <p id="jStatWL" class="text-xs font-mono font-bold text-zinc-200 mt-1.5">0 / 0</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between">
-                    <h3 class="text-xs font-bold text-zinc-300">Rekod Imbasan & Trade (localStorage)</h3>
-                    <button type="button" id="clearJournalBtn" class="text-[11px] text-rose-400 font-semibold hover:underline">Padam Semua</button>
-                </div>
-                <div id="journalList" class="space-y-2.5"></div>
-            </section>
-
-        </main>
-
-        <!-- Bottom Navigation -->
-        <nav class="bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md border-t border-terminal-border px-4 py-2 flex items-center justify-around z-30">
-            <button type="button" data-tab="live" class="nav-btn active flex flex-col items-center gap-1 py-1 px-4 text-amber-400">
-                <i data-lucide="radar" class="w-5 h-5"></i>
-                <span class="text-[10px] font-bold">3-TF Live</span>
+        <!-- Primary Navigation Tabs -->
+        <nav class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900/90 rounded-2xl border border-slate-800">
+            <button id="tabBtnScanner" type="button" class="py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-radar"></i>
+                <span>Scanner & Chart</span>
             </button>
-            <button type="button" data-tab="calc" class="nav-btn flex flex-col items-center gap-1 py-1 px-4 text-terminal-muted hover:text-white">
-                <i data-lucide="calculator" class="w-5 h-5"></i>
-                <span class="text-[10px] font-semibold">Lot Cent</span>
-            </button>
-            <button type="button" data-tab="journal" class="nav-btn flex flex-col items-center gap-1 py-1 px-4 text-terminal-muted hover:text-white">
-                <i data-lucide="book-open" class="w-5 h-5"></i>
-                <span class="text-[10px] font-semibold">Jurnal</span>
+            <button id="tabBtnJournal" type="button" class="py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-book-open"></i>
+                <span>AI Journal</span>
+                <span id="journalCountBadge" class="px-1.5 py-0.5 text-[9px] rounded-full bg-slate-800 text-slate-300 font-mono">0</span>
             </button>
         </nav>
+
+        <!-- Toast Notification Box (No alert/confirm) -->
+        <div id="toastBox" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm px-3.5 py-2.5 rounded-xl text-xs font-semibold shadow-2xl border transition-all flex items-center gap-2">
+            <i id="toastIcon" class="fa-solid fa-circle-info"></i>
+            <span id="toastText" class="flex-1">Status dikemas kini</span>
+        </div>
+
+        <!-- TAB 1: SCANNER & CHART -->
+        <main id="panelScanner" class="flex flex-col gap-3.5">
+
+            <!-- Embedded TradingView Chart Card -->
+            <section class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+                <div class="flex items-center justify-between px-3 py-2 border-b border-slate-800/80">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-white">OANDA:XAUUSD</span>
+                        <span id="chartTfLabel" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-amber-400">M15</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" data-tf="15" class="tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition">M15</button>
+                        <button type="button" data-tf="60" class="tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">H1</button>
+                        <button type="button" data-tf="240" class="tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">H4</button>
+                    </div>
+                </div>
+                <div class="w-full h-[250px] sm:h-[300px] bg-slate-950 relative">
+                    <div id="tvChartContainer" class="w-full h-full"></div>
+                </div>
+            </section>
+
+            <!-- Decision & 3-TF Confluence Card -->
+            <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Keputusan 3-TF Confluence</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <h2 id="signalAction" class="text-2xl font-extrabold tracking-tight text-slate-300">WAIT</h2>
+                            <span id="signalGradeBadge" class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold font-mono bg-slate-800 text-slate-300 border border-slate-700">—</span>
+                        </div>
+                        <p id="signalReason" class="text-[11px] text-slate-400 mt-1">Tekan Auto-Scan untuk membaca H4 + H1 + M15.</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p class="text-[10px] text-slate-400 font-medium">Spot Price</p>
+                        <p id="spotPriceDisplay" class="text-base font-extrabold font-mono text-white">—</p>
+                        <p id="lastScanTime" class="text-[10px] font-mono text-slate-500 mt-0.5">Belum scan</p>
+                    </div>
+                </div>
+
+                <!-- 3-TF Alignment Pills -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-center">
+                        <p class="text-[10px] font-bold text-slate-400">H4 (Macro)</p>
+                        <p id="tfH4Status" class="text-xs font-extrabold font-mono text-slate-300 mt-0.5">—</p>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-center">
+                        <p class="text-[10px] font-bold text-slate-400">H1 (Bias)</p>
+                        <p id="tfH1Status" class="text-xs font-extrabold font-mono text-slate-300 mt-0.5">—</p>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-center">
+                        <p class="text-[10px] font-bold text-slate-400">M15 (Trigger)</p>
+                        <p id="tfM15Status" class="text-xs font-extrabold font-mono text-slate-300 mt-0.5">—</p>
+                    </div>
+                </div>
+
+                <!-- Automatic SL / TP1 / TP2 Levels -->
+                <div class="grid grid-cols-3 gap-2 pt-0.5">
+                    <div class="bg-rose-500/10 border border-rose-500/25 rounded-xl p-2 text-center">
+                        <p class="text-[10px] font-semibold text-rose-300">SL (Stop Loss)</p>
+                        <p id="levelSL" class="text-xs font-extrabold font-mono text-rose-400 mt-0.5">—</p>
+                    </div>
+                    <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-2 text-center">
+                        <p class="text-[10px] font-semibold text-emerald-300">TP1 (1:1.5)</p>
+                        <p id="levelTP1" class="text-xs font-extrabold font-mono text-emerald-400 mt-0.5">—</p>
+                    </div>
+                    <div class="bg-cyan-500/10 border border-cyan-500/25 rounded-xl p-2 text-center">
+                        <p class="text-[10px] font-semibold text-cyan-300">TP2 (1:2.5)</p>
+                        <p id="levelTP2" class="text-xs font-extrabold font-mono text-cyan-400 mt-0.5">—</p>
+                    </div>
+                </div>
+
+                <!-- Primary Action Buttons -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button id="btnAutoScan" type="button" class="py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition">
+                        <i id="scanBtnIcon" class="fa-solid fa-magnifying-glass-chart"></i>
+                        <span id="scanBtnText">Auto-Scan Now</span>
+                    </button>
+                    <button id="btnSentinelToggle" type="button" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-200 font-bold text-xs border border-slate-700 flex items-center justify-center gap-2 transition">
+                        <i id="sentinelIcon" class="fa-solid fa-shield-halved text-slate-400"></i>
+                        <span id="sentinelText">Sentinel: OFF</span>
+                    </button>
+                </div>
+
+                <!-- Sentinel Countdown Bar -->
+                <div id="sentinelBar" class="hidden flex items-center justify-between text-[11px] bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2 text-amber-300">
+                    <span class="flex items-center gap-1.5 font-medium">
+                        <i class="fa-regular fa-clock"></i> Auto-scan seterusnya (5m):
+                    </span>
+                    <span id="sentinelCountdown" class="font-mono font-extrabold">05:00</span>
+                </div>
+            </section>
+
+            <!-- Guards & Quick Controls Card -->
+            <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders text-amber-400"></i> Risk & Guard Controls
+                    </h3>
+                    <span id="riskScaleBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Risk Scale: 0%</span>
+                </div>
+
+                <!-- Toggle Rows -->
+                <div class="grid grid-cols-1 gap-2">
+                    <button id="btnNewsGuard" type="button" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 active:scale-[0.99] transition">
+                        <div class="flex items-center gap-2.5 text-left">
+                            <i class="fa-solid fa-newspaper text-rose-400 w-4 text-center"></i>
+                            <div>
+                                <p class="text-xs font-semibold text-white">News Guard</p>
+                                <p class="text-[10px] text-slate-400">Kunci semua entry kepada WAIT semasa berita merah</p>
+                            </div>
+                        </div>
+                        <span id="newsGuardPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">OFF</span>
+                    </button>
+
+                    <button id="btnStrictGuard" type="button" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 active:scale-[0.99] transition">
+                        <div class="flex items-center gap-2.5 text-left">
+                            <i class="fa-solid fa-lock text-amber-400 w-4 text-center"></i>
+                            <div>
+                                <p class="text-xs font-semibold text-white">Strict Confluence Guard</p>
+                                <p class="text-[10px] text-slate-400">OFF benarkan Gred B (50% lot) bila H4 berbeza</p>
+                            </div>
+                        </div>
+                        <span id="strictGuardPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400">ON</span>
+                    </button>
+
+                    <button id="btnDemoMode" type="button" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 active:scale-[0.99] transition">
+                        <div class="flex items-center gap-2.5 text-left">
+                            <i class="fa-solid fa-flask text-cyan-400 w-4 text-center"></i>
+                            <div>
+                                <p class="text-xs font-semibold text-white">Simulated Demo Mode</p>
+                                <p class="text-[10px] text-slate-400">Uji logik 3-TF & SL/TP tanpa API key Twelve Data</p>
+                            </div>
+                        </div>
+                        <span id="demoModePill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">OFF</span>
+                    </button>
+                </div>
+
+                <!-- HFM Cent (USC) Lot Size Calculator -->
+                <div class="pt-2 border-t border-slate-800/80">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label for="inputBalance" class="block text-[10px] font-semibold text-slate-400 mb-1">Baki (USC)</label>
+                            <input id="inputBalance" type="number" step="100" min="0" value="10000" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label for="inputRiskPct" class="block text-[10px] font-semibold text-slate-400 mb-1">Risk (%)</label>
+                            <input id="inputRiskPct" type="number" step="0.25" min="0.1" max="10" value="1" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label for="inputSlPips" class="block text-[10px] font-semibold text-slate-400 mb-1">SL (Pips)</label>
+                            <input id="inputSlPips" type="number" step="1" min="5" max="500" value="30" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2.5">
+                        <div>
+                            <p class="text-[10px] text-slate-400">Cadangan Lot HFM Cent</p>
+                            <p id="lotSubText" class="text-[10px] font-mono text-slate-500">Risiko: 100.0 USC</p>
+                        </div>
+                        <p id="lotResultDisplay" class="text-lg font-extrabold font-mono text-amber-400">0.33 lot</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Collapsible API & Settings Drawer -->
+            <section class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+                <button id="toggleApiDrawer" type="button" class="w-full flex items-center justify-between px-3.5 py-3 text-left hover:bg-slate-800/40 transition">
+                    <span class="flex items-center gap-2 text-xs font-bold text-white">
+                        <i class="fa-solid fa-key text-amber-400"></i>
+                        <span>API Twelve Data & Tetapan</span>
+                    </span>
+                    <span id="apiKeyStateLabel" class="text-[10px] font-mono text-amber-400 flex items-center gap-1.5">
+                        <span id="apiKeyStateText">Tiada Key</span>
+                        <i id="apiChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+                    </span>
+                </button>
+                <div id="apiDrawerBody" class="hidden px-3.5 pb-3.5 pt-1 border-t border-slate-800/80 flex flex-col gap-2.5">
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Masukkan API key <span class="text-slate-200 font-semibold">Twelve Data</span> untuk menarik OHLC sebenar <code class="font-mono text-amber-300">4h</code>, <code class="font-mono text-amber-300">1h</code> &amp; <code class="font-mono text-amber-300">15min</code>. Kunci disimpan secara tempatan dalam <code class="font-mono text-slate-300">localStorage</code> iPhone anda sahaja.
+                    </p>
+                    <div class="flex gap-2">
+                        <input id="inputApiKey" type="password" placeholder="Tampal Twelve Data API Key..." autocomplete="off" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                        <button id="btnSaveApiKey" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Simpan</button>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <button id="btnClearApiKey" type="button" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Padam API Key</button>
+                        <span class="text-[10px] text-slate-500 font-mono">Symbol: XAU/USD</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- TAB 2: AI JOURNAL -->
+        <section id="panelJournal" class="hidden flex flex-col gap-3">
+            <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+                <div>
+                    <h2 class="text-sm font-bold text-white">AI Trade Journal</h2>
+                    <p class="text-[11px] text-slate-400">Rekod scan automatik &amp; paras SL/TP dalam peranti</p>
+                </div>
+                <button id="btnClearJournal" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-bold transition">
+                    <i class="fa-solid fa-trash-can mr-1"></i> Kosongkan
+                </button>
+            </div>
+            <div id="journalList" class="flex flex-col gap-2.5 pb-4">
+                <!-- Entries injected by JS -->
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-auto pt-2 pb-1 text-center">
+            <p class="text-[10px] text-slate-500">
+                AI Trade Pilot • Alat bantuan disiplin XAUUSD. Sahkan carta &amp; risiko sebelum entry di HFM.
+            </p>
+        </footer>
     </div>
 
+    <!-- TradingView Widget Script -->
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+
     <script>
-        (function () {
+        (() => {
             'use strict';
 
-            // ==================== STORAGE KEYS & CONSTANTS ====================
-            const STORAGE = {
-                API_KEY: 'ai_trade_pilot_td_key_v2',
-                JOURNAL: 'ai_trade_pilot_journal_v2',
-                SENTINEL_ENABLED: 'ai_trade_pilot_sentinel_on_v2',
-                NEXT_SCAN_AT: 'ai_trade_pilot_next_scan_at_v2',
-                STRICT_GUARD: 'ai_trade_pilot_strict_guard_v2',
-                NEWS_GUARD: 'ai_trade_pilot_news_guard_v2',
-                NEWS_LOCK: 'ai_trade_pilot_news_lock_v2',
-                SIM_DEMO: 'ai_trade_pilot_sim_demo_v2'
+            // =========================================================================
+            // 1. CONSTANTS & STORAGE KEYS
+            // =========================================================================
+            const STORAGE_KEYS = {
+                apiKey: 'atp_twelvedata_key',
+                balance: 'atp_balance_usc',
+                riskPct: 'atp_risk_pct',
+                slPips: 'atp_sl_pips',
+                newsGuard: 'atp_news_guard',
+                strictGuard: 'atp_strict_guard',
+                demoMode: 'atp_demo_mode',
+                sentinelActive: 'atp_sentinel_active',
+                nextScanAt: 'atp_sentinel_next_scan_at',
+                journal: 'atp_ai_journal_v2'
             };
-            const SENTINEL_INTERVAL_MS = 5 * 60 * 1000;
-            const FETCH_TIMEOUT_MS = 15000;
 
-            // ==================== MODULE STATE ====================
-            let currentTvInterval = '15';
-            let currentTvLabel = 'M15';
-            let isScanning = false;
-            let activeScanController = null;
+            const SENTINEL_INTERVAL_MS = 5 * 60 * 1000; // 5 minit
+            const MAX_JOURNAL_ITEMS = 40;
+
+            // =========================================================================
+            // 2. APPLICATION STATE
+            // =========================================================================
+            const state = {
+                apiKey: '',
+                balance: 10000,
+                riskPct: 1,
+                slPips: 30,
+                newsGuard: false,
+                strictGuard: true,
+                demoMode: false,
+                sentinelActive: false,
+                nextScanAt: 0,
+                currentTf: '15',
+                lastSpotPrice: null,
+                lastResult: null,
+                journal: []
+            };
+
+            let scanAbortController = null;
             let sentinelTickTimer = null;
-            let lastScanResult = null;
-            let journalEntries = [];
+            let toastTimeout = null;
+            let tvWidget = null;
 
-            // ==================== DIAGNOSTICS & TOAST ====================
-            let toastTimer = null;
-            function showToast(msg, type = 'info') {
-                const toast = document.getElementById('toast');
-                const inner = document.getElementById('toastInner');
-                if (!toast || !inner) return;
-                const map = {
-                    success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-                    error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
-                    info: 'bg-zinc-900/95 border-amber-500/40 text-amber-200'
-                };
-                inner.className = `px-4 py-3 rounded-xl shadow-2xl border text-xs font-semibold flex items-center gap-2 ${map[type] || map.info}`;
-                inner.textContent = msg;
-                toast.classList.remove('hidden');
-                if (toastTimer) clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
-            }
-
-            function reportDiagnostic(context, err) {
-                const message = err instanceof Error ? err.message : String(err);
-                console.error(`[AI Trade Pilot][${context}]`, err);
-                const banner = document.getElementById('diagBanner');
-                const text = document.getElementById('diagBannerText');
-                if (banner && text) {
-                    text.textContent = `${context}: ${message}`;
-                    banner.classList.remove('hidden');
+            // =========================================================================
+            // 3. SAFE HELPERS
+            // =========================================================================
+            function safeGet(key, fallback = null) {
+                try {
+                    const val = localStorage.getItem(key);
+                    return val !== null ? val : fallback;
+                } catch {
+                    return fallback;
                 }
             }
 
-            window.addEventListener('error', (ev) => {
-                reportDiagnostic('RuntimeError', ev.error || ev.message || 'Ralat tidak dijangka');
-            });
-            window.addEventListener('unhandledrejection', (ev) => {
-                reportDiagnostic('PromiseRejection', ev.reason || 'Permintaan gagal');
-            });
+            function safeSet(key, value) {
+                try {
+                    localStorage.setItem(key, value);
+                } catch {
+                    // Ignore storage quota errors
+                }
+            }
 
-            // ==================== REQUIRED 3-TF CONFLUENCE ENGINE ====================
-            /**
-             * Evaluates 3-TF alignment for XAUUSD.
-             * @returns {{grade:'A+'|'B'|'WAIT', action:string, riskScale:number, reason:string}}
-             */
+            function safeRemove(key) {
+                try {
+                    localStorage.removeItem(key);
+                } catch {
+                    // Ignore
+                }
+            }
+
+            function showToast(message, type = 'info') {
+                const box = document.getElementById('toastBox');
+                const icon = document.getElementById('toastIcon');
+                const text = document.getElementById('toastText');
+                if (!box || !text) return;
+
+                if (toastTimeout) clearTimeout(toastTimeout);
+                text.textContent = message;
+
+                box.classList.remove('hidden', 'bg-emerald-950/95', 'border-emerald-500/40', 'text-emerald-200',
+                    'bg-rose-950/95', 'border-rose-500/40', 'text-rose-200',
+                    'bg-amber-950/95', 'border-amber-500/40', 'text-amber-200',
+                    'bg-slate-900/95', 'border-slate-700', 'text-slate-100');
+
+                if (type === 'success') {
+                    box.classList.add('bg-emerald-950/95', 'border-emerald-500/40', 'text-emerald-200');
+                    if (icon) icon.className = 'fa-solid fa-circle-check text-emerald-400';
+                } else if (type === 'error') {
+                    box.classList.add('bg-rose-950/95', 'border-rose-500/40', 'text-rose-200');
+                    if (icon) icon.className = 'fa-solid fa-triangle-exclamation text-rose-400';
+                } else if (type === 'warn') {
+                    box.classList.add('bg-amber-950/95', 'border-amber-500/40', 'text-amber-200');
+                    if (icon) icon.className = 'fa-solid fa-shield-halved text-amber-400';
+                } else {
+                    box.classList.add('bg-slate-900/95', 'border-slate-700', 'text-slate-100');
+                    if (icon) icon.className = 'fa-solid fa-circle-info text-sky-400';
+                }
+
+                toastTimeout = setTimeout(() => {
+                    box.classList.add('hidden');
+                }, 2800);
+            }
+
+            function formatPrice(num) {
+                if (typeof num !== 'number' || Number.isNaN(num)) return '—';
+                return num.toFixed(2);
+            }
+
+            function formatTime(date = new Date()) {
+                return date.toLocaleTimeString('ms-MY', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                });
+            }
+
+            // =========================================================================
+            // 4. LOAD & SAVE STATE
+            // =========================================================================
+            function loadState() {
+                state.apiKey = safeGet(STORAGE_KEYS.apiKey, '').trim();
+                state.balance = parseFloat(safeGet(STORAGE_KEYS.balance, '10000')) || 10000;
+                state.riskPct = parseFloat(safeGet(STORAGE_KEYS.riskPct, '1')) || 1;
+                state.slPips = parseFloat(safeGet(STORAGE_KEYS.slPips, '30')) || 30;
+                state.newsGuard = safeGet(STORAGE_KEYS.newsGuard, 'false') === 'true';
+                state.strictGuard = safeGet(STORAGE_KEYS.strictGuard, 'true') === 'true';
+                state.demoMode = safeGet(STORAGE_KEYS.demoMode, 'false') === 'true';
+                state.sentinelActive = safeGet(STORAGE_KEYS.sentinelActive, 'false') === 'true';
+                state.nextScanAt = parseInt(safeGet(STORAGE_KEYS.nextScanAt, '0'), 10) || 0;
+
+                try {
+                    const rawJournal = JSON.parse(safeGet(STORAGE_KEYS.journal, '[]'));
+                    state.journal = Array.isArray(rawJournal) ? rawJournal : [];
+                } catch {
+                    state.journal = [];
+                }
+
+                const inpBal = document.getElementById('inputBalance');
+                const inpRisk = document.getElementById('inputRiskPct');
+                const inpSl = document.getElementById('inputSlPips');
+                const inpKey = document.getElementById('inputApiKey');
+
+                if (inpBal) inpBal.value = state.balance;
+                if (inpRisk) inpRisk.value = state.riskPct;
+                if (inpSl) inpSl.value = state.slPips;
+                if (inpKey) inpKey.value = state.apiKey;
+            }
+
+            // =========================================================================
+            // 5. TRADINGVIEW WIDGET
+            // =========================================================================
+            function initTradingViewChart(interval = '15') {
+                const container = document.getElementById('tvChartContainer');
+                if (!container) return;
+                container.innerHTML = '';
+
+                const labelMap = { '15': 'M15', '60': 'H1', '240': 'H4' };
+                const tfLabel = document.getElementById('chartTfLabel');
+                if (tfLabel) tfLabel.textContent = labelMap[interval] || interval;
+
+                if (typeof TradingView === 'undefined' || !TradingView.widget) {
+                    container.innerHTML = `
+                        <div class="w-full h-full flex flex-col items-center justify-center text-slate-500 text-xs p-4 text-center">
+                            <i class="fa-solid fa-chart-line text-2xl mb-2 text-slate-600"></i>
+                            <p>Carta TradingView sedang dimuatkan atau disekat rangkaian.</p>
+                        </div>`;
+                    return;
+                }
+
+                try {
+                    tvWidget = new TradingView.widget({
+                        autosize: true,
+                        symbol: 'OANDA:XAUUSD',
+                        interval: interval,
+                        timezone: 'Asia/Kuala_Lumpur',
+                        theme: 'dark',
+                        style: '1',
+                        locale: 'en',
+                        toolbar_bg: '#090d16',
+                        enable_publishing: false,
+                        hide_top_toolbar: true,
+                        hide_legend: false,
+                        save_image: false,
+                        container_id: 'tvChartContainer',
+                        backgroundColor: '#090d16',
+                        gridColor: 'rgba(148, 163, 184, 0.08)'
+                    });
+                } catch (err) {
+                    console.warn('TradingView init warning:', err);
+                }
+            }
+
+            // =========================================================================
+            // 6. UI SYNC (GUARDS, API LABEL, LOT CALC)
+            // =========================================================================
+            function syncGuardsUi() {
+                const hasKey = Boolean(state.apiKey && state.apiKey.length >= 8);
+                const keyText = document.getElementById('apiKeyStateText');
+                const keyLabel = document.getElementById('apiKeyStateLabel');
+
+                // Safe update: NEVER overwrite #apiKeyStateLabel innerHTML so #apiChevron stays intact
+                if (keyText) keyText.textContent = hasKey ? 'Key Saved' : 'Tiada Key';
+                if (keyLabel) {
+                    keyLabel.classList.toggle('text-emerald-400', hasKey);
+                    keyLabel.classList.toggle('text-amber-400', !hasKey);
+                }
+
+                const newsPill = document.getElementById('newsGuardPill');
+                if (newsPill) {
+                    newsPill.textContent = state.newsGuard ? 'ON' : 'OFF';
+                    newsPill.className = state.newsGuard
+                        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400';
+                }
+
+                const strictPill = document.getElementById('strictGuardPill');
+                if (strictPill) {
+                    strictPill.textContent = state.strictGuard ? 'ON' : 'OFF';
+                    strictPill.className = state.strictGuard
+                        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400'
+                        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300';
+                }
+
+                const demoPill = document.getElementById('demoModePill');
+                if (demoPill) {
+                    demoPill.textContent = state.demoMode ? 'ON' : 'OFF';
+                    demoPill.className = state.demoMode
+                        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+                        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400';
+                }
+
+                updateLotCalculatorUi();
+            }
+
+            function computeLotSize(riskScale = 1) {
+                const balance = Math.max(0, Number(state.balance) || 0);
+                const riskPct = Math.max(0, Number(state.riskPct) || 0);
+                const slPips = Math.max(1, Number(state.slPips) || 30);
+
+                // HFM Cent XAUUSD approximation:
+                // 100 cents = $1; 1 pip on 1.00 cent lot ≈ 10 USC (0.10 price move per pip)
+                const riskUsc = balance * (riskPct / 100) * riskScale;
+                const pipValuePerCentLotUsc = 10;
+                const rawLot = riskUsc / (slPips * pipValuePerCentLotUsc);
+                const lot = Math.max(0, Math.floor(rawLot * 100) / 100);
+
+                return { lot, riskUsc };
+            }
+
+            function updateLotCalculatorUi() {
+                const scale = state.lastResult ? state.lastResult.riskScale : 1;
+                const effectiveScale = state.lastResult && state.lastResult.grade === 'WAIT' ? 0 : scale;
+                const { lot, riskUsc } = computeLotSize(effectiveScale);
+
+                const lotDisplay = document.getElementById('lotResultDisplay');
+                const lotSub = document.getElementById('lotSubText');
+                const scaleBadge = document.getElementById('riskScaleBadge');
+
+                if (lotDisplay) lotDisplay.textContent = `${lot.toFixed(2)} lot`;
+                if (lotSub) lotSub.textContent = `Risiko: ${riskUsc.toFixed(1)} USC (${Math.round(effectiveScale * 100)}%)`;
+                if (scaleBadge) scaleBadge.textContent = `Risk Scale: ${Math.round(effectiveScale * 100)}%`;
+
+                // Recompute SL/TP live if there's an active directional signal
+                if (state.lastResult && state.lastSpotPrice && (state.lastResult.direction === 'BUY' || state.lastResult.direction === 'SELL')) {
+                    const levels = calculateSlTp(state.lastSpotPrice, state.lastResult.direction, state.slPips);
+                    renderLevels(levels);
+                }
+            }
+
+            // =========================================================================
+            // 7. SL / TP1 (1:1.5) / TP2 (1:2.5) CALCULATOR
+            // =========================================================================
+            function calculateSlTp(entryPrice, direction, slPips) {
+                if (!entryPrice || (direction !== 'BUY' && direction !== 'SELL')) {
+                    return { sl: null, tp1: null, tp2: null };
+                }
+                // For XAUUSD, 1 pip = 0.10 USD (e.g., 30 pips = $3.00 move)
+                const slDistance = Math.max(1, slPips) * 0.10;
+                const isBuy = direction === 'BUY';
+
+                return {
+                    sl: isBuy ? entryPrice - slDistance : entryPrice + slDistance,
+                    tp1: isBuy ? entryPrice + slDistance * 1.5 : entryPrice - slDistance * 1.5,
+                    tp2: isBuy ? entryPrice + slDistance * 2.5 : entryPrice - slDistance * 2.5
+                };
+            }
+
+            function renderLevels(levels) {
+                const elSl = document.getElementById('levelSL');
+                const elTp1 = document.getElementById('levelTP1');
+                const elTp2 = document.getElementById('levelTP2');
+
+                if (elSl) elSl.textContent = levels?.sl ? formatPrice(levels.sl) : '—';
+                if (elTp1) elTp1.textContent = levels?.tp1 ? formatPrice(levels.tp1) : '—';
+                if (elTp2) elTp2.textContent = levels?.tp2 ? formatPrice(levels.tp2) : '—';
+            }
+
+            // =========================================================================
+            // 8. 3-TF CONFLUENCE ENGINE (H4 + H1 + M15)
+            // =========================================================================
             function evaluateConfluence3TF(h4Bias, h1Bias, m15Signal, newsBlocked, strictGuard) {
                 if (newsBlocked) {
-                    return { grade: 'WAIT', action: 'WAIT', riskScale: 0, reason: 'News Guard / Lock aktif' };
+                    return { grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, reason: 'News Guard aktif — tahan entry.' };
                 }
-                if (!h4Bias || !h1Bias || !m15Signal || h4Bias === 'NEUTRAL' || h1Bias === 'NEUTRAL' || m15Signal === 'NONE') {
-                    return { grade: 'WAIT', action: 'WAIT', riskScale: 0, reason: 'Struktur 3-TF belum jelas' };
+                if (h4Bias === 'NEUTRAL' || h1Bias === 'NEUTRAL' || m15Signal === 'NONE') {
+                    return { grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, reason: 'Struktur 3-TF belum jelas atau bercanggah.' };
                 }
                 if (h4Bias === h1Bias && h1Bias === m15Signal) {
                     return {
                         grade: 'A+',
                         action: h1Bias === 'BULL' ? 'STRONG BUY' : 'STRONG SELL',
-                        riskScale: 1.0,
-                        reason: 'H4 + H1 + M15 sehaluan penuh'
+                        direction: h1Bias === 'BULL' ? 'BUY' : 'SELL',
+                        riskScale: 1,
+                        reason: 'H4 + H1 + M15 sehaluan penuh (A+ Setup).'
                     };
                 }
                 if (h1Bias === m15Signal && h4Bias !== h1Bias) {
                     if (strictGuard) {
-                        return { grade: 'WAIT', action: 'WAIT', riskScale: 0, reason: 'H4 bercanggah dengan H1 (Strict Guard ON)' };
+                        return { grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, reason: 'H4 melawan H1 (Strict Guard ON).' };
                     }
                     return {
                         grade: 'B',
-                        action: h1Bias === 'BULL' ? 'BUY SMALL' : 'SELL SMALL',
+                        action: h1Bias === 'BULL' ? 'BUY (SMALL)' : 'SELL (SMALL)',
+                        direction: h1Bias === 'BULL' ? 'BUY' : 'SELL',
                         riskScale: 0.5,
-                        reason: 'H1 & M15 sehaluan; H4 berbeza (risiko 0.5x)'
+                        reason: 'H1 & M15 sehaluan, H4 berbeza (Kurangkan lot 50%).'
                     };
                 }
-                return { grade: 'WAIT', action: 'WAIT', riskScale: 0, reason: 'Timeframe bercanggah' };
+                return { grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, reason: 'Signal M15 tidak selari dengan bias H1.' };
             }
 
-            // ==================== OHLC BIAS & SIGNAL DERIVATION ====================
-            function computeBiasFromCandles(values) {
-                if (!Array.isArray(values) || values.length < 10) return 'NEUTRAL';
-                const closes = values.slice().reverse().map(v => parseFloat(v.close)).filter(n => Number.isFinite(n));
-                if (closes.length < 10) return 'NEUTRAL';
-                const fastSlice = closes.slice(-5);
-                const slowSlice = closes.slice(-14);
-                const fastEma = fastSlice.reduce((a, b) => a + b, 0) / fastSlice.length;
-                const slowEma = slowSlice.reduce((a, b) => a + b, 0) / slowSlice.length;
-                const last = closes[closes.length - 1];
-                const diffPct = (fastEma - slowEma) / slowEma;
-                if (diffPct > 0.0008 && last >= slowEma) return 'BULL';
-                if (diffPct < -0.0008 && last <= slowEma) return 'BEAR';
+            function calcEma(values, period) {
+                if (!values || values.length < period) return null;
+                const k = 2 / (period + 1);
+                let ema = values.slice(0, period).reduce((a, b) => a + b, 0) / period;
+                for (let i = period; i < values.length; i++) {
+                    ema = values[i] * k + ema * (1 - k);
+                }
+                return ema;
+            }
+
+            function analyzeOhlcBias(candles) {
+                if (!Array.isArray(candles) || candles.length < 22) return 'NEUTRAL';
+                // Twelve Data returns newest first -> reverse to chronological
+                const ordered = [...candles].reverse();
+                const closes = ordered.map(c => parseFloat(c.close)).filter(n => !Number.isNaN(n));
+                if (closes.length < 22) return 'NEUTRAL';
+
+                const ema9 = calcEma(closes, 9);
+                const ema21 = calcEma(closes, 21);
+                const lastClose = closes[closes.length - 1];
+
+                if (ema9 === null || ema21 === null) return 'NEUTRAL';
+                if (ema9 > ema21 && lastClose >= ema21) return 'BULL';
+                if (ema9 < ema21 && lastClose <= ema21) return 'BEAR';
                 return 'NEUTRAL';
             }
 
-            function computeM15Trigger(values) {
-                if (!Array.isArray(values) || values.length < 4) return 'NONE';
-                const latest = values[0];
-                const prev = values[1];
-                const open = parseFloat(latest.open);
-                const close = parseFloat(latest.close);
-                const high = parseFloat(latest.high);
-                const low = parseFloat(latest.low);
-                const prevClose = parseFloat(prev.close);
-                if (![open, close, high, low, prevClose].every(Number.isFinite)) return 'NONE';
+            function analyzeM15Trigger(candles) {
+                if (!Array.isArray(candles) || candles.length < 22) return 'NONE';
+                const bias = analyzeOhlcBias(candles);
+                const last = candles[0]; // newest candle
+                const open = parseFloat(last.open);
+                const high = parseFloat(last.high);
+                const low = parseFloat(last.low);
+                const close = parseFloat(last.close);
+                const range = Math.max(0.01, high - low);
 
-                const body = Math.abs(close - open);
                 const lowerWick = Math.min(open, close) - low;
                 const upperWick = high - Math.max(open, close);
 
-                if (close > open && lowerWick >= body * 1.2 && close >= prevClose * 0.9995) return 'BULL';
-                if (close < open && upperWick >= body * 1.2 && close <= prevClose * 1.0005) return 'BEAR';
-                return computeBiasFromCandles(values);
+                if (bias === 'BULL' && (close > open || lowerWick / range >= 0.35)) return 'BULL';
+                if (bias === 'BEAR' && (close < open || upperWick / range >= 0.35)) return 'BEAR';
+                return 'NONE';
             }
 
-            async function fetchTwelveDataSeries(interval, apiKey, signal) {
-                const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent('XAU/USD')}&interval=${encodeURIComponent(interval)}&outputsize=25&apikey=${encodeURIComponent(apiKey)}`;
+            // =========================================================================
+            // 9. TWELVE DATA API FETCH (WITH AbortController)
+            // =========================================================================
+            async function fetchTwelveDataSeries(interval, signal) {
+                const url = `https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${encodeURIComponent(interval)}&outputsize=30&apikey=${encodeURIComponent(state.apiKey)}`;
                 const res = await fetch(url, { signal });
-                if (!res.ok) throw new Error(`HTTP ${res.status} (${interval})`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data.status === 'error' || !Array.isArray(data.values)) {
-                    throw new Error(data.message || `Data ${interval} tidak sah`);
+                    throw new Error(data.message || 'Data API tidak sah');
                 }
                 return data.values;
             }
 
-            function buildSimulatedDemoSeries(biasHint) {
-                const base = 2650;
-                const step = biasHint === 'BULL' ? 1.8 : -1.8;
-                const rows = [];
-                for (let i = 0; i < 20; i++) {
-                    const c = base - i * step;
-                    const o = c - step * 0.4;
-                    rows.push({
-                        open: o.toFixed(2),
-                        close: c.toFixed(2),
-                        high: (Math.max(o, c) + 2.4).toFixed(2),
-                        low: (Math.min(o, c) - 2.4).toFixed(2)
-                    });
-                }
-                return rows;
+            function renderTfBadge(elementId, value) {
+                const el = document.getElementById(elementId);
+                if (!el) return;
+                el.textContent = value;
+                el.classList.remove('text-emerald-400', 'text-rose-400', 'text-slate-300', 'text-amber-300');
+                if (value === 'BULL') el.classList.add('text-emerald-400');
+                else if (value === 'BEAR') el.classList.add('text-rose-400');
+                else el.classList.add('text-slate-300');
             }
 
-            // ==================== HFM CENT LOT CALCULATOR ====================
-            function computeCentLot(balanceUsc, riskPct, slPips, riskScale) {
-                const bal = Math.max(0, Number(balanceUsc) || 0);
-                const pct = Math.max(0, Number(riskPct) || 0);
-                const sl = Math.max(1, Number(slPips) || 1);
-                const scale = Math.max(0, Number(riskScale) || 0);
-
-                const effectiveRiskUsc = bal * (pct / 100) * scale;
-                // HFM Cent XAUUSD: 0.01 cent lot ~ 0.10 USC/pip (1.00 cent lot ~ 10 USC/pip)
-                const pipValuePerCentLot = 10;
-                const rawLot = effectiveRiskUsc / (sl * pipValuePerCentLot);
-                const lot = scale === 0 ? 0 : Math.max(0.01, Math.floor(rawLot * 100) / 100);
-                const slUsd = effectiveRiskUsc / 100;
-                return { lot, effectiveRiskUsc, slUsd };
-            }
-
-            function syncCalculator() {
-                const balEl = document.getElementById('calcBalanceUsc');
-                const pctEl = document.getElementById('calcRiskPct');
-                const slEl = document.getElementById('calcSlPips');
-                const scaleEl = document.getElementById('calcRiskScale');
-                if (!balEl || !pctEl || !slEl || !scaleEl) return;
-
-                const { lot, effectiveRiskUsc, slUsd } = computeCentLot(
-                    balEl.value, pctEl.value, slEl.value, scaleEl.value
-                );
-                document.getElementById('calcLotOut').textContent = lot.toFixed(2);
-                document.getElementById('calcRiskUscOut').textContent = `${effectiveRiskUsc.toFixed(2)} USC`;
-                document.getElementById('calcSlUsdOut').textContent = `$${slUsd.toFixed(2)}`;
-                document.getElementById('calcFormulaNote').textContent =
-                    `Formula: (${balEl.value || 0} USC × ${pctEl.value || 0}% × ${scaleEl.value}x) ÷ (${slEl.value || 1} pips × 10 USC/lot)`;
-            }
-
-            // ==================== TRADINGVIEW WIDGET ====================
-            function loadTradingViewWidget(interval) {
-                const container = document.getElementById('tv_chart_container');
-                if (!container) return;
-                container.innerHTML = '';
-                if (typeof TradingView === 'undefined') {
-                    container.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-terminal-muted">TradingView skrip tidak tersedia.</div>';
-                    return;
-                }
-                try {
-                    new TradingView.widget({
-                        container_id: 'tv_chart_container',
-                        autosize: true,
-                        symbol: 'OANDA:XAUUSD',
-                        interval: String(interval),
-                        timezone: 'Asia/Kuala_Lumpur',
-                        theme: 'dark',
-                        style: '1',
-                        locale: 'ms',
-                        toolbar_bg: '#09090b',
-                        enable_publishing: false,
-                        hide_side_toolbar: true,
-                        allow_symbol_change: false,
-                        save_image: false
-                    });
-                } catch (err) {
-                    reportDiagnostic('TradingView', err);
+            function setHeaderStatus(text, color = 'slate') {
+                const txt = document.getElementById('headerStatusText');
+                const dot = document.getElementById('headerStatusDot');
+                if (txt) txt.textContent = text;
+                if (dot) {
+                    dot.className = 'w-1.5 h-1.5 rounded-full ';
+                    if (color === 'emerald') dot.className += 'bg-emerald-400';
+                    else if (color === 'amber') dot.className += 'bg-amber-400 animate-pulse';
+                    else if (color === 'rose') dot.className += 'bg-rose-400';
+                    else dot.className += 'bg-slate-400';
                 }
             }
 
-            // ==================== SESSION & CLOCK ====================
-            function updateSessionAndClock() {
-                const now = new Date();
-                const myt = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kuala_Lumpur' }));
-                const hh = String(myt.getHours()).padStart(2, '0');
-                const mm = String(myt.getMinutes()).padStart(2, '0');
-                const clockEl = document.getElementById('mytClock');
-                if (clockEl) clockEl.textContent = `${hh}:${mm} MYT`;
-
-                const h = myt.getHours();
-                let label = 'Asian';
-                let cls = 'text-emerald-400';
-                let dot = 'bg-emerald-400';
-                if (h >= 15 && h < 20) { label = 'London'; cls = 'text-sky-400'; dot = 'bg-sky-400'; }
-                else if (h >= 20 || h < 3) { label = 'New York'; cls = 'text-amber-400'; dot = 'bg-amber-400'; }
-
-                const sText = document.getElementById('sessionText');
-                const sDot = document.getElementById('sessionDot');
-                if (sText) { sText.textContent = label; sText.className = cls; }
-                if (sDot) { sDot.className = `w-2 h-2 rounded-full live-dot ${dot}`; }
-            }
-
-            // ==================== AUTO-SCAN 3-TF ENGINE ====================
-            async function runAutoScan(source = 'manual') {
-                if (isScanning) {
-                    if (source === 'manual') showToast('Imbasan 3-TF sedang berjalan...', 'info');
-                    return;
+            async function runAutoScan(sourceLabel = 'Manual') {
+                if (scanAbortController) {
+                    scanAbortController.abort();
                 }
-                isScanning = true;
+                scanAbortController = new AbortController();
 
-                if (activeScanController) {
-                    activeScanController.abort();
-                }
-                const controller = new AbortController();
-                activeScanController = controller;
-                const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+                const scanBtnText = document.getElementById('scanBtnText');
+                const scanBtnIcon = document.getElementById('scanBtnIcon');
+                const btnScan = document.getElementById('btnAutoScan');
 
-                const btn = document.getElementById('analyzeBtn');
-                const btnText = document.getElementById('analyzeBtnText');
-                const loadingCard = document.getElementById('loadingCard');
-                const resultCard = document.getElementById('resultCard');
-
-                btn.disabled = true;
-                btnText.textContent = 'Mengimbas H4/H1/M15...';
-                loadingCard.classList.remove('hidden');
-
-                const apiKey = (localStorage.getItem(STORAGE.API_KEY) || '').trim();
-                const simDemo = Boolean(document.getElementById('simDemoToggle')?.checked);
-                const strictGuard = localStorage.getItem(STORAGE.STRICT_GUARD) !== 'false';
-                const newsGuardOn = localStorage.getItem(STORAGE.NEWS_GUARD) !== 'false';
-                const manualLock = Boolean(document.getElementById('manualNewsLock')?.checked);
-                const newsBlocked = newsGuardOn && manualLock;
-
-                let h4Bias = 'NEUTRAL';
-                let h1Bias = 'NEUTRAL';
-                let m15Signal = 'NONE';
-                let spotPrice = null;
-                let dataSource = 'NONE';
-                let fetchError = '';
+                if (scanBtnText) scanBtnText.textContent = 'Scanning...';
+                if (scanBtnIcon) scanBtnIcon.className = 'fa-solid fa-spinner fa-spin';
+                if (btnScan) btnScan.disabled = true;
+                setHeaderStatus('Scanning', 'amber');
 
                 try {
-                    if (apiKey) {
-                        const [sH4, sH1, sM15] = await Promise.all([
-                            fetchTwelveDataSeries('4h', apiKey, controller.signal),
-                            fetchTwelveDataSeries('1h', apiKey, controller.signal),
-                            fetchTwelveDataSeries('15min', apiKey, controller.signal)
-                        ]);
-                        h4Bias = computeBiasFromCandles(sH4);
-                        h1Bias = computeBiasFromCandles(sH1);
-                        m15Signal = computeM15Trigger(sM15);
-                        spotPrice = parseFloat(sM15[0]?.close);
-                        dataSource = 'TWELVE_DATA_LIVE';
-                    } else if (simDemo) {
-                        const hint = Math.random() > 0.5 ? 'BULL' : 'BEAR';
-                        h4Bias = computeBiasFromCandles(buildSimulatedDemoSeries(hint));
-                        h1Bias = computeBiasFromCandles(buildSimulatedDemoSeries(hint));
-                        m15Signal = computeM15Trigger(buildSimulatedDemoSeries(hint));
-                        spotPrice = 2650 + (Math.random() * 12 - 6);
-                        dataSource = 'SIMULATED_DEMO';
+                    let h4Bias = 'NEUTRAL';
+                    let h1Bias = 'NEUTRAL';
+                    let m15Signal = 'NONE';
+                    let spotPrice = null;
+                    let isSimulated = false;
+
+                    if (state.demoMode) {
+                        // Explicit Simulated Demo Mode
+                        isSimulated = true;
+                        const scenarios = [
+                            { h4: 'BULL', h1: 'BULL', m15: 'BULL', price: 2658.40 },
+                            { h4: 'BEAR', h1: 'BEAR', m15: 'BEAR', price: 2634.10 },
+                            { h4: 'NEUTRAL', h1: 'BULL', m15: 'BULL', price: 2649.75 },
+                            { h4: 'BULL', h1: 'BEAR', m15: 'NONE', price: 2642.20 }
+                        ];
+                        const pick = scenarios[Math.floor(Math.random() * scenarios.length)];
+                        await new Promise(r => setTimeout(r, 450));
+                        h4Bias = pick.h4;
+                        h1Bias = pick.h1;
+                        m15Signal = pick.m15;
+                        spotPrice = Number((pick.price + (Math.random() - 0.5) * 4).toFixed(2));
+                    } else if (!state.apiKey) {
+                        // Safe non-tradeable WAIT fallback when API key missing
+                        renderDecision({
+                            h4Bias: 'NEUTRAL',
+                            h1Bias: 'NEUTRAL',
+                            m15Signal: 'NONE',
+                            spotPrice: null,
+                            result: {
+                                grade: 'WAIT',
+                                action: 'WAIT',
+                                direction: 'NONE',
+                                riskScale: 0,
+                                reason: 'Tiada API Key Twelve Data. Buka panel API atau aktifkan Simulated Demo.'
+                            },
+                            sourceLabel,
+                            saveJournal: false
+                        });
+                        setHeaderStatus('No Key', 'rose');
+                        showToast('Tiada API Key — mod selamat WAIT', 'warn');
+                        return;
                     } else {
-                        dataSource = 'NO_API_KEY';
-                        fetchError = 'Tiada Twelve Data API Key. Mod selamat mengunci keputusan ke WAIT.';
+                        // Live Twelve Data OHLC fetch (3-TF in parallel)
+                        const [h4Data, h1Data, m15Data] = await Promise.all([
+                            fetchTwelveDataSeries('4h', scanAbortController.signal),
+                            fetchTwelveDataSeries('1h', scanAbortController.signal),
+                            fetchTwelveDataSeries('15min', scanAbortController.signal)
+                        ]);
+
+                        h4Bias = analyzeOhlcBias(h4Data);
+                        h1Bias = analyzeOhlcBias(h1Data);
+                        m15Signal = analyzeM15Trigger(m15Data);
+                        spotPrice = parseFloat(m15Data[0]?.close || h1Data[0]?.close);
                     }
+
+                    const result = evaluateConfluence3TF(h4Bias, h1Bias, m15Signal, state.newsGuard, state.strictGuard);
+                    if (isSimulated) {
+                        result.reason = `[DEMO] ${result.reason}`;
+                    }
+
+                    renderDecision({
+                        h4Bias,
+                        h1Bias,
+                        m15Signal,
+                        spotPrice,
+                        result,
+                        sourceLabel: isSimulated ? `${sourceLabel} (Demo)` : sourceLabel,
+                        saveJournal: true
+                    });
+
+                    setHeaderStatus(result.grade === 'WAIT' ? 'WAIT' : result.grade, result.grade === 'WAIT' ? 'slate' : 'emerald');
+                    showToast(`${result.action} (${result.grade})`, result.grade === 'WAIT' ? 'info' : 'success');
                 } catch (err) {
-                    dataSource = 'FETCH_FAILED';
-                    fetchError = err.name === 'AbortError' ? 'Timeout (15s) semasa mengambil OHLC.' : (err.message || 'Gagal fetch OHLC.');
-                    reportDiagnostic('3-TF Fetch', fetchError);
+                    if (err.name === 'AbortError') return;
+                    console.warn('Scan error:', err);
+                    setHeaderStatus('Error', 'rose');
+                    renderDecision({
+                        h4Bias: 'NEUTRAL',
+                        h1Bias: 'NEUTRAL',
+                        m15Signal: 'NONE',
+                        spotPrice: null,
+                        result: {
+                            grade: 'WAIT',
+                            action: 'WAIT',
+                            direction: 'NONE',
+                            riskScale: 0,
+                            reason: `Gagal tarik data API: ${err.message || 'Ralat rangkaian'}`
+                        },
+                        sourceLabel,
+                        saveJournal: false
+                    });
+                    showToast('Ralat API — kembali ke WAIT', 'error');
                 } finally {
-                    clearTimeout(timeoutId);
-                }
-
-                // Safe fallback: never emit actionable trade signal without API data unless explicit Simulated Demo is ON
-                const isActionableData = dataSource === 'TWELVE_DATA_LIVE' || dataSource === 'SIMULATED_DEMO';
-                const evaluation = isActionableData
-                    ? evaluateConfluence3TF(h4Bias, h1Bias, m15Signal, newsBlocked, strictGuard)
-                    : { grade: 'WAIT', action: 'WAIT', riskScale: 0, reason: fetchError || 'Data OHLC tidak tersedia' };
-
-                const balUsc = parseFloat(document.getElementById('scanBalanceUsc')?.value || '1000');
-                const riskPct = parseFloat(document.getElementById('scanRiskPct')?.value || '2');
-                const slPips = parseFloat(document.getElementById('scanSlPips')?.value || '30');
-                const sizing = computeCentLot(balUsc, riskPct, slPips, evaluation.riskScale);
-
-                // Kira harga Entry, SL, TP1 (1:1.5) & TP2 (1:2.5) untuk XAUUSD (1 pip = 0.10)
-                const isBuyAction = evaluation.action.includes('BUY');
-                const isSellAction = evaluation.action.includes('SELL');
-                const pipSize = 0.10;
-                const slDist = slPips * pipSize;
-                let entryPrice = Number.isFinite(spotPrice) ? spotPrice : null;
-                let slPrice = null;
-                let tp1Price = null;
-                let tp2Price = null;
-
-                if (entryPrice !== null && (isBuyAction || isSellAction)) {
-                    const dir = isBuyAction ? 1 : -1;
-                    slPrice = entryPrice - dir * slDist;
-                    tp1Price = entryPrice + dir * (slDist * 1.5);
-                    tp2Price = entryPrice + dir * (slDist * 2.5);
-                }
-
-                const record = {
-                    id: Date.now(),
-                    time: new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' }),
-                    source,
-                    dataSource,
-                    h4Bias,
-                    h1Bias,
-                    m15Signal,
-                    grade: evaluation.grade,
-                    action: evaluation.action,
-                    riskScale: evaluation.riskScale,
-                    reason: evaluation.reason,
-                    lot: sizing.lot,
-                    riskUsc: sizing.effectiveRiskUsc,
-                    price: Number.isFinite(spotPrice) ? spotPrice.toFixed(2) : '-',
-                    slPips: slPips,
-                    sl: slPrice !== null ? slPrice.toFixed(2) : '-',
-                    tp1: tp1Price !== null ? tp1Price.toFixed(2) : '-',
-                    tp2: tp2Price !== null ? tp2Price.toFixed(2) : '-',
-                    status: 'PENDING'
-                };
-
-                lastScanResult = record;
-                renderResultCard(record);
-                prependJournal(record);
-
-                // Sync calculator riskScale
-                const calcScaleEl = document.getElementById('calcRiskScale');
-                if (calcScaleEl) {
-                    calcScaleEl.value = String(evaluation.riskScale);
-                    syncCalculator();
-                }
-
-                loadingCard.classList.add('hidden');
-                resultCard.classList.remove('hidden');
-                btn.disabled = false;
-                btnText.textContent = 'Auto-Scan 3-TF Sekarang';
-                isScanning = false;
-
-                if (dataSource === 'SIMULATED_DEMO') {
-                    showToast('Simulated Demo (Non-Live) — bukan untuk entry sebenar.', 'info');
-                } else if (evaluation.action !== 'WAIT') {
-                    showToast(`3-TF ${evaluation.grade}: ${evaluation.action}`, 'success');
+                    if (scanBtnText) scanBtnText.textContent = 'Auto-Scan Now';
+                    if (scanBtnIcon) scanBtnIcon.className = 'fa-solid fa-magnifying-glass-chart';
+                    if (btnScan) btnScan.disabled = false;
                 }
             }
 
-            function renderResultCard(r) {
-                const resultCard = document.getElementById('resultCard');
-                const isBuy = r.action.includes('BUY');
-                const isSell = r.action.includes('SELL');
-                const actionColor = isBuy ? 'text-emerald-400' : isSell ? 'text-rose-400' : 'text-amber-400';
-                const borderClass = isBuy ? 'border-emerald-500/40' : isSell ? 'border-rose-500/40' : 'border-amber-500/40';
-                const demoBanner = r.dataSource === 'SIMULATED_DEMO'
-                    ? '<div class="rounded-xl bg-amber-500/15 border border-amber-500/40 px-3 py-1.5 text-[10px] font-bold text-amber-300">NON-LIVE DEMO: Simulasi sahaja, jangan guna untuk live HFM Cent.</div>'
-                    : '';
+            function renderDecision({ h4Bias, h1Bias, m15Signal, spotPrice, result, sourceLabel, saveJournal }) {
+                state.lastSpotPrice = spotPrice;
+                state.lastResult = result;
 
-                resultCard.innerHTML = `
-                    <div class="bg-terminal-card border ${borderClass} rounded-2xl p-4 space-y-3 shadow-lg">
-                        ${demoBanner}
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <span class="text-[10px] font-mono text-terminal-muted">Grade ${r.grade} • ${r.dataSource} • ${r.time}</span>
-                                <h3 class="text-lg font-extrabold ${actionColor}">${r.action}</h3>
-                            </div>
-                            <div class="text-right font-mono">
-                                <p class="text-xs font-bold text-amber-400">Lot ${r.lot.toFixed(2)}</p>
-                                <p class="text-[10px] text-terminal-muted">${r.riskScale.toFixed(1)}x risk</p>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-4 gap-1.5 text-center font-mono text-[11px] bg-terminal-input border border-terminal-border rounded-xl p-2.5">
-                            <div><p class="text-[9px] text-terminal-muted">H4</p><p class="font-bold text-white">${r.h4Bias}</p></div>
-                            <div><p class="text-[9px] text-terminal-muted">H1</p><p class="font-bold text-white">${r.h1Bias}</p></div>
-                            <div><p class="text-[9px] text-terminal-muted">M15</p><p class="font-bold text-white">${r.m15Signal}</p></div>
-                            <div><p class="text-[9px] text-terminal-muted">Spot</p><p class="font-bold text-amber-300">${r.price}</p></div>
-                        </div>
-                        <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-[11px] bg-zinc-900/80 border border-terminal-border rounded-xl p-2.5">
-                            <div><p class="text-[9px] text-rose-400">SL (${r.slPips || '-'}p)</p><p class="font-bold text-rose-300">${r.sl || '-'}</p></div>
-                            <div><p class="text-[9px] text-emerald-400">TP1 (1:1.5)</p><p class="font-bold text-emerald-300">${r.tp1 || '-'}</p></div>
-                            <div><p class="text-[9px] text-sky-400">TP2 (1:2.5)</p><p class="font-bold text-sky-300">${r.tp2 || '-'}</p></div>
-                        </div>
-                        <p class="text-[11px] text-zinc-300 leading-relaxed">${r.reason} (${r.riskUsc.toFixed(2)} USC risk)</p>
-                    </div>
-                `;
+                renderTfBadge('tfH4Status', h4Bias);
+                renderTfBadge('tfH1Status', h1Bias);
+                renderTfBadge('tfM15Status', m15Signal);
+
+                const elAction = document.getElementById('signalAction');
+                const elGrade = document.getElementById('signalGradeBadge');
+                const elReason = document.getElementById('signalReason');
+                const elSpot = document.getElementById('spotPriceDisplay');
+                const elTime = document.getElementById('lastScanTime');
+
+                if (elAction) {
+                    elAction.textContent = result.action;
+                    elAction.className = 'text-2xl font-extrabold tracking-tight ';
+                    if (result.direction === 'BUY') elAction.className += 'text-emerald-400';
+                    else if (result.direction === 'SELL') elAction.className += 'text-rose-400';
+                    else elAction.className += 'text-slate-300';
+                }
+
+                if (elGrade) {
+                    elGrade.textContent = result.grade;
+                    elGrade.className = 'px-2 py-0.5 rounded-lg text-[11px] font-extrabold font-mono border ';
+                    if (result.grade === 'A+') elGrade.className += 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+                    else if (result.grade === 'B') elGrade.className += 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+                    else elGrade.className += 'bg-slate-800 text-slate-300 border-slate-700';
+                }
+
+                if (elReason) elReason.textContent = result.reason;
+                if (elSpot) elSpot.textContent = spotPrice ? formatPrice(spotPrice) : '—';
+                if (elTime) elTime.textContent = `${formatTime()} • ${sourceLabel}`;
+
+                const levels = calculateSlTp(spotPrice, result.direction, state.slPips);
+                renderLevels(levels);
+                updateLotCalculatorUi();
+
+                if (saveJournal) {
+                    const { lot } = computeLotSize(result.riskScale);
+                    addJournalEntry({
+                        ts: new Date().toLocaleString('ms-MY', {
+                            day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
+                        }),
+                        action: result.action,
+                        grade: result.grade,
+                        direction: result.direction,
+                        entry: spotPrice,
+                        sl: levels.sl,
+                        tp1: levels.tp1,
+                        tp2: levels.tp2,
+                        lot: result.riskScale > 0 ? lot : 0,
+                        h4: h4Bias,
+                        h1: h1Bias,
+                        m15: m15Signal
+                    });
+                }
             }
 
-            // ==================== SENTINEL MODE (nextScanAt + visibilitychange) ====================
-            function isSentinelEnabled() {
-                return localStorage.getItem(STORAGE.SENTINEL_ENABLED) === 'true';
-            }
-
-            function scheduleNextSentinelScan(fromNowMs = SENTINEL_INTERVAL_MS) {
-                const nextAt = Date.now() + fromNowMs;
-                localStorage.setItem(STORAGE.NEXT_SCAN_AT, String(nextAt));
-                return nextAt;
-            }
-
+            // =========================================================================
+            // 10. SENTINEL MODE (nextScanAt IN localStorage + visibilitychange)
+            // =========================================================================
             function updateSentinelUi() {
-                const btn = document.getElementById('toggleSentinelBtn');
-                const status = document.getElementById('sentinelStatus');
-                const enabled = isSentinelEnabled();
-                if (!btn || !status) return;
+                const text = document.getElementById('sentinelText');
+                const icon = document.getElementById('sentinelIcon');
+                const btn = document.getElementById('btnSentinelToggle');
+                const bar = document.getElementById('sentinelBar');
 
-                if (!enabled) {
-                    btn.textContent = 'OFF';
-                    btn.className = 'px-3 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 border border-zinc-700 text-gray-300';
-                    status.textContent = 'OFF • Manual';
-                    return;
+                if (state.sentinelActive) {
+                    if (text) text.textContent = 'Sentinel: ON';
+                    if (icon) icon.className = 'fa-solid fa-shield-halved text-amber-400';
+                    if (btn) btn.className = 'py-3 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:scale-[0.99] text-amber-300 font-bold text-xs border border-amber-500/40 flex items-center justify-center gap-2 transition';
+                    if (bar) bar.classList.remove('hidden');
+                } else {
+                    if (text) text.textContent = 'Sentinel: OFF';
+                    if (icon) icon.className = 'fa-solid fa-shield-halved text-slate-400';
+                    if (btn) btn.className = 'py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-200 font-bold text-xs border border-slate-700 flex items-center justify-center gap-2 transition';
+                    if (bar) bar.classList.add('hidden');
                 }
-
-                btn.textContent = 'ON';
-                btn.className = 'px-3 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 border border-emerald-500 text-emerald-400';
-
-                const nextAt = parseInt(localStorage.getItem(STORAGE.NEXT_SCAN_AT) || '0', 10);
-                const remMs = Math.max(0, nextAt - Date.now());
-                const totalSec = Math.ceil(remMs / 1000);
-                const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
-                const ss = String(totalSec % 60).padStart(2, '0');
-                status.textContent = `ON • Seterusnya ${mm}:${ss}`;
             }
 
-            function checkSentinelDueAndTick() {
-                if (!isSentinelEnabled() || document.hidden) {
-                    updateSentinelUi();
-                    return;
-                }
-                const rawNext = parseInt(localStorage.getItem(STORAGE.NEXT_SCAN_AT) || '0', 10);
-                if (!rawNext) {
-                    scheduleNextSentinelScan(SENTINEL_INTERVAL_MS);
-                } else if (Date.now() >= rawNext && !isScanning) {
-                    scheduleNextSentinelScan(SENTINEL_INTERVAL_MS);
-                    runAutoScan('sentinel-overdue');
-                }
-                updateSentinelUi();
+            function scheduleNextSentinelScan() {
+                state.nextScanAt = Date.now() + SENTINEL_INTERVAL_MS;
+                safeSet(STORAGE_KEYS.nextScanAt, String(state.nextScanAt));
             }
 
-            function startSentinelLoop() {
+            function stopSentinelTicker() {
                 if (sentinelTickTimer) {
                     clearInterval(sentinelTickTimer);
                     sentinelTickTimer = null;
                 }
-                sentinelTickTimer = setInterval(checkSentinelDueAndTick, 1000);
             }
 
-            // ==================== JOURNAL ====================
-            function loadJournal() {
-                try {
-                    const parsed = JSON.parse(localStorage.getItem(STORAGE.JOURNAL) || '[]');
-                    journalEntries = Array.isArray(parsed) ? parsed : [];
-                } catch (_) {
-                    journalEntries = [];
+            function tickSentinel() {
+                if (!state.sentinelActive) return;
+                const remainingMs = state.nextScanAt - Date.now();
+                const cd = document.getElementById('sentinelCountdown');
+
+                if (remainingMs <= 0) {
+                    if (cd) cd.textContent = '00:00';
+                    scheduleNextSentinelScan();
+                    runAutoScan('Sentinel');
+                    return;
                 }
+
+                const totalSec = Math.ceil(remainingMs / 1000);
+                const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+                const secs = String(totalSec % 60).padStart(2, '0');
+                if (cd) cd.textContent = `${mins}:${secs}`;
             }
 
-            function prependJournal(entry) {
-                journalEntries.unshift(entry);
-                journalEntries = journalEntries.slice(0, 40);
-                localStorage.setItem(STORAGE.JOURNAL, JSON.stringify(journalEntries));
-                renderJournal();
+            function startSentinelTicker() {
+                stopSentinelTicker();
+                if (!state.nextScanAt || state.nextScanAt < Date.now() - 60000) {
+                    scheduleNextSentinelScan();
+                }
+                tickSentinel();
+                sentinelTickTimer = setInterval(tickSentinel, 1000);
             }
 
-            function setJournalOutcome(id, status) {
-                journalEntries = journalEntries.map(e => e.id === id ? { ...e, status } : e);
-                localStorage.setItem(STORAGE.JOURNAL, JSON.stringify(journalEntries));
+            // =========================================================================
+            // 11. AI JOURNAL
+            // =========================================================================
+            function addJournalEntry(entry) {
+                state.journal.unshift(entry);
+                if (state.journal.length > MAX_JOURNAL_ITEMS) {
+                    state.journal = state.journal.slice(0, MAX_JOURNAL_ITEMS);
+                }
+                safeSet(STORAGE_KEYS.journal, JSON.stringify(state.journal));
                 renderJournal();
             }
 
             function renderJournal() {
                 const list = document.getElementById('journalList');
-                const total = journalEntries.length;
-                const wins = journalEntries.filter(e => e.status === 'WIN').length;
-                const losses = journalEntries.filter(e => e.status === 'LOSS').length;
-                const decided = wins + losses;
-                const wr = decided > 0 ? Math.round((wins / decided) * 100) : 0;
-
-                document.getElementById('jStatTotal').textContent = String(total);
-                document.getElementById('jStatWr').textContent = `${wr}%`;
-                document.getElementById('jStatWL').textContent = `${wins} / ${losses}`;
-
+                const badge = document.getElementById('journalCountBadge');
+                if (badge) badge.textContent = String(state.journal.length);
                 if (!list) return;
-                if (total === 0) {
-                    list.innerHTML = '<div class="bg-terminal-card border border-dashed border-terminal-border rounded-2xl p-6 text-center text-xs text-terminal-muted">Belum ada rekod jurnal.</div>';
+
+                if (state.journal.length === 0) {
+                    list.innerHTML = `
+                        <div class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center">
+                            <i class="fa-regular fa-clipboard text-2xl text-slate-600 mb-2"></i>
+                            <p class="text-xs font-semibold text-slate-400">Belum ada rekod scan</p>
+                            <p class="text-[11px] text-slate-500 mt-1">Tekan Auto-Scan untuk menyimpan log 3-TF &amp; SL/TP di sini.</p>
+                        </div>`;
                     return;
                 }
 
-                list.innerHTML = journalEntries.map(item => `
-                    <div class="bg-terminal-card border border-terminal-border rounded-2xl p-3 space-y-2">
-                        <div class="flex items-center justify-between text-[11px]">
-                            <span class="font-mono font-bold text-white">${item.grade} • ${item.action}</span>
-                            <span class="font-mono text-terminal-muted">${item.time} (${item.dataSource})</span>
-                        </div>
-                        <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
-                            <span>H4:${item.h4Bias} H1:${item.h1Bias} M15:${item.m15Signal}</span>
-                            <span>Lot ${Number(item.lot || 0).toFixed(2)}</span>
-                        </div>
-                        <div class="flex items-center justify-between text-[10px] font-mono bg-terminal-input border border-terminal-border/60 rounded-lg px-2 py-1">
-                            <span class="text-rose-400">SL: ${item.sl || '-'}</span>
-                            <span class="text-emerald-400">TP1: ${item.tp1 || '-'}</span>
-                            <span class="text-sky-400">TP2: ${item.tp2 || '-'}</span>
-                        </div>
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <button type="button" data-jid="${item.id}" data-jstatus="WIN" class="j-btn py-1 rounded-lg text-[10px] font-bold border ${item.status === 'WIN' ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-terminal-input border-terminal-border text-zinc-400'}">WIN</button>
-                            <button type="button" data-jid="${item.id}" data-jstatus="LOSS" class="j-btn py-1 rounded-lg text-[10px] font-bold border ${item.status === 'LOSS' ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-terminal-input border-terminal-border text-zinc-400'}">LOSS</button>
-                            <button type="button" data-jid="${item.id}" data-jstatus="PENDING" class="j-btn py-1 rounded-lg text-[10px] font-bold border ${item.status === 'PENDING' ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-terminal-input border-terminal-border text-zinc-400'}">PENDING</button>
-                        </div>
-                    </div>
-                `).join('');
+                list.innerHTML = state.journal.map(item => {
+                    const badgeClass = item.grade === 'A+'
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                        : item.grade === 'B'
+                            ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                            : 'bg-slate-800 text-slate-400 border-slate-700';
 
-                list.querySelectorAll('.j-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        setJournalOutcome(Number(btn.getAttribute('data-jid')), btn.getAttribute('data-jstatus'));
-                    });
-                });
+                    const actionColor = item.direction === 'BUY'
+                        ? 'text-emerald-400'
+                        : item.direction === 'SELL'
+                            ? 'text-rose-400'
+                            : 'text-slate-300';
+
+                    return `
+                        <article class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-extrabold ${actionColor}">${item.action}</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold font-mono border ${badgeClass}">${item.grade}</span>
+                                </div>
+                                <span class="text-[10px] font-mono text-slate-500">${item.ts}</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                                <span>H4:${item.h4} • H1:${item.h1} • M15:${item.m15}</span>
+                                <span class="text-amber-400 font-bold">${item.lot > 0 ? `${item.lot.toFixed(2)} lot` : '0 lot'}</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1.5 text-center bg-slate-950/70 rounded-xl p-2 font-mono text-[10px]">
+                                <div><p class="text-slate-500">Entry</p><p class="text-white font-bold">${formatPrice(item.entry)}</p></div>
+                                <div><p class="text-rose-400/80">SL</p><p class="text-rose-400 font-bold">${formatPrice(item.sl)}</p></div>
+                                <div><p class="text-emerald-400/80">TP1</p><p class="text-emerald-400 font-bold">${formatPrice(item.tp1)}</p></div>
+                                <div><p class="text-cyan-400/80">TP2</p><p class="text-cyan-400 font-bold">${formatPrice(item.tp2)}</p></div>
+                            </div>
+                        </article>`;
+                }).join('');
             }
 
-            // ==================== GUARD & MODE SYNC ====================
-            function syncGuardsUi() {
-                const strictOn = localStorage.getItem(STORAGE.STRICT_GUARD) !== 'false';
-                const newsOn = localStorage.getItem(STORAGE.NEWS_GUARD) !== 'false';
-                const lockOn = Boolean(document.getElementById('manualNewsLock')?.checked);
-                const simDemo = Boolean(document.getElementById('simDemoToggle')?.checked);
-                const hasKey = Boolean((localStorage.getItem(STORAGE.API_KEY) || '').trim());
+            // =========================================================================
+            // 12. EVENT LISTENERS
+            // =========================================================================
+            function bindEvents() {
+                // Navigation tabs
+                document.getElementById('tabBtnScanner')?.addEventListener('click', () => {
+                    document.getElementById('panelScanner')?.classList.remove('hidden');
+                    document.getElementById('panelJournal')?.classList.add('hidden');
+                    document.getElementById('tabBtnScanner').className = 'py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5';
+                    document.getElementById('tabBtnJournal').className = 'py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5';
+                });
 
-                document.getElementById('strictGuardSub').textContent = strictOn ? 'ON (A+ only)' : 'OFF (Allow B)';
-                document.getElementById('strictGuardPill').textContent = strictOn ? 'ON' : 'OFF';
+                document.getElementById('tabBtnJournal')?.addEventListener('click', () => {
+                    document.getElementById('panelScanner')?.classList.add('hidden');
+                    document.getElementById('panelJournal')?.classList.remove('hidden');
+                    document.getElementById('tabBtnJournal').className = 'py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5';
+                    document.getElementById('tabBtnScanner').className = 'py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5';
+                });
 
-                const newsSub = document.getElementById('newsGuardSub');
-                const newsPill = document.getElementById('newsGuardPill');
-                if (!newsOn) {
-                    newsSub.textContent = 'OFF';
-                    newsSub.className = 'text-[10px] text-zinc-400 font-mono';
-                    newsPill.textContent = 'OFF';
-                } else if (lockOn) {
-                    newsSub.textContent = 'LOCKED (WAIT)';
-                    newsSub.className = 'text-[10px] text-rose-400 font-mono';
-                    newsPill.textContent = 'LOCK';
-                } else {
-                    newsSub.textContent = 'ACTIVE';
-                    newsSub.className = 'text-[10px] text-emerald-400 font-mono';
-                    newsPill.textContent = 'ON';
-                }
-
-                const keyLabel = document.getElementById('apiKeyStateLabel');
-                if (keyLabel) keyLabel.textContent = hasKey ? 'Key Saved' : 'Tiada Key';
-
-                const modeBadge = document.getElementById('modeBadge');
-                if (modeBadge) {
-                    if (hasKey) {
-                        modeBadge.textContent = 'LIVE 3-TF';
-                        modeBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[10px] font-mono font-bold';
-                    } else if (simDemo) {
-                        modeBadge.textContent = 'SIM DEMO';
-                        modeBadge.className = 'px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[10px] font-mono font-bold';
-                    } else {
-                        modeBadge.textContent = 'SAFE WAIT';
-                        modeBadge.className = 'px-2 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-300 text-[10px] font-mono font-bold';
-                    }
-                }
-            }
-
-            // ==================== INIT ====================
-            document.addEventListener('DOMContentLoaded', () => {
-                lucide.createIcons();
-                loadJournal();
-                renderJournal();
-                updateSessionAndClock();
-                setInterval(updateSessionAndClock, 15000);
-                loadTradingViewWidget(currentTvInterval);
-
-                // Restore saved settings
-                const savedKey = localStorage.getItem(STORAGE.API_KEY) || '';
-                if (savedKey) document.getElementById('twelveApiKey').value = savedKey;
-                document.getElementById('manualNewsLock').checked = localStorage.getItem(STORAGE.NEWS_LOCK) === 'true';
-                document.getElementById('simDemoToggle').checked = localStorage.getItem(STORAGE.SIM_DEMO) === 'true';
-                syncGuardsUi();
-                syncCalculator();
-
-                // Tabs
-                document.querySelectorAll('.nav-btn').forEach(btn => {
+                // TradingView timeframe switch buttons
+                document.querySelectorAll('.tv-tf-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
-                        const tab = btn.getAttribute('data-tab');
-                        document.querySelectorAll('.nav-btn').forEach(b => {
-                            b.classList.remove('active', 'text-amber-400');
-                            b.classList.add('text-terminal-muted');
+                        const tf = btn.getAttribute('data-tf') || '15';
+                        state.currentTf = tf;
+                        document.querySelectorAll('.tv-tf-btn').forEach(b => {
+                            b.className = 'tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
                         });
-                        btn.classList.add('active', 'text-amber-400');
-                        btn.classList.remove('text-terminal-muted');
-                        document.querySelectorAll('.tab-content').forEach(s => s.classList.remove('active'));
-                        document.getElementById(`tab-${tab}`)?.classList.add('active');
+                        btn.className = 'tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition';
+                        initTradingViewChart(tf);
                     });
                 });
 
-                // TF buttons (reference switcher)
-                document.querySelectorAll('.tf-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        document.querySelectorAll('.tf-btn').forEach(b => {
-                            b.classList.remove('active', 'border-amber-500/50', 'bg-amber-500/15', 'text-amber-400');
-                            b.classList.add('border-transparent', 'text-terminal-muted');
-                        });
-                        btn.classList.add('active', 'border-amber-500/50', 'bg-amber-500/15', 'text-amber-400');
-                        btn.classList.remove('border-transparent', 'text-terminal-muted');
-                        currentTvInterval = btn.getAttribute('data-tf') || '15';
-                        currentTvLabel = btn.getAttribute('data-label') || 'M15';
-                        document.getElementById('activeTfBadge').textContent = `H4 + H1 + M15 (${currentTvLabel})`;
-                        loadTradingViewWidget(currentTvInterval);
-                    });
-                });
-
-                // API Drawer
-                document.getElementById('toggleApiDrawer').addEventListener('click', () => {
-                    document.getElementById('apiDrawerBody').classList.toggle('hidden');
-                    document.getElementById('apiChevron').classList.toggle('rotate-180');
-                });
-                document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
-                    const key = document.getElementById('twelveApiKey').value.trim();
-                    localStorage.setItem(STORAGE.API_KEY, key);
-                    document.getElementById('apiDiagText').textContent = key ? 'API Key disimpan ke localStorage.' : 'Kosong.';
-                    syncGuardsUi();
-                    showToast(key ? 'API Key disimpan.' : 'API Key kosong.', 'success');
-                });
-                document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
-                    document.getElementById('twelveApiKey').value = '';
-                    localStorage.removeItem(STORAGE.API_KEY);
-                    document.getElementById('apiDiagText').textContent = 'API Key dipadam.';
-                    syncGuardsUi();
-                    showToast('API Key dipadam.', 'info');
-                });
-
-                // Guards
-                document.getElementById('strictGuardBtn').addEventListener('click', () => {
-                    const next = !(localStorage.getItem(STORAGE.STRICT_GUARD) !== 'false');
-                    localStorage.setItem(STORAGE.STRICT_GUARD, String(next));
-                    syncGuardsUi();
-                });
-                document.getElementById('newsGuardToggleBtn').addEventListener('click', () => {
-                    const next = !(localStorage.getItem(STORAGE.NEWS_GUARD) !== 'false');
-                    localStorage.setItem(STORAGE.NEWS_GUARD, String(next));
-                    syncGuardsUi();
-                });
-                document.getElementById('manualNewsLock').addEventListener('change', (e) => {
-                    localStorage.setItem(STORAGE.NEWS_LOCK, String(e.target.checked));
-                    syncGuardsUi();
-                });
-                document.getElementById('simDemoToggle').addEventListener('change', (e) => {
-                    localStorage.setItem(STORAGE.SIM_DEMO, String(e.target.checked));
-                    syncGuardsUi();
-                });
-
-                // Scan button
-                document.getElementById('analyzeBtn').addEventListener('click', () => runAutoScan('manual'));
+                // Auto-Scan
+                document.getElementById('btnAutoScan')?.addEventListener('click', () => runAutoScan('Manual'));
 
                 // Sentinel toggle
-                document.getElementById('toggleSentinelBtn').addEventListener('click', () => {
-                    const next = !isSentinelEnabled();
-                    localStorage.setItem(STORAGE.SENTINEL_ENABLED, String(next));
-                    if (next) {
-                        scheduleNextSentinelScan(SENTINEL_INTERVAL_MS);
-                        startSentinelLoop();
-                        showToast('Sentinel 5m aktif (nextScanAt disimpan).', 'success');
+                document.getElementById('btnSentinelToggle')?.addEventListener('click', () => {
+                    state.sentinelActive = !state.sentinelActive;
+                    safeSet(STORAGE_KEYS.sentinelActive, String(state.sentinelActive));
+                    if (state.sentinelActive) {
+                        scheduleNextSentinelScan();
+                        startSentinelTicker();
+                        showToast('Sentinel 5 minit diaktifkan', 'success');
                     } else {
-                        localStorage.removeItem(STORAGE.NEXT_SCAN_AT);
-                        showToast('Sentinel dimatikan.', 'info');
+                        stopSentinelTicker();
+                        safeRemove(STORAGE_KEYS.nextScanAt);
+                        state.nextScanAt = 0;
+                        showToast('Sentinel dimatikan', 'info');
                     }
                     updateSentinelUi();
                 });
 
-                // Safari visibilitychange catch-up without overlapping timers
+                // Guards toggles
+                document.getElementById('btnNewsGuard')?.addEventListener('click', () => {
+                    state.newsGuard = !state.newsGuard;
+                    safeSet(STORAGE_KEYS.newsGuard, String(state.newsGuard));
+                    syncGuardsUi();
+                    showToast(`News Guard: ${state.newsGuard ? 'ON' : 'OFF'}`, state.newsGuard ? 'warn' : 'info');
+                });
+
+                document.getElementById('btnStrictGuard')?.addEventListener('click', () => {
+                    state.strictGuard = !state.strictGuard;
+                    safeSet(STORAGE_KEYS.strictGuard, String(state.strictGuard));
+                    syncGuardsUi();
+                    showToast(`Strict Guard: ${state.strictGuard ? 'ON' : 'OFF'}`, 'info');
+                });
+
+                document.getElementById('btnDemoMode')?.addEventListener('click', () => {
+                    state.demoMode = !state.demoMode;
+                    safeSet(STORAGE_KEYS.demoMode, String(state.demoMode));
+                    syncGuardsUi();
+                    showToast(`Simulated Demo: ${state.demoMode ? 'ON' : 'OFF'}`, 'info');
+                });
+
+                // Lot inputs
+                document.getElementById('inputBalance')?.addEventListener('input', e => {
+                    state.balance = parseFloat(e.target.value) || 0;
+                    safeSet(STORAGE_KEYS.balance, String(state.balance));
+                    updateLotCalculatorUi();
+                });
+                document.getElementById('inputRiskPct')?.addEventListener('input', e => {
+                    state.riskPct = parseFloat(e.target.value) || 0;
+                    safeSet(STORAGE_KEYS.riskPct, String(state.riskPct));
+                    updateLotCalculatorUi();
+                });
+                document.getElementById('inputSlPips')?.addEventListener('input', e => {
+                    state.slPips = parseFloat(e.target.value) || 30;
+                    safeSet(STORAGE_KEYS.slPips, String(state.slPips));
+                    updateLotCalculatorUi();
+                });
+
+                // Collapsible API Drawer (Safe optional chaining!)
+                document.getElementById('toggleApiDrawer')?.addEventListener('click', () => {
+                    document.getElementById('apiDrawerBody')?.classList.toggle('hidden');
+                    document.getElementById('apiChevron')?.classList.toggle('rotate-180');
+                });
+
+                // Save / Clear API key
+                document.getElementById('btnSaveApiKey')?.addEventListener('click', () => {
+                    const val = document.getElementById('inputApiKey')?.value?.trim() || '';
+                    state.apiKey = val;
+                    safeSet(STORAGE_KEYS.apiKey, val);
+                    syncGuardsUi();
+                    showToast(val ? 'API Key disimpan' : 'API Key dikosongkan', val ? 'success' : 'warn');
+                });
+
+                document.getElementById('btnClearApiKey')?.addEventListener('click', () => {
+                    state.apiKey = '';
+                    const inp = document.getElementById('inputApiKey');
+                    if (inp) inp.value = '';
+                    safeRemove(STORAGE_KEYS.apiKey);
+                    syncGuardsUi();
+                    showToast('API Key dipadam', 'info');
+                });
+
+                // Clear Journal
+                document.getElementById('btnClearJournal')?.addEventListener('click', () => {
+                    state.journal = [];
+                    safeSet(STORAGE_KEYS.journal, '[]');
+                    renderJournal();
+                    showToast('AI Journal dikosongkan', 'info');
+                });
+
+                // iOS Safari visibilitychange catch-up for Sentinel Mode
                 document.addEventListener('visibilitychange', () => {
-                    if (!document.hidden) {
-                        checkSentinelDueAndTick();
+                    if (document.visibilityState === 'visible') {
+                        if (state.sentinelActive) {
+                            if (state.nextScanAt && Date.now() >= state.nextScanAt) {
+                                scheduleNextSentinelScan();
+                                runAutoScan('Sentinel (Catch-up)');
+                            }
+                            startSentinelTicker();
+                        }
                     } else {
-                        updateSentinelUi();
+                        stopSentinelTicker();
                     }
                 });
+            }
 
-                // Calculator inputs
-                ['calcBalanceUsc', 'calcRiskPct', 'calcSlPips', 'calcRiskScale'].forEach(id => {
-                    document.getElementById(id)?.addEventListener('input', syncCalculator);
-                    document.getElementById(id)?.addEventListener('change', syncCalculator);
-                });
+            // =========================================================================
+            // 13. INIT
+            // =========================================================================
+            window.addEventListener('DOMContentLoaded', () => {
+                loadState();
+                syncGuardsUi();
+                updateSentinelUi();
+                renderJournal();
+                bindEvents();
+                initTradingViewChart(state.currentTf);
 
-                // Journal clear & diag dismiss
-                document.getElementById('clearJournalBtn').addEventListener('click', () => {
-                    journalEntries = [];
-                    localStorage.removeItem(STORAGE.JOURNAL);
-                    renderJournal();
-                    showToast('Jurnal dikosongkan.', 'info');
-                });
-                document.getElementById('dismissDiagBtn').addEventListener('click', () => {
-                    document.getElementById('diagBanner').classList.add('hidden');
-                });
-
-                startSentinelLoop();
-                checkSentinelDueAndTick();
+                if (state.sentinelActive) {
+                    startSentinelTicker();
+                }
             });
         })();
     </script>

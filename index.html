@@ -699,6 +699,23 @@
                 const slPips = parseFloat(document.getElementById('scanSlPips')?.value || '30');
                 const sizing = computeCentLot(balUsc, riskPct, slPips, evaluation.riskScale);
 
+                // Kira harga Entry, SL, TP1 (1:1.5) & TP2 (1:2.5) untuk XAUUSD (1 pip = 0.10)
+                const isBuyAction = evaluation.action.includes('BUY');
+                const isSellAction = evaluation.action.includes('SELL');
+                const pipSize = 0.10;
+                const slDist = slPips * pipSize;
+                let entryPrice = Number.isFinite(spotPrice) ? spotPrice : null;
+                let slPrice = null;
+                let tp1Price = null;
+                let tp2Price = null;
+
+                if (entryPrice !== null && (isBuyAction || isSellAction)) {
+                    const dir = isBuyAction ? 1 : -1;
+                    slPrice = entryPrice - dir * slDist;
+                    tp1Price = entryPrice + dir * (slDist * 1.5);
+                    tp2Price = entryPrice + dir * (slDist * 2.5);
+                }
+
                 const record = {
                     id: Date.now(),
                     time: new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' }),
@@ -714,6 +731,10 @@
                     lot: sizing.lot,
                     riskUsc: sizing.effectiveRiskUsc,
                     price: Number.isFinite(spotPrice) ? spotPrice.toFixed(2) : '-',
+                    slPips: slPips,
+                    sl: slPrice !== null ? slPrice.toFixed(2) : '-',
+                    tp1: tp1Price !== null ? tp1Price.toFixed(2) : '-',
+                    tp2: tp2Price !== null ? tp2Price.toFixed(2) : '-',
                     status: 'PENDING'
                 };
 
@@ -769,6 +790,11 @@
                             <div><p class="text-[9px] text-terminal-muted">H1</p><p class="font-bold text-white">${r.h1Bias}</p></div>
                             <div><p class="text-[9px] text-terminal-muted">M15</p><p class="font-bold text-white">${r.m15Signal}</p></div>
                             <div><p class="text-[9px] text-terminal-muted">Spot</p><p class="font-bold text-amber-300">${r.price}</p></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-center font-mono text-[11px] bg-zinc-900/80 border border-terminal-border rounded-xl p-2.5">
+                            <div><p class="text-[9px] text-rose-400">SL (${r.slPips || '-'}p)</p><p class="font-bold text-rose-300">${r.sl || '-'}</p></div>
+                            <div><p class="text-[9px] text-emerald-400">TP1 (1:1.5)</p><p class="font-bold text-emerald-300">${r.tp1 || '-'}</p></div>
+                            <div><p class="text-[9px] text-sky-400">TP2 (1:2.5)</p><p class="font-bold text-sky-300">${r.tp2 || '-'}</p></div>
                         </div>
                         <p class="text-[11px] text-zinc-300 leading-relaxed">${r.reason} (${r.riskUsc.toFixed(2)} USC risk)</p>
                     </div>
@@ -883,6 +909,11 @@
                         <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400">
                             <span>H4:${item.h4Bias} H1:${item.h1Bias} M15:${item.m15Signal}</span>
                             <span>Lot ${Number(item.lot || 0).toFixed(2)}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[10px] font-mono bg-terminal-input border border-terminal-border/60 rounded-lg px-2 py-1">
+                            <span class="text-rose-400">SL: ${item.sl || '-'}</span>
+                            <span class="text-emerald-400">TP1: ${item.tp1 || '-'}</span>
+                            <span class="text-sky-400">TP2: ${item.tp2 || '-'}</span>
                         </div>
                         <div class="grid grid-cols-3 gap-1.5">
                             <button type="button" data-jid="${item.id}" data-jstatus="WIN" class="j-btn py-1 rounded-lg text-[10px] font-bold border ${item.status === 'WIN' ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-terminal-input border-terminal-border text-zinc-400'}">WIN</button>

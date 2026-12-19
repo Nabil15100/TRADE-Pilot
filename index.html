@@ -1491,6 +1491,7 @@
                 const results = await Promise.allSettled(toFetch.map(([, iv]) => fetchTwelveDataSeries(iv, signal)));
                 if (signal.aborted) return { aborted: true };
                 let any429 = false, anyFail = false;
+                let lastErrorMsg = '';
                 results.forEach((r, idx) => {
                     const k = toFetch[idx][0];
                     if (r.status === 'fulfilled' && r.value.length) {
@@ -1498,14 +1499,248 @@
                         cache[k] = { ts: now, data: r.value };
                     } else {
                         anyFail = true;
-                        if (r.status === 'rejected' && r.reason?.is429) any429 = true;
+                        if (r.status === 'rejected') {
+                            if (r.reason?.is429) any429 = true;
+                            lastErrorMsg = r.reason?.message || 'Ralat tidak diketahui';
+                        }
                         if (cache[k]?.data?.length) raw[k] = cache[k].data;
                     }
                 });
                 saveOhlcCache(cache);
                 if (any429) { trigger429Cooldown(); showToast('HTTP 429: Cooldown 90s aktif', 'error'); }
-                if (!spec.every(([k]) => raw[k])) return { raw: null, freshness: any429 ? 'COOLDOWN' : 'STALE' };
-                return { raw, freshness: anyFail ? (any429 ? 'COOLDOWN' : 'STALE') : 'LIVE' };
+                else if (anyFail && lastErrorMsg) { showToast(`API Error: ${lastErrorMsg}`, 'error'); }
+                if (!spec.every(([k]) => raw[k])) return { raw: null, freshness: any429 ? 'COOLDOWN' : 'STALE', errorMsg: lastErrorMsg };
+                return { raw, freshness: anyFail ? (any429 ? 'COOLDOWN' : 'STALE') : 'LIVE', errorMsg: lastErrorMsg };
+            }
+
+            // =========================================================================
+            // 17. SCAN UTAMA
+            // =========================================================================
+            async function runAutoScan(sourceLabel = 'Manual') {
+                if (scanAbortController) scanAbortController.abort();
+                scanAbortController = new AbortController();
+                const signal = scanAbortController.signal;
+
+                const btn = $('btnAutoScan'), btnText = $('scanBtnText'), btnIcon = $('scanBtnIcon');
+                if (btn) btn.disabled = true;
+                if (btnText) btnText.textContent = 'Scanning...';
+                if (btnIcon) btnIcon.className = 'fa-solid fa-spinner fa-spin';
+                setHeaderStatus('Scanning', 'amber');
+
+                const session = getSessionInfo(new Date());
+                const stats = computeContextStats();
+
+                try {
+                    let raw = null, freshness = 'IDLE';
+                    if (state.demoMode) {
+                        raw = buildDemoData().raw; freshness = 'DEMO';
+                    } else {
+                        const res = await loadMarketData(signal);
+                        if (res.aborted) return;
+                        raw = res.raw; freshness = res.freshness;
+                    }
+
+                    if (!raw) {
+                        renderEmpty(freshness, session, sourceLabel,
+                            state.apiKey ? 'Menunggu data OHLC / cooldown 429 tamat.' : 'Tiada API Key: buka Drawer atau aktifkan Demo.');
+                        setHeaderStatus(freshness, 'rose');
+                        return;
+                    }
+
+                    const out = analyzeMarket(raw, { freshness, session, stats });
+                    if (out.error) {
+                        renderEmpty(freshness, session, sourceLabel, out.error);
+                        setHeaderStatus('Data', 'rose');
+                        return;
+                    }
+
+                    state.data = raw;
+                    state.analysis = out.A;
+                    resolveJournal(raw.m15, freshness);
+                    renderDecision({ ...out, freshness, session, sourceLabel });
+                    maybeRecordJournal(out, freshness, session, raw);
+
+                    const r = out.result;
+                    setHeaderStatus(r.grade === 'WAIT' ? 'WAIT' : r.grade, r.grade === 'WAIT' ? 'slate' : 'emerald');
+                    showToast(`${r.action} • ${out.profile.regime} (${freshness})`, r.grade === 'WAIT' ? 'info' : 'success');
+                    if (!state.userPickedChart && state.chartMode !== 'ai') setChartMode('ai');
+                    else if (state.chartMode === 'ai') drawAiChart();
+                } finally {
+                    if (btn) btn.disabled = false;
+                    if (btnText) btn.textContent = 'Auto-Scan Now';
+                    if (btnIcon) btnIcon.className = 'fa-solid fa-magnifying-glass-chart';
+                }
+            }
+
+            // =========================================================================
+            // 18. RENDER
+            // =========================================================================
+            function renderTfBadge(id, val) {
+                const el = $(id);
+                if (!el) return;
+                el.textContent = val;
+                el.className = 'text-xs font-extrabold font-mono mt-0.5 ' + (val === 'BULL' ? 'text-emerald-400' : val === 'BEAR' ? 'text-rose-400' : 'text-slate-300');
+            }
+
+            const chip = (txt, cls = 'bg-slate-800 text-slate-300') => `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono ${cls}">${txt}</span>`;
+
+            function renderEmpty(freshness, session, sourceLabel, reason) {
+                setFreshnessBadge(freshness);
+                const res = { grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, edge: 0.5, plan: null, reason };
+                state.lastResult = res;
+                if ($('signalAction')) { $('signalAction').textContent = 'WAIT'; $('signalAction').className = 'text-2xl font-extrabold tracking-tight text-slate-300'; }
+                if ($('signalGradeBadge')) { $('signalGradeBadge').textContent = 'WAIT'; $('signalGradeBadge').className = 'px-2 py-0.5 rounded-lg text-[11px] font-extrabold font-mono border bg-slate-800 text-slate-300 border-slate-700'; }
+                if ($('signalReason')) $('signalReason').textContent = reason;
+                if ($('sessionBadge')) $('sessionBadge').textContent = `SESSION: ${session.label}`;
+                if ($('lastScanTime')) $('lastScanTime').textContent = `${formatTime()} • ${sourceLabel}`;
+                renderPlanBlock(null, res);
+                updateLotCalculatorUi();
+            }
+
+            function renderPlanBlock(P, result) {
+                const elRange = $('entryZoneRange'), elNote = $('entryTriggerNote'), elChips = $('zoneChips');
+                const elConf = $('confBadge'), elPhase = $('zonePhaseBadge');
+                const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+                if (!P) {
+                    if (elRange) elRange.textContent = '—';
+                    if (elNote) elNote.textContent = 'Trigger: Tiada zon aktif, tunggu struktur jelas.';
+                    if (elChips) elChips.innerHTML = '';
+                    if (elConf) { elConf.textContent = 'Conf: —'; elConf.className = 'shrink-0 text-[10px] font-mono font-bold text-slate-400'; }
+                    if (elPhase) { elPhase.textContent = '—'; elPhase.className = 'ml-1 px-1.5 py-0.5 rounded text-[9px] font-mono bg-slate-800 text-slate-400'; }
+                    ['levelEntry', 'levelSL', 'levelTP1', 'levelTP2'].forEach(id => set(id, '—'));
+                    ['levelEntrySub', 'levelSLSub', 'levelTP1Sub', 'levelTP2Sub'].forEach(id => set(id, '—'));
+                    return;
+                }
+                const tradable = result.direction !== 'NONE';
+                if (elRange) elRange.textContent = `${formatPrice(P.zone.low)} – ${formatPrice(P.zone.high)}`;
+                if (elChips) {
+                    elChips.innerHTML = P.zone.labels.map(l => chip(l, P.dir === 1 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300')).join('') +
+                        P.why.filter(w => !/^OTE$|confluence/.test(w)).slice(0, 3).map(w => chip(w)).join('');
+                }
+                if (elConf) {
+                    elConf.textContent = `Conf: ${P.score}/100`;
+                    elConf.className = 'shrink-0 text-[10px] font-mono font-bold ' + (P.score >= 75 ? 'text-emerald-400' : P.score >= 55 ? 'text-amber-300' : 'text-slate-400');
+                }
+                if (elPhase) {
+                    const labelMap = { LIMIT: 'LIMIT', IN_ZONE: 'DALAM ZON', TRIGGERED: 'TRIGGER', INVALID: 'BATAL' };
+                    elPhase.textContent = tradable ? labelMap[P.phase] || P.phase : 'WATCHLIST';
+                    elPhase.className = 'ml-1 px-1.5 py-0.5 rounded text-[9px] font-mono ' + (tradable ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400');
+                }
+                let note;
+                if (P.phase === 'TRIGGERED') note = `Trigger: ${P.confirm.note}. Masuk pasaran, SL di luar zon.`;
+                else if (P.phase === 'IN_ZONE') note = 'Trigger: Harga dalam zon, tunggu M15 CHoCH/BOS atau candle penolakan sebelum masuk.';
+                else if (P.phase === 'INVALID') note = 'Zon sudah ditembusi, jangan entry.';
+                else note = `Trigger: Limit ${P.dirTxt} di ${formatPrice(P.entry)} (${P.distPips.toFixed(0)} pips dari harga). Batal jika M15 tutup ${P.dir === 1 ? 'bawah' : 'atas'} ${formatPrice(P.dir === 1 ? P.zone.low : P.zone.high)}.`;
+                if (!tradable) note = `Watchlist: ${note.replace(/^Trigger: /, '')}`;
+                if (elNote) elNote.textContent = note;
+
+                set('levelEntry', formatPrice(P.entry));
+                set('levelEntrySub', P.phase === 'TRIGGERED' ? 'pasaran' : 'limit');
+                set('levelSL', formatPrice(P.sl));
+                set('levelSLSub', `${P.slPips.toFixed(0)} pips`);
+                set('levelTP1', formatPrice(P.tp1.price));
+                set('levelTP1Sub', `${P.tp1.label} • 1:${P.tp1.rr.toFixed(1)}`);
+                set('levelTP2', formatPrice(P.tp2.price));
+                set('levelTP2Sub', `${P.tp2.label} • 1:${P.tp2.rr.toFixed(1)}`);
+            }
+
+            function renderMarketRead({ A, profile, levels, spot, result, marketClosed }) {
+                const P = result.plan;
+                const box = $('marketProfile'), list = $('aiReadList');
+                if (box) {
+                    const volCls = profile.volState === 'TINGGI' ? 'text-rose-300' : profile.volState === 'RENDAH' ? 'text-sky-300' : 'text-slate-200';
+                    const chCls = profile.character === 'MOMENTUM' ? 'text-emerald-300' : profile.character === 'REVERSAL' ? 'text-amber-300' : 'text-slate-200';
+                    const cell = (k, v, cls = 'text-slate-200') => `<div class="bg-slate-950/70 border border-slate-800 rounded-lg px-2 py-1.5 flex items-center justify-between"><span class="text-slate-500">${k}</span><span class="font-bold ${cls}">${v}</span></div>`;
+                    box.innerHTML = [
+                        cell('Rejim', profile.regime, 'text-cyan-300'),
+                        cell('ADX H1', profile.adx != null ? profile.adx.toFixed(0) : '—'),
+                        cell('Volatiliti', `${profile.volState} ×${profile.volRatio.toFixed(2)}`, volCls),
+                        cell('Breakout M15', profile.follow ? `${Math.round(profile.follow.rate * 100)}% ${profile.character}` : 'N/A', chCls),
+                        cell('Pullback biasa', profile.depthH1 != null ? `${Math.round(profile.depthH1 * 100)}% (H1)` : (profile.depthM15 != null ? `${Math.round(profile.depthM15 * 100)}% (M15)` : '—')),
+                        cell('Lokasi H1', `${profile.pdPos < 0.5 ? 'DISCOUNT' : 'PREMIUM'} ${Math.round(profile.pdPos * 100)}%`, profile.pdPos < 0.5 ? 'text-emerald-300' : 'text-rose-300')
+                    ].join('');
+                }
+                if (!list) return;
+                const f = formatPrice;
+                const lines = [];
+                const ev1 = last(A.h1.events);
+                const evTxt = ev1 ? `${ev1.kind} ${ev1.dir === 1 ? 'naik' : 'turun'} @ ${f(ev1.level)}` : 'tiada';
+                lines.push(['fa-layer-group text-sky-400', `Struktur: H4 <b>${A.h4.bias}</b> • H1 <b>${A.h1.bias}</b> • M15 ${A.m15.trend === 1 ? 'HH/HL' : A.m15.trend === -1 ? 'LH/LL' : 'mendatar'}. Pecahan H1 terakhir: ${evTxt}.`]);
+                lines.push(['fa-location-dot text-amber-400', `Julat H1 ${f(profile.pd.low)}–${f(profile.pd.high)}, harga di <b>${profile.pdPos < 0.5 ? 'discount' : 'premium'}</b> (${Math.round(profile.pdPos * 100)}%). ${profile.pdPos < 0.5 ? 'Lebih sesuai BUY.' : 'Lebih sesuai SELL.'}`]);
+                if (profile.follow) {
+                    const tip = profile.character === 'MOMENTUM' ? 'breakout cenderung diteruskan, pullback ke zon biasanya cukup.' : profile.character === 'REVERSAL' ? 'breakout kerap gagal, utamakan sapuan likuiditi & zon dalam.' : 'perangai bercampur, tunggu pengesahan M15.';
+                    lines.push(['fa-chart-line text-emerald-400', `Perangai: ${profile.follow.n} pecahan M15 terkini, ${Math.round(profile.follow.rate * 100)}% diteruskan (≥1 ATR). AI baca: ${tip}`]);
+                }
+                if (profile.depthH1 != null || profile.depthM15 != null) {
+                    const d = profile.depthH1 != null ? profile.depthH1 : profile.depthM15;
+                    lines.push(['fa-arrows-up-down text-cyan-400', `Pullback biasa pasaran ini ±${Math.round(d * 100)}% daripada leg. Zon yang selari dengan kedalaman ini diberi markah tambahan.`]);
+                }
+                const lvl = [];
+                if (levels.asia) lvl.push(`Asia ${f(levels.asia.low)}–${f(levels.asia.high)}`);
+                if (levels.pdh != null) lvl.push(`PDH ${f(levels.pdh)} / PDL ${f(levels.pdl)}`);
+                if (lvl.length) lines.push(['fa-water text-sky-300', `Level penting: ${lvl.join(' • ')}.`]);
+                if (P && P.sweep) lines.push(['fa-bolt text-amber-300', `Sapuan likuiditi: <b>${P.sweep.label}</b> @ ${f(P.sweep.price)} disapu & ditolak balik. Mengesahkan arah ${P.dirTxt}.`]);
+                if (P) {
+                    lines.push(['fa-bullseye text-emerald-400', `Sasaran profit: TP1 <b>${P.tp1.label}</b> @ ${f(P.tp1.price)} (1:${P.tp1.rr.toFixed(1)}), TP2 <b>${P.tp2.label}</b> @ ${f(P.tp2.price)} (1:${P.tp2.rr.toFixed(1)}).`]);
+                    P.notes.forEach(n => lines.push(['fa-triangle-exclamation text-amber-400', n]));
+                }
+                if (marketClosed) lines.push(['fa-moon text-slate-400', 'Pasaran sedang tutup. Zon ini untuk persediaan, bukan entry sekarang.']);
+                list.innerHTML = lines.map(([ic, txt]) => `<li class="flex gap-2"><i class="fa-solid ${ic} mt-0.5 w-3.5 text-center shrink-0 text-[10px]"></i><span>${txt}</span></li>`).join('');
+            }
+
+            function renderDecision(out) {
+                const { A, profile, levels, spot, result, freshness, session, sourceLabel, candleAgeMs } = out;
+                const P = result.plan;
+                state.lastSpotPrice = spot;
+                state.lastResult = result;
+                state.lastAtr = A.m15.atr;
+
+                setFreshnessBadge(freshness);
+                renderTfBadge('tfH4Status', A.h4.bias);
+                renderTfBadge('tfH1Status', A.h1.bias);
+                renderTfBadge('tfM15Status', A.m15.trend === 1 ? 'BULL' : A.m15.trend === -1 ? 'BEAR' : 'NEUTRAL');
+
+                if ($('regimeBadge')) $('regimeBadge').textContent = `REGIME: ${profile.regime}`;
+                if ($('sessionBadge')) $('sessionBadge').textContent = `SESSION: ${session.label}`;
+                if ($('aiEdgeBadge')) $('aiEdgeBadge').textContent = `Edge: ${Math.round(result.edge * 100)}%`;
+
+                const elAction = $('signalAction');
+                if (elAction) {
+                    elAction.textContent = result.action;
+                    elAction.className = 'text-2xl font-extrabold tracking-tight ' + (result.direction === 'BUY' ? 'text-emerald-400' : result.direction === 'SELL' ? 'text-rose-400' : 'text-slate-300');
+                }
+                const elGrade = $('signalGradeBadge');
+                if (elGrade) {
+                    elGrade.textContent = result.grade;
+                    elGrade.className = 'px-2 py-0.5 rounded-lg text-[11px] font-extrabold font-mono border ' +
+                        (result.grade === 'A+' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : result.grade === 'B' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-slate-800 text-slate-300 border-slate-700');
+                }
+                if ($('signalReason')) $('signalReason').textContent = result.reason;
+                if ($('spotPriceDisplay')) $('spotPriceDisplay').textContent = formatPrice(spot);
+                if ($('candleAgeText')) {
+                    const mins = Math.max(0, Math.round(candleAgeMs / 60000));
+                    $('candleAgeText').textContent = freshness === 'DEMO' ? 'Candle: demo' : `Candle: ${mins < 60 ? mins + 'm' : Math.floor(mins / 60) + 'h'} lalu`;
+                }
+                if ($('lastScanTime')) $('lastScanTime').textContent = `${formatTime()} • ${sourceLabel}`;
+
+                renderPlanBlock(P, result);
+                renderAtrCheck(A.m15.atr, P ? P.slPips : null);
+                renderMarketRead(out);
+                updateLotCalculatorUi();
+                renderJournal();
+            }
+
+            function renderAtrCheck(atrM15, slPips) {
+                const box = $('atrCheckBox'), text = $('atrCheckText');
+                if (!box || !text) return;
+                if (!atrM15) { text.textContent = 'ATR(14) M15: Tiada data volatiliti.'; return; }
+                const atrPips = atrM15 / PIP;
+                if (!slPips) { text.textContent = `ATR(14) M15: ${atrPips.toFixed(1)} pips. Menunggu zon untuk bandingkan SL.`; return; }
+                const tight = slPips < atrPips * 0.8, wide = slPips > atrPips * 5;
+                text.textContent = `ATR(14) M15: ${atrPips.toFixed(1)} pips vs SL zon ${slPips.toFixed(0)} pips ${tight ? '(AMARAN: SL rapat, mudah kena wick)' : wide ? '(SL lebar, kecilkan lot)' : '(ruang SL munasabah)'}`;
+                box.className = (tight || wide)
+                    ? 'px-2.5 py-2 rounded-xl bg-amber-950/40 border border-amber-500/35 text-amber-200 flex items-center gap-2'
+                    : 'px-2.5 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-slate-300 flex items-center gap-2';
             }
 
             // =========================================================================

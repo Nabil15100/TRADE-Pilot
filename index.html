@@ -7,9 +7,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="AI Trade Pilot">
     <meta name="theme-color" content="#090d16">
-    <title>AI Trade Pilot — Adaptive XAUUSD Analyst</title>
+    <title>AI Trade Pilot v2 — Structure Analyst BTCUSD</title>
 
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -25,12 +24,9 @@
         };
     </script>
 
-    <!-- Google Font: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <style>
@@ -42,28 +38,15 @@
             overscroll-behavior-y: none;
             overflow-x: hidden;
         }
-        .safe-top {
-            padding-top: max(0.75rem, env(safe-area-inset-top));
-        }
-        .safe-bottom {
-            padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
-        }
-        ::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 999px;
-        }
+        .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+        .safe-bottom { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
     </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
 
-    <!-- Main Container -->
     <div class="w-full max-w-lg mx-auto min-h-screen flex flex-col safe-top safe-bottom px-3.5 gap-3.5">
 
         <!-- Header -->
@@ -73,8 +56,8 @@
                     <i class="fa-solid fa-brain text-slate-950 text-base"></i>
                 </div>
                 <div>
-                    <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">AI Trade Pilot</h1>
-                    <p class="text-[11px] text-slate-400 font-medium">XAUUSD • HFM Cent (USC) • Adaptive 3-TF</p>
+                    <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">AI Trade Pilot <span class="text-amber-400 text-[10px] font-mono align-middle">v2</span></h1>
+                    <p class="text-[11px] text-slate-400 font-medium">BTCUSD • Crypto Futures/Spot • Structure Analyst</p>
                 </div>
             </div>
             <div class="flex items-center gap-1.5">
@@ -86,11 +69,11 @@
             </div>
         </header>
 
-        <!-- Primary Navigation Tabs -->
+        <!-- Tabs -->
         <nav class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900/90 rounded-2xl border border-slate-800">
             <button id="tabBtnScanner" type="button" class="py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-radar"></i>
-                <span>AI Analyst & Chart</span>
+                <span>AI Analyst &amp; Chart</span>
             </button>
             <button id="tabBtnJournal" type="button" class="py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-graduation-cap"></i>
@@ -99,13 +82,13 @@
             </button>
         </nav>
 
-        <!-- Toast Notification Box -->
+        <!-- Toast -->
         <div id="toastBox" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm px-3.5 py-2.5 rounded-xl text-xs font-semibold shadow-2xl border transition-all flex items-center gap-2">
             <i id="toastIcon" class="fa-solid fa-circle-info"></i>
             <span id="toastText" class="flex-1">Status dikemas kini</span>
         </div>
 
-        <!-- Cooldown Banner (HTTP 429) -->
+        <!-- Cooldown Banner -->
         <div id="cooldownBanner" class="hidden bg-rose-950/80 border border-rose-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs text-rose-200">
             <div class="flex items-center gap-2">
                 <i class="fa-solid fa-hourglass-half text-rose-400 animate-pulse"></i>
@@ -117,28 +100,35 @@
             <span id="cooldownTimer" class="font-mono font-extrabold text-sm text-rose-300">00:00</span>
         </div>
 
-        <!-- TAB 1: ANALYST & CHART -->
+        <!-- TAB 1: Scanner & Chart -->
         <main id="panelScanner" class="flex flex-col gap-3.5">
 
-            <!-- Embedded TradingView Chart Card -->
+            <!-- Chart Card -->
             <section class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
-                <div class="flex items-center justify-between px-3 py-2 border-b border-slate-800/80">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-white">OANDA:XAUUSD</span>
-                        <span id="chartTfLabel" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-amber-400">M15</span>
+                <div class="flex items-center justify-between px-3 py-2 border-b border-slate-800/80 gap-2">
+                    <div class="flex items-center gap-1">
+                        <button type="button" id="chartModeAi" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition">AI Zones</button>
+                        <button type="button" id="chartModeTv" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">TradingView</button>
                     </div>
                     <div class="flex items-center gap-1">
+                        <span id="chartTfLabel" class="hidden"></span>
                         <button type="button" data-tf="15" class="tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition">M15</button>
                         <button type="button" data-tf="60" class="tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">H1</button>
                         <button type="button" data-tf="240" class="tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">H4</button>
                     </div>
                 </div>
-                <div class="w-full h-[240px] sm:h-[290px] bg-slate-950 relative">
-                    <div id="tvChartContainer" class="w-full h-full"></div>
+                <div class="w-full h-[290px] bg-slate-950 relative">
+                    <div id="aiChartWrap" class="w-full h-full"><canvas id="aiChartCanvas" class="w-full h-full block"></canvas></div>
+                    <div id="tvChartContainer" class="w-full h-full hidden"></div>
+                </div>
+                <div id="chartLegend" class="px-3 py-1.5 border-t border-slate-800/80 flex flex-wrap gap-x-3 gap-y-0.5 text-[9px] font-mono text-slate-500">
+                    <span><span class="inline-block w-2 h-2 rounded-sm bg-emerald-500/50 mr-1"></span>OB/FVG bullish</span>
+                    <span><span class="inline-block w-2 h-2 rounded-sm bg-rose-500/50 mr-1"></span>OB/FVG bearish</span>
+                    <span><span class="inline-block w-2 h-2 rounded-sm bg-amber-400/70 mr-1"></span>Zon entry AI</span>
                 </div>
             </section>
 
-            <!-- AI Decision & Market Intelligence Card -->
+            <!-- AI Decision Card -->
             <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col gap-3">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
@@ -147,12 +137,12 @@
                             <span id="regimeBadge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-cyan-300 border border-slate-700">REGIME: —</span>
                             <span id="sessionBadge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-amber-300 border border-slate-700">SESSION: —</span>
                         </div>
-                        <div class="flex items-center gap-2 mt-1">
+                        <div class="flex items-center gap-2 mt-1 flex-wrap">
                             <h2 id="signalAction" class="text-2xl font-extrabold tracking-tight text-slate-300">WAIT</h2>
                             <span id="signalGradeBadge" class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold font-mono bg-slate-800 text-slate-300 border border-slate-700">—</span>
                             <span id="aiEdgeBadge" class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold bg-slate-800/80 text-slate-400">Edge: 50%</span>
                         </div>
-                        <p id="signalReason" class="text-[11px] text-slate-400 mt-1">Tekan Auto-Scan untuk AI membaca H4 + H1 + M15 serta menjana zon entry.</p>
+                        <p id="signalReason" class="text-[11px] text-slate-400 mt-1">Tekan Auto-Scan: AI baca H4 + H1 + M15, kenal perangai pasaran, kemudian cari zon entry &amp; sasaran profit.</p>
                     </div>
                     <div class="text-right shrink-0">
                         <p class="text-[10px] text-slate-400 font-medium">Spot Price</p>
@@ -162,7 +152,7 @@
                     </div>
                 </div>
 
-                <!-- 3-TF Alignment -->
+                <!-- 3-TF Bias -->
                 <div class="grid grid-cols-3 gap-2">
                     <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-center">
                         <p class="text-[10px] font-bold text-slate-400">H4 (Macro)</p>
@@ -173,39 +163,51 @@
                         <p id="tfH1Status" class="text-xs font-extrabold font-mono text-slate-300 mt-0.5">—</p>
                     </div>
                     <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-center">
-                        <p class="text-[10px] font-bold text-slate-400">M15 (Trigger)</p>
+                        <p class="text-[10px] font-bold text-slate-400">M15 (Struktur)</p>
                         <p id="tfM15Status" class="text-xs font-extrabold font-mono text-slate-300 mt-0.5">—</p>
                     </div>
                 </div>
 
-                <!-- Entry Zone & Trigger -->
-                <div class="bg-slate-950/90 border border-amber-500/25 rounded-xl p-2.5 flex flex-col gap-1">
-                    <div class="flex items-center justify-between">
+                <!-- Entry Zone -->
+                <div class="bg-slate-950/90 border border-amber-500/25 rounded-xl p-2.5 flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">
                             <i class="fa-solid fa-crosshairs mr-1"></i> AI Entry Zone
+                            <span id="zonePhaseBadge" class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-mono bg-slate-800 text-slate-400">—</span>
                         </span>
                         <span id="entryZoneRange" class="text-xs font-extrabold font-mono text-white">—</span>
                     </div>
-                    <p id="entryTriggerNote" class="text-[11px] text-slate-400">Trigger: Tunggu candle M15 tutup dalam/berhampiran zon sebelum entry.</p>
+                    <div class="flex items-center justify-between gap-2">
+                        <div id="zoneChips" class="flex flex-wrap gap-1"></div>
+                        <span id="confBadge" class="shrink-0 text-[10px] font-mono font-bold text-slate-400">Conf: —</span>
+                    </div>
+                    <p id="entryTriggerNote" class="text-[11px] text-slate-400">Trigger: AI akan nyatakan bila &amp; di mana untuk masuk.</p>
                 </div>
 
-                <!-- Target-First Profit Map: SL / TP1 / TP2 -->
-                <div class="grid grid-cols-3 gap-2">
+                <!-- Entry / SL / TP -->
+                <div class="grid grid-cols-4 gap-1.5">
+                    <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-2 text-center">
+                        <p class="text-[10px] font-semibold text-slate-300">Entry</p>
+                        <p id="levelEntry" class="text-xs font-extrabold font-mono text-white mt-0.5">—</p>
+                        <p id="levelEntrySub" class="text-[9px] font-mono text-slate-500">—</p>
+                    </div>
                     <div class="bg-rose-500/10 border border-rose-500/25 rounded-xl p-2 text-center">
-                        <p class="text-[10px] font-semibold text-rose-300">SL (Structure)</p>
+                        <p class="text-[10px] font-semibold text-rose-300">SL (Zon)</p>
                         <p id="levelSL" class="text-xs font-extrabold font-mono text-rose-400 mt-0.5">—</p>
+                        <p id="levelSLSub" class="text-[9px] font-mono text-rose-300/60">—</p>
                     </div>
                     <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-2 text-center">
-                        <p class="text-[10px] font-semibold text-emerald-300">TP1 (1:1.5)</p>
+                        <p class="text-[10px] font-semibold text-emerald-300">TP1</p>
                         <p id="levelTP1" class="text-xs font-extrabold font-mono text-emerald-400 mt-0.5">—</p>
+                        <p id="levelTP1Sub" class="text-[9px] font-mono text-emerald-300/60">—</p>
                     </div>
                     <div class="bg-cyan-500/10 border border-cyan-500/25 rounded-xl p-2 text-center">
-                        <p class="text-[10px] font-semibold text-cyan-300">TP2 (1:2.5)</p>
+                        <p class="text-[10px] font-semibold text-cyan-300">TP2</p>
                         <p id="levelTP2" class="text-xs font-extrabold font-mono text-cyan-400 mt-0.5">—</p>
+                        <p id="levelTP2Sub" class="text-[9px] font-mono text-cyan-300/60">—</p>
                     </div>
                 </div>
 
-                <!-- ATR vs SL Guard & Breakeven Checklist -->
                 <div class="grid grid-cols-1 gap-1.5 text-[11px]">
                     <div id="atrCheckBox" class="px-2.5 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-slate-300 flex items-center gap-2">
                         <i class="fa-solid fa-wave-square text-sky-400 shrink-0"></i>
@@ -217,7 +219,6 @@
                     </div>
                 </div>
 
-                <!-- Action Buttons -->
                 <div class="grid grid-cols-2 gap-2 pt-0.5">
                     <button id="btnAutoScan" type="button" class="py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition">
                         <i id="scanBtnIcon" class="fa-solid fa-magnifying-glass-chart"></i>
@@ -229,7 +230,6 @@
                     </button>
                 </div>
 
-                <!-- Sentinel Countdown Bar -->
                 <div id="sentinelBar" class="hidden flex items-center justify-between text-[11px] bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2 text-amber-300">
                     <span class="flex items-center gap-1.5 font-medium">
                         <i class="fa-regular fa-clock"></i> Auto-scan seterusnya (5m):
@@ -238,7 +238,21 @@
                 </div>
             </section>
 
-            <!-- Guards & HFM Cent Lot Calculator -->
+            <!-- AI Market Read -->
+            <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye text-cyan-400"></i> AI Market Read
+                    </h3>
+                    <span class="text-[10px] font-mono text-slate-500">perangai pasaran</span>
+                </div>
+                <div id="marketProfile" class="grid grid-cols-2 gap-1.5 text-[10px] font-mono"></div>
+                <ul id="aiReadList" class="flex flex-col gap-1.5 text-[11px] text-slate-300 leading-snug">
+                    <li class="text-slate-500">Belum ada bacaan. Tekan Auto-Scan.</li>
+                </ul>
+            </section>
+
+            <!-- Guards & Lot -->
             <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -275,40 +289,40 @@
                             <i class="fa-solid fa-flask text-cyan-400 w-4 text-center"></i>
                             <div>
                                 <p class="text-xs font-semibold text-white">Simulated Demo Mode</p>
-                                <p class="text-[10px] text-slate-400">Uji logik &amp; self-learning tanpa API key</p>
+                                <p class="text-[10px] text-slate-400">Data simulasi, uji logik &amp; carta tanpa API key</p>
                             </div>
                         </div>
                         <span id="demoModePill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">OFF</span>
                     </button>
                 </div>
 
-                <!-- USC Lot Inputs -->
                 <div class="pt-2 border-t border-slate-800/80">
                     <div class="grid grid-cols-3 gap-2">
                         <div>
-                            <label for="inputBalance" class="block text-[10px] font-semibold text-slate-400 mb-1">Baki (USC)</label>
-                            <input id="inputBalance" type="number" step="100" min="0" value="10000" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                            <label for="inputBalance" class="block text-[10px] font-semibold text-slate-400 mb-1">Baki (USD)</label>
+                            <input id="inputBalance" type="number" step="100" min="0" value="1000" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
                         </div>
                         <div>
                             <label for="inputRiskPct" class="block text-[10px] font-semibold text-slate-400 mb-1">Risk (%)</label>
                             <input id="inputRiskPct" type="number" step="0.25" min="0.1" max="10" value="1" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
                         </div>
                         <div>
-                            <label for="inputSlPips" class="block text-[10px] font-semibold text-slate-400 mb-1">SL (Pips)</label>
-                            <input id="inputSlPips" type="number" step="1" min="5" max="500" value="30" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                            <label for="inputSlPips" class="block text-[10px] font-semibold text-slate-400 mb-1">SL manual ($)</label>
+                            <input id="inputSlPips" type="number" step="50" min="50" max="10000" value="500" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
                         </div>
                     </div>
-                    <div class="mt-2.5 flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2.5">
+                    <p class="text-[10px] text-slate-500 mt-1.5">Bila ada signal, jarak SL ($) diambil automatik dari zon AI. Input ini hanya untuk simulasi bila WAIT.</p>
+                    <div class="mt-2 flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2.5">
                         <div>
-                            <p class="text-[10px] text-slate-400">Cadangan Lot HFM Cent</p>
-                            <p id="lotSubText" class="text-[10px] font-mono text-slate-500">Risiko: 100.0 USC</p>
+                            <p class="text-[10px] text-slate-400">Cadangan Saiz BTC</p>
+                            <p id="lotSubText" class="text-[10px] font-mono text-slate-500">Risiko: 10.0 USD</p>
                         </div>
-                        <p id="lotResultDisplay" class="text-lg font-extrabold font-mono text-amber-400">0.33 lot</p>
+                        <p id="lotResultDisplay" class="text-lg font-extrabold font-mono text-amber-400">0.000 BTC</p>
                     </div>
                 </div>
             </section>
 
-            <!-- Collapsible API & Cache Drawer -->
+            <!-- API Drawer -->
             <section class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
                 <button id="toggleApiDrawer" type="button" class="w-full flex items-center justify-between px-3.5 py-3 text-left hover:bg-slate-800/40 transition">
                     <span class="flex items-center gap-2 text-xs font-bold text-white">
@@ -322,7 +336,7 @@
                 </button>
                 <div id="apiDrawerBody" class="hidden px-3.5 pb-3.5 pt-1 border-t border-slate-800/80 flex flex-col gap-2.5">
                     <p class="text-[11px] text-slate-400 leading-relaxed">
-                        OHLC <code class="font-mono text-amber-300">4h</code>, <code class="font-mono text-amber-300">1h</code> &amp; <code class="font-mono text-amber-300">15min</code> di-cache dalam <code class="font-mono text-slate-300">localStorage</code> (TTL 5 minit) untuk mengurangkan ralat HTTP 429.
+                        AI ambil 200 candle setiap TF (<code class="font-mono text-amber-300">4h</code>, <code class="font-mono text-amber-300">1h</code>, <code class="font-mono text-amber-300">15min</code>) untuk baca struktur. Cache berasingan: H4 30 minit, H1 10 minit, M15 4 minit (jimat kredit, elak HTTP 429).
                     </p>
                     <div class="flex gap-2">
                         <input id="inputApiKey" type="password" placeholder="Tampal Twelve Data API Key..." autocomplete="off" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
@@ -336,9 +350,8 @@
             </section>
         </main>
 
-        <!-- TAB 2: SELF-LEARNING JOURNAL -->
+        <!-- TAB 2: Self-Learning Journal -->
         <section id="panelJournal" class="hidden flex flex-col gap-3">
-            <!-- Summary Stats -->
             <div class="grid grid-cols-4 gap-2">
                 <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2 text-center">
                     <p class="text-[9px] text-slate-400 uppercase">Live WR</p>
@@ -353,12 +366,11 @@
                     <p id="statLosses" class="text-sm font-extrabold font-mono text-rose-400">0</p>
                 </div>
                 <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2 text-center">
-                    <p class="text-[9px] text-slate-400 uppercase">Open</p>
+                    <p class="text-[9px] text-slate-400 uppercase">Aktif</p>
                     <p id="statOpen" class="text-sm font-extrabold font-mono text-amber-400">0</p>
                 </div>
             </div>
 
-            <!-- Adaptive Context Weights -->
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -371,7 +383,6 @@
                 </div>
             </div>
 
-            <!-- Backup / Restore / Reset Controls -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
                 <div class="flex items-center gap-1.5">
                     <button id="btnExportJournal" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] font-bold transition">
@@ -387,19 +398,16 @@
                 </button>
             </div>
 
-            <!-- Journal Entries -->
             <div id="journalList" class="flex flex-col gap-2.5 pb-4"></div>
         </section>
 
-        <!-- Footer -->
         <footer class="mt-auto pt-2 pb-1 text-center">
             <p class="text-[10px] text-slate-500">
-                AI Trade Pilot • Tiada hard lock; analisis &amp; self-learning sentiasa terbuka. Sahkan risiko di HFM Cent.
+                AI Trade Pilot v2 • Analisis berasaskan struktur BTC/USD, bukan jaminan profit. Sahkan risiko &amp; yuran di exchange anda.
             </p>
         </footer>
     </div>
 
-    <!-- TradingView Widget -->
     <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
 
     <script>
@@ -407,7 +415,7 @@
             'use strict';
 
             // =========================================================================
-            // 1. CONSTANTS & STORAGE KEYS
+            // 1. CONSTANTS
             // =========================================================================
             const STORAGE_KEYS = {
                 apiKey: 'atp_twelvedata_key',
@@ -420,23 +428,27 @@
                 sentinelActive: 'atp_sentinel_active',
                 nextScanAt: 'atp_sentinel_next_scan_at',
                 cooldownUntil: 'atp_429_cooldown_until',
-                ohlcCache: 'atp_ohlc_cache_v1',
-                journal: 'atp_ai_journal_v3'
+                ohlcCache: 'atp_ohlc_cache_v2',
+                journal: 'atp_ai_journal_v4'
             };
 
             const SENTINEL_INTERVAL_MS = 5 * 60 * 1000;
-            const OHLC_CACHE_TTL_MS = 5 * 60 * 1000;
+            const CACHE_TTL = { h4: 30 * 60 * 1000, h1: 10 * 60 * 1000, m15: 4 * 60 * 1000 };
             const COOLDOWN_429_MS = 90 * 1000;
             const MAX_JOURNAL_ITEMS = 60;
+            const OUTPUT_SIZE = 200;
+            const PIP = 1; // 1 unit = $1 pergerakan harga BTCUSD
+            const TF_MS = { m15: 15 * 60 * 1000, h1: 60 * 60 * 1000, h4: 4 * 60 * 60 * 1000 };
+            const ACTIVE_STATUSES = ['PENDING', 'OPEN', 'RUNNING'];
 
             // =========================================================================
             // 2. STATE
             // =========================================================================
             const state = {
                 apiKey: '',
-                balance: 10000,
+                balance: 1000,
                 riskPct: 1,
-                slPips: 30,
+                slPips: 500,
                 newsGuard: false,
                 strictGuard: true,
                 demoMode: false,
@@ -444,9 +456,13 @@
                 nextScanAt: 0,
                 cooldownUntil: 0,
                 currentTf: '15',
+                chartMode: 'ai',
+                userPickedChart: false,
                 lastSpotPrice: null,
                 lastResult: null,
                 lastAtr: null,
+                data: null,
+                analysis: null,
                 journal: []
             };
 
@@ -456,32 +472,25 @@
             let toastTimeout = null;
 
             // =========================================================================
-            // 3. STORAGE & FORMATTING HELPERS
+            // 3. HELPERS
             // =========================================================================
+            const $ = id => document.getElementById(id);
+            const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+            const last = arr => (arr && arr.length ? arr[arr.length - 1] : undefined);
+            const sum = arr => arr.reduce((a, b) => a + b, 0);
+
+            function median(arr) {
+                if (!arr || !arr.length) return null;
+                const s = [...arr].sort((a, b) => a - b);
+                const m = Math.floor(s.length / 2);
+                return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+            }
+
             function safeGet(key, fallback = null) {
-                try {
-                    const v = localStorage.getItem(key);
-                    return v !== null ? v : fallback;
-                } catch {
-                    return fallback;
-                }
+                try { const v = localStorage.getItem(key); return v !== null ? v : fallback; } catch { return fallback; }
             }
-
-            function safeSet(key, value) {
-                try {
-                    localStorage.setItem(key, value);
-                } catch {
-                    // Ignore quota/private mode errors
-                }
-            }
-
-            function safeRemove(key) {
-                try {
-                    localStorage.removeItem(key);
-                } catch {
-                    // Ignore
-                }
-            }
+            function safeSet(key, value) { try { localStorage.setItem(key, value); } catch { /* quota/private mode */ } }
+            function safeRemove(key) { try { localStorage.removeItem(key); } catch { /* ignore */ } }
 
             function formatPrice(num) {
                 if (typeof num !== 'number' || Number.isNaN(num)) return '—';
@@ -489,26 +498,19 @@
             }
 
             function formatTime(date = new Date()) {
-                return date.toLocaleTimeString('ms-MY', {
-                    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-                });
+                return date.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
             }
 
             function showToast(message, type = 'info') {
-                const box = document.getElementById('toastBox');
-                const icon = document.getElementById('toastIcon');
-                const text = document.getElementById('toastText');
+                const box = $('toastBox'), icon = $('toastIcon'), text = $('toastText');
                 if (!box || !text) return;
-
                 if (toastTimeout) clearTimeout(toastTimeout);
                 text.textContent = message;
-
                 box.classList.remove('hidden',
                     'bg-emerald-950/95', 'border-emerald-500/40', 'text-emerald-200',
                     'bg-rose-950/95', 'border-rose-500/40', 'text-rose-200',
                     'bg-amber-950/95', 'border-amber-500/40', 'text-amber-200',
                     'bg-slate-900/95', 'border-slate-700', 'text-slate-100');
-
                 if (type === 'success') {
                     box.classList.add('bg-emerald-950/95', 'border-emerald-500/40', 'text-emerald-200');
                     if (icon) icon.className = 'fa-solid fa-circle-check text-emerald-400';
@@ -522,396 +524,900 @@
                     box.classList.add('bg-slate-900/95', 'border-slate-700', 'text-slate-100');
                     if (icon) icon.className = 'fa-solid fa-circle-info text-sky-400';
                 }
-
                 toastTimeout = setTimeout(() => box.classList.add('hidden'), 2800);
             }
 
             // =========================================================================
-            // 4. LOAD STATE
+            // 4. LOAD STATE (with first-visit Demo Mode default when no API key)
             // =========================================================================
             function loadState() {
                 state.apiKey = safeGet(STORAGE_KEYS.apiKey, '').trim();
-                state.balance = parseFloat(safeGet(STORAGE_KEYS.balance, '10000')) || 10000;
+                state.balance = parseFloat(safeGet(STORAGE_KEYS.balance, '1000')) || 1000;
                 state.riskPct = parseFloat(safeGet(STORAGE_KEYS.riskPct, '1')) || 1;
-                state.slPips = parseFloat(safeGet(STORAGE_KEYS.slPips, '30')) || 30;
+                state.slPips = parseFloat(safeGet(STORAGE_KEYS.slPips, '500')) || 500;
                 state.newsGuard = safeGet(STORAGE_KEYS.newsGuard, 'false') === 'true';
                 state.strictGuard = safeGet(STORAGE_KEYS.strictGuard, 'true') === 'true';
-                state.demoMode = safeGet(STORAGE_KEYS.demoMode, 'false') === 'true';
+
+                const savedDemo = safeGet(STORAGE_KEYS.demoMode, null);
+                if (savedDemo === null) {
+                    state.demoMode = !state.apiKey;
+                } else {
+                    state.demoMode = savedDemo === 'true';
+                }
+
                 state.sentinelActive = safeGet(STORAGE_KEYS.sentinelActive, 'false') === 'true';
                 state.nextScanAt = parseInt(safeGet(STORAGE_KEYS.nextScanAt, '0'), 10) || 0;
                 state.cooldownUntil = parseInt(safeGet(STORAGE_KEYS.cooldownUntil, '0'), 10) || 0;
-
                 try {
                     const parsed = JSON.parse(safeGet(STORAGE_KEYS.journal, '[]'));
                     state.journal = Array.isArray(parsed) ? parsed : [];
-                } catch {
-                    state.journal = [];
-                }
+                } catch { state.journal = []; }
 
-                const inpBal = document.getElementById('inputBalance');
-                const inpRisk = document.getElementById('inputRiskPct');
-                const inpSl = document.getElementById('inputSlPips');
-                const inpKey = document.getElementById('inputApiKey');
-
-                if (inpBal) inpBal.value = state.balance;
-                if (inpRisk) inpRisk.value = state.riskPct;
-                if (inpSl) inpSl.value = state.slPips;
-                if (inpKey) inpKey.value = state.apiKey;
+                if ($('inputBalance')) $('inputBalance').value = state.balance;
+                if ($('inputRiskPct')) $('inputRiskPct').value = state.riskPct;
+                if ($('inputSlPips')) $('inputSlPips').value = state.slPips;
+                if ($('inputApiKey')) $('inputApiKey').value = state.apiKey;
             }
 
             // =========================================================================
-            // 5. TRADINGVIEW CHART
+            // 5. TRADINGVIEW + CHART MODE
             // =========================================================================
             function initTradingViewChart(interval = '15') {
-                const container = document.getElementById('tvChartContainer');
+                const container = $('tvChartContainer');
                 if (!container) return;
                 container.innerHTML = '';
-
-                const labelMap = { '15': 'M15', '60': 'H1', '240': 'H4' };
-                const tfLabel = document.getElementById('chartTfLabel');
-                if (tfLabel) tfLabel.textContent = labelMap[interval] || interval;
-
                 if (typeof TradingView === 'undefined' || !TradingView.widget) {
-                    container.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-slate-500 p-4 text-center">Carta TradingView tidak tersedia buat sementara.</div>`;
+                    container.innerHTML = '<div class="w-full h-full flex items-center justify-center text-xs text-slate-500 p-4 text-center">Carta TradingView tidak tersedia buat sementara.</div>';
                     return;
                 }
-
                 try {
                     new TradingView.widget({
-                        autosize: true,
-                        symbol: 'OANDA:XAUUSD',
-                        interval,
-                        timezone: 'Asia/Kuala_Lumpur',
-                        theme: 'dark',
-                        style: '1',
-                        locale: 'en',
-                        toolbar_bg: '#090d16',
-                        enable_publishing: false,
-                        hide_top_toolbar: true,
-                        save_image: false,
-                        container_id: 'tvChartContainer',
-                        backgroundColor: '#090d16',
-                        gridColor: 'rgba(148, 163, 184, 0.08)'
+                        autosize: true, symbol: 'BINANCE:BTCUSD', interval, timezone: 'Asia/Kuala_Lumpur',
+                        theme: 'dark', style: '1', locale: 'en', toolbar_bg: '#090d16', enable_publishing: false,
+                        hide_top_toolbar: true, save_image: false, container_id: 'tvChartContainer',
+                        backgroundColor: '#090d16', gridColor: 'rgba(148, 163, 184, 0.08)'
                     });
-                } catch (e) {
-                    console.warn('TradingView init failed:', e);
+                } catch (e) { console.warn('TradingView init failed:', e); }
+            }
+
+            function setChartMode(mode, byUser = false) {
+                state.chartMode = mode;
+                if (byUser) state.userPickedChart = true;
+                const ai = $('aiChartWrap'), tv = $('tvChartContainer');
+                const bAi = $('chartModeAi'), bTv = $('chartModeTv');
+                const on = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition';
+                const off = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+                if (mode === 'ai') {
+                    ai?.classList.remove('hidden'); tv?.classList.add('hidden');
+                    if (bAi) bAi.className = on; if (bTv) bTv.className = off;
+                    $('chartLegend')?.classList.remove('hidden');
+                    drawAiChart();
+                } else {
+                    ai?.classList.add('hidden'); tv?.classList.remove('hidden');
+                    if (bAi) bAi.className = off; if (bTv) bTv.className = on;
+                    $('chartLegend')?.classList.add('hidden');
+                    initTradingViewChart(state.currentTf);
                 }
             }
 
             // =========================================================================
-            // 6. SESSION / KILLZONE CLASSIFIER (MYT +08)
+            // 6. SESSION / KILLZONE (MYT +08)
             // =========================================================================
             function getSessionInfo(date = new Date()) {
-                // Convert to UTC hours/minutes
                 const utcHour = date.getUTCHours() + date.getUTCMinutes() / 60;
-                // London Open: 07:00 - 10:00 UTC (3pm - 6pm MYT)
-                // NY Overlap: 12:00 - 16:00 UTC (8pm - 12am MYT)
-                if (utcHour >= 12 && utcHour < 16) {
-                    return { name: 'NY_OVERLAP', label: 'NY Overlap', quality: 'PRIME' };
-                }
-                if (utcHour >= 7 && utcHour < 10) {
-                    return { name: 'LONDON_OPEN', label: 'London Open', quality: 'PRIME' };
-                }
-                if (utcHour >= 10 && utcHour < 12) {
-                    return { name: 'LONDON_MID', label: 'London Mid', quality: 'FAIR' };
-                }
-                if (utcHour >= 16 && utcHour < 21) {
-                    return { name: 'NY_LATE', label: 'NY Late', quality: 'FAIR' };
-                }
+                if (utcHour >= 12 && utcHour < 16) return { name: 'NY_OVERLAP', label: 'NY Overlap', quality: 'PRIME' };
+                if (utcHour >= 7 && utcHour < 10) return { name: 'LONDON_OPEN', label: 'London Open', quality: 'PRIME' };
+                if (utcHour >= 10 && utcHour < 12) return { name: 'LONDON_MID', label: 'London Mid', quality: 'FAIR' };
+                if (utcHour >= 16 && utcHour < 21) return { name: 'NY_LATE', label: 'NY Late', quality: 'FAIR' };
                 return { name: 'ASIA_DEAD', label: 'Asia/Dead', quality: 'LOW' };
             }
 
             // =========================================================================
-            // 7. OHLC INDICATORS, ATR(14) & MULTI-TF REGIME CLASSIFIER
+            // 7. INDICATORS (EMA, ATR, ADX)
             // =========================================================================
-            function calcEma(values, period) {
-                if (!Array.isArray(values) || values.length < period) return null;
-                const k = 2 / (period + 1);
-                let ema = values.slice(0, period).reduce((a, b) => a + b, 0) / period;
-                for (let i = period; i < values.length; i++) {
-                    ema = values[i] * k + ema * (1 - k);
-                }
-                return ema;
+            function emaSeries(vals, p) {
+                const out = new Array(vals.length).fill(null);
+                if (vals.length < p) return out;
+                const k = 2 / (p + 1);
+                let e = sum(vals.slice(0, p)) / p;
+                out[p - 1] = e;
+                for (let i = p; i < vals.length; i++) { e = vals[i] * k + e * (1 - k); out[i] = e; }
+                return out;
             }
 
-            function calcAtr14(candlesNewestFirst) {
-                if (!Array.isArray(candlesNewestFirst) || candlesNewestFirst.length < 15) return null;
-                const ordered = [...candlesNewestFirst].reverse();
-                const trs = [];
-                for (let i = 1; i < ordered.length; i++) {
-                    const h = parseFloat(ordered[i].high);
-                    const l = parseFloat(ordered[i].low);
-                    const prevC = parseFloat(ordered[i - 1].close);
-                    if ([h, l, prevC].some(Number.isNaN)) continue;
-                    const tr = Math.max(h - l, Math.abs(h - prevC), Math.abs(l - prevC));
-                    trs.push(tr);
+            function atrSeries(c, p = 14) {
+                const out = new Array(c.length).fill(null);
+                if (c.length < p + 1) return out;
+                const tr = [0];
+                for (let i = 1; i < c.length; i++) {
+                    tr.push(Math.max(c[i].h - c[i].l, Math.abs(c[i].h - c[i - 1].c), Math.abs(c[i].l - c[i - 1].c)));
                 }
-                if (trs.length < 14) return null;
-                const slice = trs.slice(-14);
-                return slice.reduce((a, b) => a + b, 0) / slice.length;
+                let a = sum(tr.slice(1, p + 1)) / p;
+                out[p] = a;
+                for (let i = p + 1; i < c.length; i++) { a = (a * (p - 1) + tr[i]) / p; out[i] = a; }
+                return out;
             }
 
-            function analyzeOhlcBias(candles) {
-                if (!Array.isArray(candles) || candles.length < 22) return 'NEUTRAL';
-                const ordered = [...candles].reverse();
-                const closes = ordered.map(c => parseFloat(c.close)).filter(n => !Number.isNaN(n));
-                if (closes.length < 22) return 'NEUTRAL';
-                const ema9 = calcEma(closes, 9);
-                const ema21 = calcEma(closes, 21);
-                const last = closes[closes.length - 1];
-                if (ema9 === null || ema21 === null) return 'NEUTRAL';
-                if (ema9 > ema21 && last >= ema21) return 'BULL';
-                if (ema9 < ema21 && last <= ema21) return 'BEAR';
-                return 'NEUTRAL';
-            }
-
-            function analyzeM15Trigger(candles) {
-                if (!Array.isArray(candles) || candles.length < 22) return 'NONE';
-                const bias = analyzeOhlcBias(candles);
-                const last = candles[0];
-                const open = parseFloat(last.open);
-                const high = parseFloat(last.high);
-                const low = parseFloat(last.low);
-                const close = parseFloat(last.close);
-                const range = Math.max(0.01, high - low);
-                const lowerWick = Math.min(open, close) - low;
-                const upperWick = high - Math.max(open, close);
-
-                if (bias === 'BULL' && (close > open || lowerWick / range >= 0.35)) return 'BULL';
-                if (bias === 'BEAR' && (close < open || upperWick / range >= 0.35)) return 'BEAR';
-                return 'NONE';
-            }
-
-            function classifyRegime(h4Candles, h1Candles, m15Candles, h4Bias, h1Bias, m15Signal) {
-                const atrM15 = calcAtr14(m15Candles);
-                const lastM15 = m15Candles?.[0];
-                const lastRange = lastM15 ? Math.max(0, parseFloat(lastM15.high) - parseFloat(lastM15.low)) : 0;
-
-                if (atrM15 && lastRange > atrM15 * 2.2) {
-                    return { regime: 'EXPANSION', atrM15 };
+            function adxLast(c, p = 14) {
+                if (c.length < p * 2 + 2) return null;
+                const tr = [], pdm = [], mdm = [];
+                for (let i = 1; i < c.length; i++) {
+                    const up = c[i].h - c[i - 1].h, dn = c[i - 1].l - c[i].l;
+                    pdm.push(up > dn && up > 0 ? up : 0);
+                    mdm.push(dn > up && dn > 0 ? dn : 0);
+                    tr.push(Math.max(c[i].h - c[i].l, Math.abs(c[i].h - c[i - 1].c), Math.abs(c[i].l - c[i - 1].c)));
                 }
-
-                const h1Ordered = Array.isArray(h1Candles) ? [...h1Candles].reverse() : [];
-                const h1Highs = h1Ordered.slice(-12).map(c => parseFloat(c.high)).filter(n => !Number.isNaN(n));
-                const h1Lows = h1Ordered.slice(-12).map(c => parseFloat(c.low)).filter(n => !Number.isNaN(n));
-                const h1Span = h1Highs.length && h1Lows.length ? Math.max(...h1Highs) - Math.min(...h1Lows) : 0;
-                const lastClose = parseFloat(m15Candles?.[0]?.close || 2650);
-                const spanPct = lastClose > 0 ? (h1Span / lastClose) * 100 : 0;
-
-                if (h4Bias === 'NEUTRAL' || (h4Bias !== 'NEUTRAL' && h1Bias !== 'NEUTRAL' && h4Bias !== h1Bias && m15Signal === 'NONE')) {
-                    return { regime: 'CHOP', atrM15 };
+                let trS = sum(tr.slice(0, p)), pS = sum(pdm.slice(0, p)), mS = sum(mdm.slice(0, p));
+                const dx = [];
+                const pushDx = () => {
+                    const pdi = 100 * pS / Math.max(1e-9, trS), mdi = 100 * mS / Math.max(1e-9, trS);
+                    dx.push(100 * Math.abs(pdi - mdi) / Math.max(1e-9, pdi + mdi));
+                };
+                pushDx();
+                for (let i = p; i < tr.length; i++) {
+                    trS = trS - trS / p + tr[i]; pS = pS - pS / p + pdm[i]; mS = mS - mS / p + mdm[i];
+                    pushDx();
                 }
-                if (spanPct < 0.45 && atrM15 && lastRange < atrM15 * 1.4) {
-                    return { regime: 'RANGE', atrM15 };
-                }
-                return { regime: 'TREND', atrM15 };
-            }
-
-            function computeCandleAgeText(candles) {
-                const ts = candles?.[0]?.datetime;
-                if (!ts) return 'Candle: —';
-                const parsed = Date.parse(ts.replace(' ', 'T') + 'Z');
-                if (Number.isNaN(parsed)) return `Candle: ${ts}`;
-                const mins = Math.max(0, Math.floor((Date.now() - parsed) / 60000));
-                if (mins < 60) return `Candle: ${mins}m lalu`;
-                const hrs = Math.floor(mins / 60);
-                return `Candle: ${hrs}h lalu`;
+                if (dx.length < p) return null;
+                let adx = sum(dx.slice(0, p)) / p;
+                for (let i = p; i < dx.length; i++) adx = (adx * (p - 1) + dx[i]) / p;
+                return adx;
             }
 
             // =========================================================================
-            // 8. ADAPTIVE BAYESIAN JOURNAL WEIGHTS (LIVE ONLY)
+            // 8. DATA NORMALISATION
             // =========================================================================
-            function getContextKey(regime, sessionName, direction) {
-                return `${regime}|${sessionName}|${direction}`;
+            function normalizeSeries(values) {
+                if (!Array.isArray(values)) return [];
+                const out = [];
+                for (const v of values) {
+                    const t = Date.parse(String(v.datetime).replace(' ', 'T') + 'Z');
+                    const o = parseFloat(v.open), h = parseFloat(v.high), l = parseFloat(v.low), c = parseFloat(v.close);
+                    if ([t, o, h, l, c].some(Number.isNaN)) continue;
+                    out.push({ t, o, h, l, c });
+                }
+                out.sort((a, b) => a.t - b.t);
+                return out;
             }
+
+            // =========================================================================
+            // 9. STRUCTURE ENGINE
+            // =========================================================================
+            function findPivots(c, L) {
+                const piv = [];
+                for (let i = L; i < c.length - L; i++) {
+                    let isH = true, isL = true;
+                    for (let j = 1; j <= L; j++) {
+                        if (c[i - j].h > c[i].h || c[i + j].h >= c[i].h) isH = false;
+                        if (c[i - j].l < c[i].l || c[i + j].l <= c[i].l) isL = false;
+                        if (!isH && !isL) break;
+                    }
+                    if (isH) piv.push({ i, price: c[i].h, type: 'H', conf: i + L });
+                    if (isL) piv.push({ i, price: c[i].l, type: 'L', conf: i + L });
+                }
+                return piv;
+            }
+
+            function alternatePivots(piv) {
+                const sorted = [...piv].sort((a, b) => a.i - b.i);
+                const out = [];
+                for (const p of sorted) {
+                    const prev = last(out);
+                    if (prev && prev.type === p.type) {
+                        if ((p.type === 'H' && p.price > prev.price) || (p.type === 'L' && p.price < prev.price)) out[out.length - 1] = p;
+                    } else out.push(p);
+                }
+                return out;
+            }
+
+            function analyzeStructure(c, L) {
+                const pivots = findPivots(c, L);
+                const byConf = new Map();
+                pivots.forEach(p => { if (!byConf.has(p.conf)) byConf.set(p.conf, []); byConf.get(p.conf).push(p); });
+                let trend = 0, lastH = null, lastL = null;
+                const events = [];
+                for (let k = 0; k < c.length; k++) {
+                    const ps = byConf.get(k);
+                    if (ps) for (const p of ps) { const q = { ...p, broken: false }; if (p.type === 'H') lastH = q; else lastL = q; }
+                    const cl = c[k].c;
+                    if (lastH && !lastH.broken && cl > lastH.price) {
+                        lastH.broken = true;
+                        events.push({ k, dir: 1, kind: trend >= 0 ? 'BOS' : 'CHOCH', level: lastH.price, pi: lastH.i });
+                        trend = 1;
+                    }
+                    if (lastL && !lastL.broken && cl < lastL.price) {
+                        lastL.broken = true;
+                        events.push({ k, dir: -1, kind: trend <= 0 ? 'BOS' : 'CHOCH', level: lastL.price, pi: lastL.i });
+                        trend = -1;
+                    }
+                }
+                return { pivots, trend, events, lastH, lastL };
+            }
+
+            function computeLeg(c, events, trend, atr) {
+                if (!trend) return null;
+                const ev = [...events].reverse().find(e => e.dir === trend);
+                if (!ev) return null;
+                const n = c.length;
+                if (trend === 1) {
+                    let hiI = ev.pi, hi = -Infinity;
+                    for (let j = ev.pi; j < n; j++) if (c[j].h > hi) { hi = c[j].h; hiI = j; }
+                    let loI = ev.pi, lo = Infinity;
+                    for (let j = ev.pi; j <= hiI; j++) if (c[j].l < lo) { lo = c[j].l; loI = j; }
+                    if (hi - lo < 1.5 * atr || last(c).c < lo) return null;
+                    return { dir: 1, low: lo, high: hi, lowI: loI, highI: hiI };
+                }
+                let loI = ev.pi, lo = Infinity;
+                for (let j = ev.pi; j < n; j++) if (c[j].l < lo) { lo = c[j].l; loI = j; }
+                let hiI = ev.pi, hi = -Infinity;
+                for (let j = ev.pi; j <= loI; j++) if (c[j].h > hi) { hi = c[j].h; hiI = j; }
+                if (hi - lo < 1.5 * atr || last(c).c > hi) return null;
+                return { dir: -1, low: lo, high: hi, lowI: loI, highI: hiI };
+            }
+
+            function buildOrderBlocks(c, events, atr) {
+                const n = c.length, obs = [], seen = new Set();
+                for (const e of events.slice(-10)) {
+                    const k = e.k;
+                    let s = e.pi;
+                    if (e.dir === 1) {
+                        let mn = Infinity;
+                        for (let j = e.pi; j <= k; j++) if (c[j].l < mn) { mn = c[j].l; s = j; }
+                        if (c[k].c - mn < 1.0 * atr) continue;
+                    } else {
+                        let mx = -Infinity;
+                        for (let j = e.pi; j <= k; j++) if (c[j].h > mx) { mx = c[j].h; s = j; }
+                        if (mx - c[k].c < 1.0 * atr) continue;
+                    }
+                    const lim = Math.max(0, s - 4);
+                    let j = s;
+                    while (j >= lim && !(e.dir === 1 ? c[j].c < c[j].o : c[j].c > c[j].o)) j--;
+                    if (j < lim) j = s;
+                    if (seen.has(j)) continue;
+                    seen.add(j);
+                    let low, high;
+                    if (e.dir === 1) { low = c[j].l; high = Math.max(c[j].o, c[j].c); }
+                    else { high = c[j].h; low = Math.min(c[j].o, c[j].c); }
+                    if (high - low < 0.25 * atr) { low = c[j].l; high = c[j].h; }
+                    const z = { dir: e.dir, type: 'OB', i0: j, low, high, k, mitigated: false, touches: 0, activeNow: false };
+                    let inT = false;
+                    for (let m = k + 1; m < n; m++) {
+                        if (e.dir === 1 ? c[m].c < z.low : c[m].c > z.high) { z.mitigated = true; break; }
+                        const hit = c[m].l <= z.high && c[m].h >= z.low;
+                        if (hit && !inT) { z.touches++; inT = true; } else if (!hit) inT = false;
+                    }
+                    z.activeNow = !z.mitigated && inT;
+                    obs.push(z);
+                }
+                return obs;
+            }
+
+            function buildFvgs(c, atr) {
+                const out = [], n = c.length, from = Math.max(2, n - 150);
+                for (let i = from; i < n; i++) {
+                    const a = c[i - 2], m = c[i - 1], b = c[i];
+                    if (Math.abs(m.c - m.o) < 0.5 * atr) continue;
+                    if (a.h < b.l) {
+                        let lo = a.h, hi = b.l, filled = false, touched = false;
+                        if (hi - lo < 0.2 * atr) continue;
+                        for (let j = i + 1; j < n; j++) {
+                            if (c[j].l < hi) { touched = true; if (c[j].l <= lo) { filled = true; break; } hi = c[j].l; }
+                        }
+                        if (filled || hi - lo < 0.1 * atr) continue;
+                        out.push({ dir: 1, type: 'FVG', i0: i - 1, low: lo, high: hi, mitigated: false, touches: touched ? 1 : 0, activeNow: c[n - 1].l <= hi && c[n - 1].h >= lo && touched });
+                    } else if (a.l > b.h) {
+                        let lo = b.h, hi = a.l, filled = false, touched = false;
+                        if (hi - lo < 0.2 * atr) continue;
+                        for (let j = i + 1; j < n; j++) {
+                            if (c[j].h > lo) { touched = true; if (c[j].h >= hi) { filled = true; break; } lo = c[j].h; }
+                        }
+                        if (filled || hi - lo < 0.1 * atr) continue;
+                        out.push({ dir: -1, type: 'FVG', i0: i - 1, low: lo, high: hi, mitigated: false, touches: touched ? 1 : 0, activeNow: c[n - 1].h >= lo && c[n - 1].l <= hi && touched });
+                    }
+                }
+                return out;
+            }
+
+            function pullbackDepthMedian(pivots) {
+                const piv = alternatePivots(pivots);
+                const depths = [];
+                for (let x = 0; x + 2 < piv.length; x++) {
+                    const a = piv[x], b = piv[x + 1], d = piv[x + 2];
+                    const leg = Math.abs(b.price - a.price);
+                    if (leg <= 0) continue;
+                    depths.push(clamp(Math.abs(b.price - d.price) / leg, 0, 1.5));
+                }
+                const recent = depths.slice(-14);
+                return recent.length >= 5 ? median(recent) : null;
+            }
+
+            function breakoutFollowThrough(c, events, atr) {
+                let ok = 0, tot = 0;
+                for (const e of events) {
+                    if (e.k + 10 >= c.length) continue;
+                    tot++;
+                    let reached = false;
+                    for (let j = e.k + 1; j <= Math.min(c.length - 1, e.k + 12); j++) {
+                        const ext = e.dir === 1 ? c[j].h - e.level : e.level - c[j].l;
+                        if (ext >= atr) { reached = true; break; }
+                        if (e.dir === 1 ? c[j].c < e.level : c[j].c > e.level) break;
+                    }
+                    if (reached) ok++;
+                }
+                return tot >= 6 ? { rate: ok / tot, n: tot } : null;
+            }
+
+            function analyzeTf(c, key, L) {
+                const atrArr = atrSeries(c, 14);
+                const atrRaw = last(atrArr);
+                const atr = atrRaw || Math.max(0.5, sum(c.slice(-14).map(x => x.h - x.l)) / Math.min(14, c.length));
+                const closes = c.map(x => x.c);
+                const e21 = emaSeries(closes, 21), e50 = emaSeries(closes, 50);
+                const lc = last(c).c, v21 = last(e21), v50 = last(e50);
+                let emaDir = 0;
+                if (v21 != null && v50 != null) {
+                    if (v21 > v50 && lc > v50) emaDir = 1;
+                    else if (v21 < v50 && lc < v50) emaDir = -1;
+                }
+                const st = analyzeStructure(c, L);
+                const score = st.trend * 2 + emaDir;
+                const bias = score >= 2 ? 'BULL' : score <= -2 ? 'BEAR' : 'NEUTRAL';
+                return {
+                    key, atr, atrArr, emaDir, ema21: v21, ema50: v50,
+                    trend: st.trend, events: st.events, pivots: st.pivots, bias,
+                    leg: computeLeg(c, st.events, st.trend, atr),
+                    obs: buildOrderBlocks(c, st.events, atr),
+                    fvgs: buildFvgs(c, atr),
+                    depth: pullbackDepthMedian(st.pivots),
+                    follow: breakoutFollowThrough(c, st.events, atr),
+                    n: c.length
+                };
+            }
+
+            function unbrokenPivot(c, p) {
+                for (let j = p.i + 1; j < c.length; j++) {
+                    if (p.type === 'H' ? c[j].h > p.price : c[j].l < p.price) return false;
+                }
+                return true;
+            }
+
+            function equalLevels(c, pivots, type, tol, lookback, tf) {
+                const n = c.length;
+                const ps = pivots.filter(p => p.type === type && p.i >= n - lookback).sort((a, b) => a.price - b.price);
+                const clusters = [];
+                let cur = [];
+                for (const p of ps) {
+                    if (cur.length && Math.abs(p.price - cur[cur.length - 1].price) > tol) {
+                        if (cur.length >= 2) clusters.push(cur);
+                        cur = [];
+                    }
+                    cur.push(p);
+                }
+                if (cur.length >= 2) clusters.push(cur);
+                return clusters.map(cl => {
+                    const price = type === 'H' ? Math.max(...cl.map(p => p.price)) : Math.min(...cl.map(p => p.price));
+                    const lastI = Math.max(...cl.map(p => p.i));
+                    let sweptI = -1;
+                    for (let j = lastI + 1; j < n; j++) {
+                        if (type === 'H' ? c[j].h > price + 0.05 : c[j].l < price - 0.05) { sweptI = j; break; }
+                    }
+                    return { price, count: cl.length, type, tf, swept: sweptI >= 0, sweptI, lastI };
+                });
+            }
+
+            function rangeHL(c, lookback) {
+                const s = c.slice(-lookback);
+                return { high: Math.max(...s.map(x => x.h)), low: Math.min(...s.map(x => x.l)) };
+            }
+
+            // =========================================================================
+            // 10. KEY LEVELS & SWEEPS
+            // =========================================================================
+            function buildKeyLevels(c1, c15, A, spot) {
+                const list = [];
+                let asia = null, pdh = null, pdl = null;
+                const dayId = t => Math.floor((t - 22 * 3600e3) / 86400e3);
+                const curDay = dayId(last(c1).t);
+                const prev = c1.filter(x => dayId(x.t) === curDay - 1);
+                if (prev.length >= 8) {
+                    pdh = Math.max(...prev.map(x => x.h)); pdl = Math.min(...prev.map(x => x.l));
+                    list.push({ price: pdh, label: 'PDH', side: 'H', w: 3 }, { price: pdl, label: 'PDL', side: 'L', w: 3 });
+                }
+                const byDay = new Map();
+                for (const x of c15) {
+                    if (new Date(x.t).getUTCHours() < 7) {
+                        const d = Math.floor(x.t / 86400e3);
+                        if (!byDay.has(d)) byDay.set(d, []);
+                        byDay.get(d).push(x);
+                    }
+                }
+                const lt = last(c15).t, ld = Math.floor(lt / 86400e3), lh = new Date(lt).getUTCHours();
+                const target = lh >= 7 ? ld : ld - 1;
+                for (let d = target; d >= target - 4; d--) {
+                    const g = byDay.get(d);
+                    if (g && g.length >= 20) {
+                        asia = { high: Math.max(...g.map(x => x.h)), low: Math.min(...g.map(x => x.l)) };
+                        list.push({ price: asia.high, label: 'Asia High', side: 'H', w: 2 }, { price: asia.low, label: 'Asia Low', side: 'L', w: 2 });
+                        break;
+                    }
+                }
+                const r = Math.max(8 * A.h1.atr, 2000);
+                for (let p = Math.ceil((spot - r) / 1000) * 1000; p <= spot + r; p += 1000) list.push({ price: p, label: String(p), side: 'N', w: 1 });
+                const eq = [
+                    ...equalLevels(c15, A.m15.pivots, 'H', 0.2 * A.m15.atr, 120, 'M15'),
+                    ...equalLevels(c15, A.m15.pivots, 'L', 0.2 * A.m15.atr, 120, 'M15'),
+                    ...equalLevels(c1, A.h1.pivots, 'H', 0.25 * A.h1.atr, 100, 'H1'),
+                    ...equalLevels(c1, A.h1.pivots, 'L', 0.25 * A.h1.atr, 100, 'H1')
+                ];
+                return { list, asia, pdh, pdl, eq };
+            }
+
+            function detectSweep(dir, c15, levels) {
+                const n = c15.length, from = Math.max(1, n - 30);
+                const cands = [];
+                if (dir === 1) {
+                    if (levels.asia) cands.push({ price: levels.asia.low, label: 'Asia Low' });
+                    if (levels.pdl != null) cands.push({ price: levels.pdl, label: 'PDL' });
+                    levels.eq.filter(e => e.type === 'L').forEach(e => cands.push({ price: e.price, label: `EQL ${e.tf}` }));
+                    for (let j = n - 1; j >= from; j--) for (const cd of cands) if (c15[j].l < cd.price - 0.05 && c15[j].c > cd.price) return { ...cd, i: j };
+                } else {
+                    if (levels.asia) cands.push({ price: levels.asia.high, label: 'Asia High' });
+                    if (levels.pdh != null) cands.push({ price: levels.pdh, label: 'PDH' });
+                    levels.eq.filter(e => e.type === 'H').forEach(e => cands.push({ price: e.price, label: `EQH ${e.tf}` }));
+                    for (let j = n - 1; j >= from; j--) for (const cd of cands) if (c15[j].h > cd.price + 0.05 && c15[j].c < cd.price) return { ...cd, i: j };
+                }
+                return null;
+            }
+
+            // =========================================================================
+            // 11. MARKET PROFILE
+            // =========================================================================
+            function buildProfile(A, c15, c1, adx, session) {
+                const atrNow = A.m15.atr;
+                const series = A.m15.atrArr.filter(x => x != null).slice(-120);
+                const med = median(series) || atrNow;
+                const volRatio = atrNow / med;
+                const lc = last(c15);
+                const lastRange = lc.h - lc.l;
+                const b4 = A.h4.bias, b1 = A.h1.bias;
+                let regime;
+                if (lastRange > 2.2 * atrNow || volRatio > 1.8) regime = 'EXPANSION';
+                else if (b1 === 'NEUTRAL') regime = (adx != null && adx < 20) ? 'RANGE' : 'CHOP';
+                else if (b4 !== 'NEUTRAL' && b4 !== b1 && (adx == null || adx < 25)) regime = 'CHOP';
+                else if (adx != null && adx < 17) regime = 'RANGE';
+                else regime = 'TREND';
+                const volState = volRatio > 1.4 ? 'TINGGI' : volRatio < 0.7 ? 'RENDAH' : 'NORMAL';
+                const f = A.m15.follow;
+                let character = 'N/A';
+                if (f) character = f.rate >= 0.6 ? 'MOMENTUM' : f.rate <= 0.4 ? 'REVERSAL' : 'CAMPUR';
+                const pd = rangeHL(c1, 80);
+                return {
+                    regime, adx, volRatio, volState, character, follow: f,
+                    depthM15: A.m15.depth, depthH1: A.h1.depth,
+                    pd, pdPos: (last(c15).c - pd.low) / Math.max(1e-6, pd.high - pd.low),
+                    session
+                };
+            }
+
+            // =========================================================================
+            // 12. BAYESIAN SELF-LEARNING (LIVE closed outcomes only)
+            // =========================================================================
+            const isWin = s => s === 'WIN_TP1' || s === 'WIN_TP2' || s === 'WIN_BE';
 
             function computeContextStats() {
                 const map = {};
-                let liveWins = 0;
-                let liveLosses = 0;
-                let openCount = 0;
-
+                let liveWins = 0, liveLosses = 0, activeCount = 0;
+                const bump = (key, win) => {
+                    if (!map[key]) map[key] = { wins: 0, losses: 0, samples: 0 };
+                    map[key].samples++;
+                    if (win) map[key].wins++; else map[key].losses++;
+                };
                 for (const item of state.journal) {
-                    if (item.status === 'OPEN') openCount++;
-                    const isLive = item.freshness === 'LIVE';
-                    if (item.direction === 'BUY' || item.direction === 'SELL') {
-                        const key = getContextKey(item.regime || 'TREND', item.session || 'ASIA_DEAD', item.direction);
-                        if (!map[key]) map[key] = { wins: 0, losses: 0, samples: 0 };
-                        if (isLive && (item.status === 'WIN_TP1' || item.status === 'WIN_TP2' || item.status === 'LOSS')) {
-                            map[key].samples++;
-                            if (item.status === 'LOSS') {
-                                map[key].losses++;
-                                liveLosses++;
-                            } else {
-                                map[key].wins++;
-                                liveWins++;
-                            }
-                        }
-                    }
+                    if (ACTIVE_STATUSES.includes(item.status)) activeCount++;
+                    if (item.freshness !== 'LIVE') continue;
+                    if (!(isWin(item.status) || item.status === 'LOSS')) continue;
+                    if (item.direction !== 'BUY' && item.direction !== 'SELL') continue;
+                    const win = isWin(item.status);
+                    if (win) liveWins++; else liveLosses++;
+                    bump(`${item.regime || 'TREND'}|${item.session || 'ASIA_DEAD'}|${item.direction}`, win);
+                    if (item.zoneKey) bump(`ZON ${item.zoneKey}|${item.direction}`, win);
                 }
-
-                // Bayesian posterior mean with Beta(2,2) prior
                 const weights = {};
-                for (const [key, st] of Object.entries(map)) {
-                    const posterior = (st.wins + 2) / (st.samples + 4);
-                    weights[key] = { ...st, posterior };
-                }
-
-                return { weights, liveWins, liveLosses, openCount };
+                for (const [k, st] of Object.entries(map)) weights[k] = { ...st, posterior: (st.wins + 2) / (st.samples + 4) };
+                return { weights, liveWins, liveLosses, openCount: activeCount };
             }
 
-            function getAdaptiveEdge(regime, sessionName, direction, stats) {
-                if (direction === 'NONE') return { posterior: 0.5, samples: 0, multiplier: 1 };
-                const key = getContextKey(regime, sessionName, direction);
-                const entry = stats.weights[key];
-                if (!entry || entry.samples === 0) {
-                    return { posterior: 0.5, samples: 0, multiplier: 1 };
+            function getAdaptiveEdge(keys, stats) {
+                let num = 0, den = 0, samples = 0;
+                for (const k of keys) {
+                    const w = stats.weights[k];
+                    if (w && w.samples > 0) { num += w.posterior * w.samples; den += w.samples; samples += w.samples; }
                 }
-                // Gentle multiplier between 0.75 and 1.20
-                const multiplier = Math.max(0.75, Math.min(1.20, 0.7 + entry.posterior * 0.8));
-                return { posterior: entry.posterior, samples: entry.samples, multiplier };
+                if (!den) return { posterior: 0.5, samples: 0, multiplier: 1 };
+                const posterior = num / den;
+                return { posterior, samples, multiplier: clamp(0.5 + posterior, 0.7, 1.2) };
             }
 
             // =========================================================================
-            // 9. DECISION ENGINE (TARGET-FIRST + ENTRY ZONE + NO HARD LOCK)
+            // 13. ZONE & PLAN ENGINE
             // =========================================================================
-            function computeLotSize(riskScale = 1) {
-                const balance = Math.max(0, Number(state.balance) || 0);
-                const riskPct = Math.max(0, Number(state.riskPct) || 0);
-                const slPips = Math.max(1, Number(state.slPips) || 30);
-                const riskUsc = balance * (riskPct / 100) * riskScale;
-                const rawLot = riskUsc / (slPips * 10);
-                return { lot: Math.max(0, Math.floor(rawLot * 100) / 100), riskUsc };
-            }
+            const BASE = {
+                OB: { h4: 40, h1: 34, m15: 26 },
+                FVG: { h4: 28, h1: 26, m15: 20 },
+                OTE: { h4: 20, h1: 18, m15: 14 }
+            };
+            const overlapAmt = (a, b) => Math.min(a.high, b.high) - Math.max(a.low, b.low);
 
-            function calculateSlTp(entryPrice, direction, slPips) {
-                if (!entryPrice || (direction !== 'BUY' && direction !== 'SELL')) {
-                    return { sl: null, tp1: null, tp2: null };
-                }
-                const slDist = Math.max(1, slPips) * 0.10;
-                const isBuy = direction === 'BUY';
-                return {
-                    sl: isBuy ? entryPrice - slDist : entryPrice + slDist,
-                    tp1: isBuy ? entryPrice + slDist * 1.5 : entryPrice - slDist * 1.5,
-                    tp2: isBuy ? entryPrice + slDist * 2.5 : entryPrice - slDist * 2.5
-                };
-            }
+            function zoneLabel(z) { return z.kind === 'OTE' ? `OTE ${z.tf.toUpperCase()}` : `${z.kind} ${z.tf.toUpperCase()}`; }
 
-            function computeEntryZone(spotPrice, direction, atrM15, slPips) {
-                if (!spotPrice || (direction !== 'BUY' && direction !== 'SELL')) {
-                    return { low: null, high: null, note: 'Trigger: Tiada zon aktif — tunggu struktur jelas.' };
-                }
-                const bandHalf = atrM15 ? Math.max(0.6, atrM15 * 0.35) : Math.max(0.8, slPips * 0.04);
-                const offset = atrM15 ? atrM15 * 0.25 : slPips * 0.03;
-                const anchor = direction === 'BUY' ? spotPrice - offset : spotPrice + offset;
-                return {
-                    low: anchor - bandHalf,
-                    high: anchor + bandHalf,
-                    note: direction === 'BUY'
-                        ? 'Trigger: Tunggu pullback ke zon & candle M15 tutup bullish.'
-                        : 'Trigger: Tunggu pullback ke zon & candle M15 tutup bearish.'
-                };
-            }
-
-            function evaluateAnalystDecision({ h4Bias, h1Bias, m15Signal, regime, session, freshness, stats }) {
-                const isStaleOr429 = freshness === 'STALE' || freshness === 'COOLDOWN';
-                if (state.newsGuard) {
-                    return { grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, edge: 0.5, reason: 'News Guard aktif — AI menahan entry.' };
-                }
-                if (isStaleOr429 && !state.demoMode) {
-                    return { grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, edge: 0.5, reason: `Data ${freshness} — AI kunci ke WAIT demi kejujuran.` };
-                }
-                if (regime === 'CHOP') {
-                    return { grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, edge: 0.5, reason: 'Rejim CHOP — struktur bercanggah, elak entry.' };
-                }
-                if (h4Bias === 'NEUTRAL' || h1Bias === 'NEUTRAL' || m15Signal === 'NONE') {
-                    return { grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, edge: 0.5, reason: 'Menunggu pengesahan 3-TF (H4 + H1 + M15).' };
-                }
-
-                let grade = 'WAIT';
-                let action = 'WAIT';
-                let direction = 'NONE';
-                let baseScale = 0;
-                let reason = '';
-
-                if (h4Bias === h1Bias && h1Bias === m15Signal) {
-                    direction = h1Bias === 'BULL' ? 'BUY' : 'SELL';
-                    grade = regime === 'RANGE' ? 'B' : 'A+';
-                    action = grade === 'A+' ? `STRONG ${direction}` : `${direction} (RANGE)`;
-                    baseScale = grade === 'A+' ? 1 : 0.5;
-                    reason = `3-TF selari dalam rejim ${regime} (${session.label}).`;
-                } else if (h1Bias === m15Signal && h4Bias !== h1Bias) {
-                    if (state.strictGuard) {
-                        return { grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, edge: 0.5, reason: 'H4 berbeza dengan H1 (Strict Guard ON).' };
+            function collectCandidates(dir, A, spot, atr15) {
+                const out = [];
+                for (const tf of ['h4', 'h1', 'm15']) {
+                    const a = A[tf];
+                    for (const z of [...a.obs, ...a.fvgs]) {
+                        if (z.dir !== dir || z.mitigated) continue;
+                        if (z.touches - (z.activeNow ? 1 : 0) >= 3) continue;
+                        out.push({ ...z, kind: z.type, tf });
                     }
-                    direction = h1Bias === 'BULL' ? 'BUY' : 'SELL';
-                    grade = 'B';
-                    action = `${direction} (SMALL)`;
-                    baseScale = 0.5;
-                    reason = 'H1 & M15 selari, H4 berbeza — saiz lot dikurangkan.';
-                } else {
-                    return { grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, edge: 0.5, reason: 'Trigger M15 tidak selari dengan bias H1.' };
+                    if (a.leg && a.leg.dir === dir && tf !== 'h4') {
+                        const { low, high } = a.leg, rg = high - low;
+                        out.push(dir === 1
+                            ? { dir, kind: 'OTE', tf, low: high - 0.79 * rg, high: high - 0.62 * rg, touches: 0, activeNow: false }
+                            : { dir, kind: 'OTE', tf, low: low + 0.62 * rg, high: low + 0.79 * rg, touches: 0, activeNow: false });
+                    }
                 }
+                return out.filter(z => {
+                    if (z.high - z.low < 0.05) return false;
+                    if (dir === 1) return z.high <= spot + 0.25 * atr15 && spot >= z.low - 0.1 * atr15;
+                    return z.low >= spot - 0.25 * atr15 && spot <= z.high + 0.1 * atr15;
+                });
+            }
 
-                const edgeInfo = getAdaptiveEdge(regime, session.name, direction, stats);
-                let finalScale = baseScale * edgeInfo.multiplier;
-                if (session.quality === 'LOW') {
-                    finalScale *= 0.6;
-                    reason += ' [Amaran: Sesi Asia/Dead — lot dikecilkan].';
+            function scoreCandidates(cands, ctx) {
+                const { dir, spot, atr15, pd, levels, depthMed, leg } = ctx;
+                for (const z of cands) {
+                    let s = BASE[z.kind][z.tf];
+                    const why = [];
+                    let ov = 0, hasOte = false;
+                    for (const o of cands) {
+                        if (o === z) continue;
+                        if (overlapAmt(z, o) > 0.05 * atr15) { if (o.kind === 'OTE') hasOte = true; else ov++; }
+                    }
+                    if (hasOte && z.kind !== 'OTE') { s += 16; why.push('OTE'); }
+                    if (ov) { s += Math.min(2, ov) * 10; why.push(`${Math.min(2, ov)}x confluence`); }
+
+                    const mid = (z.low + z.high) / 2;
+                    const pos = (mid - pd.low) / Math.max(1e-6, pd.high - pd.low);
+                    z.pos = pos;
+                    const side = dir === 1 ? pos : 1 - pos;
+                    if (side <= 0.5) { s += 14; why.push(dir === 1 ? 'discount' : 'premium'); }
+                    else if (side <= 0.62) s += 5;
+                    else { s -= 22; why.push('lokasi kurang sesuai'); }
+
+                    let kl = 0;
+                    for (const l of levels.list) {
+                        if (l.side !== 'N' && l.side !== (dir === 1 ? 'L' : 'H')) continue;
+                        if (l.price >= z.low - 0.3 * atr15 && l.price <= z.high + 0.3 * atr15) { kl += l.side === 'N' ? 4 : 8; why.push(l.label); }
+                    }
+                    for (const e of levels.eq) {
+                        if (e.type !== (dir === 1 ? 'L' : 'H')) continue;
+                        if (e.price >= z.low - 0.3 * atr15 && e.price <= z.high + 0.3 * atr15) { kl += 8; why.push(`EQ${e.type} ${e.tf}`); }
+                    }
+                    s += Math.min(14, kl);
+
+                    const pt = z.touches - (z.activeNow ? 1 : 0);
+                    if (pt <= 0) { s += 8; why.push('segar'); } else if (pt === 1) s -= 2; else s -= 12;
+
+                    if (depthMed != null && leg) {
+                        const depth = dir === 1 ? (leg.high - mid) / (leg.high - leg.low) : (mid - leg.low) / (leg.high - leg.low);
+                        if (Math.abs(depth - depthMed) <= 0.12) { s += 6; why.push('selari pullback biasa'); }
+                    }
+                    const dist = dir === 1 ? Math.max(0, spot - z.high) : Math.max(0, z.low - spot);
+                    s -= Math.min(15, dist / atr15 * 1.5);
+                    z.raw = s; z.why = why; z.dist = dist;
                 }
-                if (edgeInfo.samples >= 3 && edgeInfo.posterior < 0.35) {
-                    reason += ` [Self-Learning: WR ${Math.round(edgeInfo.posterior * 100)}% rendah].`;
+            }
+
+            function refineZone(best, cands, atr15) {
+                const partners = cands.filter(o => o !== best && overlapAmt(best, o) > 0.05 * atr15)
+                    .sort((a, b) => b.raw - a.raw);
+                let zone = { low: best.low, high: best.high };
+                const parts = [best];
+                for (const p of partners) {
+                    const lo = Math.max(zone.low, p.low), hi = Math.min(zone.high, p.high);
+                    if (hi - lo >= 0.5 * atr15) { zone = { low: lo, high: hi }; parts.push(p); }
                 }
+                return { ...zone, labels: [...new Set(parts.map(zoneLabel))], kinds: [...new Set(parts.map(p => p.kind))], tf: best.tf, parts };
+            }
+
+            function m15Confirm(dir, zone, c, A) {
+                const n = c.length, look = 8;
+                let touchI = -1;
+                for (let j = Math.max(0, n - look); j < n; j++) {
+                    if (c[j].l <= zone.high && c[j].h >= zone.low) { touchI = j; break; }
+                }
+                const lc = last(c);
+                if (dir === 1 ? lc.c < zone.low : lc.c > zone.high) return { touched: true, confirmed: false, invalid: true, note: 'M15 tutup menembusi zon.' };
+                if (touchI < 0) return { touched: false, confirmed: false, invalid: false, note: '' };
+                const ev = A.m15.events.filter(e => e.dir === dir && e.k >= touchI);
+                if (ev.length) {
+                    const e = last(ev);
+                    return { touched: true, confirmed: true, invalid: false, note: `M15 ${e.kind} ${dir === 1 ? 'naik' : 'turun'} selepas sentuh zon` };
+                }
+                const range = Math.max(0.01, lc.h - lc.l);
+                const rej = dir === 1
+                    ? ((Math.min(lc.o, lc.c) - lc.l) / range >= 0.4 && lc.c > lc.o && lc.c > zone.low)
+                    : ((lc.h - Math.max(lc.o, lc.c)) / range >= 0.4 && lc.c < lc.o && lc.c < zone.high);
+                if (rej && lc.l <= zone.high && lc.h >= zone.low) return { touched: true, confirmed: true, invalid: false, note: 'Candle M15 menolak zon (wick panjang)' };
+                return { touched: true, confirmed: false, invalid: false, note: '' };
+            }
+
+            function collectTargets(dir, entry, c1, c4, A, levels) {
+                const out = [];
+                const side = dir === 1 ? 'H' : 'L';
+                const add = (price, label, w) => {
+                    if (dir === 1 ? price > entry : price < entry) out.push({ price, label, w });
+                };
+                const series = { h4: c4, h1: c1 };
+                for (const tf of ['h4', 'h1']) {
+                    const cc = series[tf];
+                    for (const p of A[tf].pivots) {
+                        if (p.type !== side || p.i < cc.length - 120) continue;
+                        if (unbrokenPivot(cc, p)) add(p.price, `${tf.toUpperCase()} ${dir === 1 ? 'High' : 'Low'}`, tf === 'h4' ? 3 : 2);
+                    }
+                }
+                if (levels.c15) {
+                    for (const p of A.m15.pivots) {
+                        if (p.type !== side || p.i < levels.c15.length - 80) continue;
+                        if (unbrokenPivot(levels.c15, p)) add(p.price, `M15 ${dir === 1 ? 'High' : 'Low'}`, 1);
+                    }
+                }
+                for (const e of levels.eq) if (e.type === side && !e.swept) add(e.price, `EQ${e.type} ${e.tf}`, 2);
+                for (const l of levels.list) if (l.side === side || l.side === 'N') add(l.price, l.label, l.w);
+                out.sort((a, b) => Math.abs(a.price - entry) - Math.abs(b.price - entry));
+                const merged = [];
+                for (const t of out) {
+                    const near = merged.find(m => Math.abs(m.price - t.price) < 0.2 * A.m15.atr);
+                    if (!near) merged.push(t);
+                    else if (t.w > near.w) { near.label = t.label; near.w = t.w; near.price = t.price; }
+                }
+                return merged;
+            }
+
+            function pickTargets(dir, entry, R, targets, atr15) {
+                const sorted = targets.map(t => ({ ...t, d: Math.abs(t.price - entry) })).sort((a, b) => a.d - b.d);
+                const buf = Math.max(0.15 * atr15, 0.2);
+                const adj = p => (dir === 1 ? p - buf : p + buf);
+                const obstacle = sorted.find(t => t.d < 1.2 * R && t.w >= 2) || null;
+                const t1 = sorted.find(t => t.d >= 1.3 * R + buf && t.d <= 4 * R);
+                const t2 = sorted.find(t => t.d >= Math.max(2.2 * R, (t1 ? t1.d : 0) + 0.5 * R) && t.d <= 7 * R);
+                const p1 = t1 ? { price: adj(t1.price), label: t1.label, src: 'LIQ' } : { price: entry + dir * 1.5 * R, label: '1.5R', src: 'RR' };
+                let p2 = t2 ? { price: adj(t2.price), label: t2.label, src: 'LIQ' } : { price: entry + dir * 2.5 * R, label: '2.5R', src: 'RR' };
+                if (Math.abs(p2.price - entry) < Math.abs(p1.price - entry) + 0.4 * R) {
+                    p2 = { price: entry + dir * (Math.abs(p1.price - entry) / R + 0.9) * R, label: 'RR ext', src: 'RR' };
+                }
+                p1.rr = Math.abs(p1.price - entry) / R;
+                p2.rr = Math.abs(p2.price - entry) / R;
+                const blocker = p2.src === 'RR' ? sorted.find(t => t.d > 0 && t.d < p2.rr * R && t.w >= 2 && t.d > p1.rr * R) : null;
+                return { tp1: p1, tp2: p2, obstacle, blocker };
+            }
+
+            function buildPlan(ctx) {
+                const { A, profile, levels, spot, session, stats, c15, c1, c4 } = ctx;
+                const b4 = A.h4.bias, b1 = A.h1.bias;
+                const atr15 = A.m15.atr, atr1 = A.h1.atr;
+                const fmt = formatPrice;
+                if (b1 === 'NEUTRAL') {
+                    return { ok: false, fail: `H1 tiada arah jelas (struktur & EMA bercanggah). Julat H1: ${fmt(profile.pd.low)}–${fmt(profile.pd.high)}, tunggu sapuan likuiditi di tepi julat.` };
+                }
+                const dir = b1 === 'BULL' ? 1 : -1;
+                const dirTxt = dir === 1 ? 'BUY' : 'SELL';
+                const h4aligned = b4 === b1;
+                const h4opp = b4 !== 'NEUTRAL' && b4 !== b1;
+                if (h4opp && state.strictGuard) return { ok: false, fail: 'H4 berbeza dengan H1 (Strict Guard ON).' };
+
+                let cands = collectCandidates(dir, A, spot, atr15);
+                if (!cands.length) return { ok: false, fail: `Tiada zon OB/FVG/OTE segar untuk ${dirTxt} yang boleh dipercayai — tunggu pullback & struktur baru.` };
+
+                const leg = (A.h1.leg && A.h1.leg.dir === dir) ? A.h1.leg : ((A.m15.leg && A.m15.leg.dir === dir) ? A.m15.leg : null);
+                const depthMed = profile.depthH1 != null ? profile.depthH1 : profile.depthM15;
+                scoreCandidates(cands, { dir, spot, atr15, pd: profile.pd, levels, depthMed, leg });
+                cands = cands.sort((a, b) => b.raw - a.raw);
+                const reachable = cands.filter(z => z.dist <= 3 * atr1 && z.raw >= 35);
+                const best = reachable.length ? reachable[0] : cands[0];
+                if (best.raw < 20) return { ok: false, fail: 'Zon yang ada terlalu lemah (lokasi/kesegaran tidak sesuai).' };
+
+                const zone = refineZone(best, cands, atr15);
+                const zoneKey = [...zone.kinds].sort().join('+');
+                const width = zone.high - zone.low;
+                const inZone = spot >= zone.low - 0.1 * atr15 && spot <= zone.high + 0.1 * atr15;
+                const distPrice = dir === 1 ? Math.max(0, spot - zone.high) : Math.max(0, zone.low - spot);
+                const confirm = m15Confirm(dir, zone, c15, A);
+
+                let phase = 'LIMIT';
+                if (confirm.invalid) phase = 'INVALID';
+                else if (inZone && confirm.confirmed) phase = 'TRIGGERED';
+                else if (inZone) phase = 'IN_ZONE';
+
+                let entry = dir === 1 ? zone.high - 0.3 * width : zone.low + 0.3 * width;
+                if (phase === 'TRIGGERED') entry = spot;
+                const buf = Math.max(0.25 * atr15, 0.4);
+                let sl = dir === 1 ? zone.low - buf : zone.high + buf;
+                let R = Math.abs(entry - sl);
+                const minR = Math.max(1.0, 0.6 * atr15);
+                if (R < minR) { sl = dir === 1 ? entry - minR : entry + minR; R = minR; }
+
+                const targets = collectTargets(dir, entry, c1, c4, A, levels);
+                const { tp1, tp2, obstacle, blocker } = pickTargets(dir, entry, R, targets, atr15);
+                const slPips = R / PIP;
+
+                const sweep = detectSweep(dir, c15, levels);
+                const ctxKeys = [`${profile.regime}|${session.name}|${dirTxt}`, `ZON ${zoneKey}|${dirTxt}`];
+                const edgeInfo = getAdaptiveEdge(ctxKeys, stats);
+
+                let score = clamp(best.raw, 0, 100) * 0.7;
+                score += h4aligned ? 10 : (b4 === 'NEUTRAL' ? 3 : -4);
+                score += session.quality === 'PRIME' ? 6 : session.quality === 'FAIR' ? 2 : -6;
+                score += profile.regime === 'TREND' ? 6 : profile.regime === 'RANGE' ? 1 : -6;
+                if (profile.character === 'MOMENTUM') score += 3; else if (profile.character === 'REVERSAL') score -= 3;
+                if (sweep) score += 8;
+                if (confirm.confirmed) score += 8;
+                if (obstacle) score -= 12;
+                if (blocker) score -= 6;
+                if (tp2.rr < 2) score -= 12;
+                if (R > 2.5 * atr1) score -= 10;
+                if (edgeInfo.samples >= 3) score += (edgeInfo.posterior - 0.5) * 20;
+                score = Math.round(clamp(score, 0, 100));
+
+                const notes = [];
+                if (obstacle) notes.push(`Halangan dekat: ${obstacle.label} @ ${fmt(obstacle.price)} (ruang profit sempit).`);
+                if (blocker) notes.push(`TP2 melepasi ${blocker.label} @ ${fmt(blocker.price)}, jangan tamak.`);
+                if (R > 2.5 * atr1) notes.push('Zon terlalu lebar berbanding ATR H1, kecilkan lot.');
 
                 return {
-                    grade,
-                    action,
-                    direction,
-                    riskScale: Math.max(0.15, Math.min(1.25, finalScale)),
-                    edge: edgeInfo.posterior,
-                    reason
+                    ok: true, dir, dirTxt, zone, zoneKey, score, h4aligned, h4opp, phase, confirm,
+                    entry, sl, R, slPips, tp1, tp2, rr2: tp2.rr, obstacle, blocker, sweep,
+                    distPrice, distPips: distPrice / PIP, distAtr1: distPrice / atr1, inZone,
+                    edge: edgeInfo.posterior, edgeSamples: edgeInfo.samples, edgeMult: edgeInfo.multiplier,
+                    why: best.why, notes, pos: best.pos
                 };
             }
 
             // =========================================================================
-            // 10. OHLC CACHE + TWELVE DATA FETCH + HTTP 429 COOLDOWN
+            // 14. FINAL AI DECISION
             // =========================================================================
-            function loadOhlcCache() {
-                try {
-                    return JSON.parse(safeGet(STORAGE_KEYS.ohlcCache, '{}')) || {};
-                } catch {
-                    return {};
-                }
+            function decide(ctx) {
+                const { profile, session, freshness, marketClosed, marketAgeMin, plan } = ctx;
+                const waitResult = (reason, P) => ({
+                    grade: 'WAIT', action: 'WAIT', direction: 'NONE', phase: P ? P.phase : 'NONE', riskScale: 0,
+                    edge: P ? P.edge : 0.5, score: P ? P.score : 0, reason, plan: P || null
+                });
+                if (!plan.ok) return waitResult(plan.fail, null);
+                const P = plan;
+                if (state.newsGuard) return waitResult('News Guard aktif, AI menahan entry. Pelan di bawah ialah pratonton.', P);
+                if (freshness === 'STALE' || freshness === 'COOLDOWN') return waitResult(`Data ${freshness}: AI kunci ke WAIT demi kejujuran. Pelan hanya pratonton.`, P);
+                if (marketClosed) return waitResult(`Pasaran tutup / candle terakhir ${marketAgeMin} minit lalu. Pelan hanya pratonton untuk persediaan.`, P);
+                if (profile.regime === 'CHOP') return waitResult('Rejim CHOP: struktur bercanggah, elak entry.', P);
+                if (P.phase === 'INVALID') return waitResult('Zon sudah ditembusi (M15 tutup melepasi), tunggu zon baru.', P);
+                if (P.distAtr1 > 3) return waitResult(`Zon terlalu jauh (${P.distPips.toFixed(0)} pips dari harga). Letak alert, bukan order.`, P);
+                if (P.score < 55) return waitResult(`Zon terbaik hanya skor ${P.score}/100, belum cukup kukuh.`, P);
+
+                let grade = (P.score >= 75 && P.h4aligned && profile.regime === 'TREND' && P.rr2 >= 2) ? 'A+' : 'B';
+                const dirTxt = P.dirTxt;
+                let baseScale = grade === 'A+' ? 1 : 0.5;
+                let reason = `${dirTxt} di ${P.zone.labels.join(' + ')} (skor ${P.score}). ${P.h4aligned ? 'H4/H1 selari' : 'H4 berbeza, lot dikurangkan'}, rejim ${profile.regime}, sesi ${session.label}.`;
+                if (P.sweep) reason += ` Sapuan ${P.sweep.label} baru berlaku.`;
+
+                let finalScale = baseScale * (P.edgeSamples >= 1 ? P.edgeMult : 1);
+                if (session.quality === 'LOW') { finalScale *= 0.6; reason += ' [Sesi Asia/Dead: lot dikecilkan]'; }
+                if (profile.regime === 'EXPANSION') { finalScale *= 0.6; reason += ' [Volatiliti meletup: lot dikecilkan]'; }
+                if (P.edgeSamples >= 3 && P.edge < 0.35) reason += ` [Self-Learning: WR ${Math.round(P.edge * 100)}% rendah]`;
+
+                let action;
+                if (P.phase === 'TRIGGERED') action = `${dirTxt} NOW`;
+                else if (P.phase === 'IN_ZONE') action = `${dirTxt} DALAM ZON`;
+                else action = `${dirTxt} LIMIT`;
+
+                return {
+                    grade, action, direction: dirTxt, phase: P.phase,
+                    riskScale: clamp(finalScale, 0.15, 1.25), edge: P.edge, score: P.score, reason, plan: P
+                };
             }
 
-            function saveOhlcCache(cacheObj) {
-                safeSet(STORAGE_KEYS.ohlcCache, JSON.stringify(cacheObj));
+            // =========================================================================
+            // 15. FULL MARKET ANALYSIS (Fix 1: trimmed c15 passed into levels.c15)
+            // =========================================================================
+            function analyzeMarket(raw, ctx) {
+                const now = Date.now();
+                const trim = (s, ms) => (s.length && last(s).t + ms > now ? s.slice(0, -1) : s);
+                const c4 = trim(raw.h4, TF_MS.h4), c1 = trim(raw.h1, TF_MS.h1), c15 = trim(raw.m15, TF_MS.m15);
+                if (c4.length < 70 || c1.length < 90 || c15.length < 90) {
+                    return { error: `Data tidak cukup (H4 ${c4.length}, H1 ${c1.length}, M15 ${c15.length}). Perlu 200 candle setiap TF.` };
+                }
+                const A = { h4: analyzeTf(c4, 'h4', 2), h1: analyzeTf(c1, 'h1', 3), m15: analyzeTf(c15, 'm15', 3) };
+                const spot = last(raw.m15).c;
+                const lastClosed = last(c15);
+                const ageMs = now - (lastClosed.t + TF_MS.m15);
+                const marketClosed = ctx.freshness !== 'DEMO' && ageMs > 45 * 60e3;
+                const adx = adxLast(c1, 14);
+                const levels = buildKeyLevels(c1, c15, A, spot);
+                levels.c15 = c15;
+                const profile = buildProfile(A, c15, c1, adx, ctx.session);
+                const base = { A, profile, levels, spot, session: ctx.session, stats: ctx.stats, c15, c1, c4 };
+                const plan = buildPlan(base);
+                const result = decide({
+                    profile, session: ctx.session, freshness: ctx.freshness, marketClosed,
+                    marketAgeMin: Math.round(ageMs / 60000), plan
+                });
+                return { A, profile, levels, spot, result, marketClosed, c15, c1, c4, candleAgeMs: ageMs };
             }
+
+            // =========================================================================
+            // 16. DATA: DEMO + TWELVE DATA + CACHE + 429
+            // =========================================================================
+            function aggregateSeries(m15, ms) {
+                const per = ms / TF_MS.m15, groups = new Map();
+                for (const c of m15) {
+                    const k = Math.floor(c.t / ms);
+                    if (!groups.has(k)) groups.set(k, []);
+                    groups.get(k).push(c);
+                }
+                const out = [];
+                for (const [k, g] of groups) {
+                    if (g.length < per) continue;
+                    out.push({ t: k * ms, o: g[0].o, h: Math.max(...g.map(x => x.h)), l: Math.min(...g.map(x => x.l)), c: last(g).c });
+                }
+                return out.sort((a, b) => a.t - b.t);
+            }
+
+            function buildDemoData(forceScenario) {
+                const scen = forceScenario || ['BULL', 'BEAR', 'RANGE'][Math.floor(Math.random() * 3)];
+                const drift = scen === 'BULL' ? 12 : scen === 'BEAR' ? -12 : 0;
+                const n = 3400, ms = TF_MS.m15;
+                const lastT = Math.floor((Date.now() - ms) / ms) * ms;
+                let p = 94500 + Math.random() * 1500;
+                const phase = Math.random() * 6.28;
+                const out = [];
+                for (let i = 0; i < n; i++) {
+                    const t = lastT - (n - 1 - i) * ms;
+                    const wave = Math.sin(i / 22 + phase) * 110 + Math.sin(i / 7 + phase * 2) * 50;
+                    const o = p, step = drift + wave + (Math.random() - 0.5) * 320;
+                    const c = o + step;
+                    out.push({ t, o, c, h: Math.max(o, c) + Math.random() * 180, l: Math.min(o, c) - Math.random() * 180 });
+                    p = c;
+                }
+                return {
+                    scenario: scen,
+                    raw: {
+                        m15: out.slice(-OUTPUT_SIZE),
+                        h1: aggregateSeries(out, TF_MS.h1).slice(-OUTPUT_SIZE),
+                        h4: aggregateSeries(out, TF_MS.h4).slice(-OUTPUT_SIZE)
+                    }
+                };
+            }
+
+            function loadOhlcCache() {
+                try { return JSON.parse(safeGet(STORAGE_KEYS.ohlcCache, '{}')) || {}; } catch { return {}; }
+            }
+            function saveOhlcCache(obj) { safeSet(STORAGE_KEYS.ohlcCache, JSON.stringify(obj)); }
 
             async function fetchTwelveDataSeries(interval, signal) {
-                const url = `https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${encodeURIComponent(interval)}&outputsize=30&apikey=${encodeURIComponent(state.apiKey)}`;
+                const url = `https://api.twelvedata.com/time_series?symbol=BTC/USD&interval=${encodeURIComponent(interval)}&outputsize=${OUTPUT_SIZE}&timezone=UTC&apikey=${encodeURIComponent(state.apiKey)}`;
                 const res = await fetch(url, { signal });
-                if (res.status === 429) {
-                    const err = new Error('HTTP 429 Rate Limit');
-                    err.is429 = true;
-                    throw err;
-                }
+                if (res.status === 429) { const err = new Error('HTTP 429 Rate Limit'); err.is429 = true; throw err; }
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 if (data.status === 'error' || !Array.isArray(data.values)) {
                     const msg = data.message || 'Data API tidak sah';
                     const err = new Error(msg);
-                    if (String(msg).includes('429') || String(msg).toLowerCase().includes('run out of api credits')) {
-                        err.is429 = true;
-                    }
+                    if (String(msg).includes('429') || String(msg).toLowerCase().includes('run out of api credits')) err.is429 = true;
                     throw err;
                 }
-                return data.values;
+                return normalizeSeries(data.values);
             }
 
             function setHeaderStatus(text, color = 'slate') {
-                const txt = document.getElementById('headerStatusText');
-                const dot = document.getElementById('headerStatusDot');
+                const txt = $('headerStatusText'), dot = $('headerStatusDot');
                 if (txt) txt.textContent = text;
                 if (dot) {
                     dot.className = 'w-1.5 h-1.5 rounded-full ';
@@ -923,7 +1429,7 @@
             }
 
             function setFreshnessBadge(freshness) {
-                const el = document.getElementById('freshnessBadge');
+                const el = $('freshnessBadge');
                 if (!el) return;
                 el.textContent = freshness;
                 el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ';
@@ -941,339 +1447,169 @@
 
             function startCooldownTicker() {
                 if (cooldownTickTimer) clearInterval(cooldownTickTimer);
-                const banner = document.getElementById('cooldownBanner');
-                const timerEl = document.getElementById('cooldownTimer');
-
+                const banner = $('cooldownBanner'), timerEl = $('cooldownTimer');
                 const tick = () => {
                     const rem = state.cooldownUntil - Date.now();
                     if (rem <= 0) {
-                        clearInterval(cooldownTickTimer);
-                        cooldownTickTimer = null;
-                        state.cooldownUntil = 0;
-                        safeRemove(STORAGE_KEYS.cooldownUntil);
+                        clearInterval(cooldownTickTimer); cooldownTickTimer = null;
+                        state.cooldownUntil = 0; safeRemove(STORAGE_KEYS.cooldownUntil);
                         if (banner) banner.classList.add('hidden');
                         return;
                     }
                     if (banner) banner.classList.remove('hidden');
                     const sec = Math.ceil(rem / 1000);
-                    const m = String(Math.floor(sec / 60)).padStart(2, '0');
-                    const s = String(sec % 60).padStart(2, '0');
-                    if (timerEl) timerEl.textContent = `${m}:${s}`;
+                    if (timerEl) timerEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
                 };
-
                 tick();
                 cooldownTickTimer = setInterval(tick, 1000);
             }
 
-            function buildMockCandles(basePrice, bias) {
-                const list = [];
-                let price = basePrice;
-                for (let i = 0; i < 28; i++) {
-                    const drift = bias === 'BULL' ? 0.45 : bias === 'BEAR' ? -0.45 : (Math.random() - 0.5) * 0.6;
-                    const open = price;
-                    const close = open + drift + (Math.random() - 0.5) * 1.1;
-                    const high = Math.max(open, close) + Math.random() * 1.4;
-                    const low = Math.min(open, close) - Math.random() * 1.4;
-                    const dt = new Date(Date.now() - i * 15 * 60000).toISOString().replace('T', ' ').slice(0, 19);
-                    list.push({ datetime: dt, open: open.toFixed(2), high: high.toFixed(2), low: low.toFixed(2), close: close.toFixed(2) });
-                    price = open - drift * 0.6;
+            async function loadMarketData(signal) {
+                const cache = loadOhlcCache();
+                const now = Date.now();
+                const spec = [['h4', '4h'], ['h1', '1h'], ['m15', '15min']];
+                const raw = {};
+                if (!state.apiKey) {
+                    if (spec.every(([k]) => cache[k]?.data?.length)) {
+                        spec.forEach(([k]) => { raw[k] = cache[k].data; });
+                        return { raw, freshness: 'STALE' };
+                    }
+                    return { raw: null, freshness: 'STALE' };
                 }
-                return list;
-            }
+                const toFetch = [];
+                for (const [k, iv] of spec) {
+                    const e = cache[k];
+                    if (e?.data?.length && now - e.ts < CACHE_TTL[k]) raw[k] = e.data; else toFetch.push([k, iv]);
+                }
+                if (!toFetch.length) return { raw, freshness: 'CACHED' };
 
-            async function runAutoScan(sourceLabel = 'Manual') {
-                if (scanAbortController) scanAbortController.abort();
-                scanAbortController = new AbortController();
+                if (state.cooldownUntil > now) {
+                    for (const [k] of toFetch) if (cache[k]?.data?.length) raw[k] = cache[k].data;
+                    return { raw: spec.every(([k]) => raw[k]) ? raw : null, freshness: 'COOLDOWN' };
+                }
 
-                const btn = document.getElementById('btnAutoScan');
-                const btnText = document.getElementById('scanBtnText');
-                const btnIcon = document.getElementById('scanBtnIcon');
-                if (btn) btn.disabled = true;
-                if (btnText) btnText.textContent = 'Scanning...';
-                if (btnIcon) btnIcon.className = 'fa-solid fa-spinner fa-spin';
-                setHeaderStatus('Scanning', 'amber');
-
-                const session = getSessionInfo(new Date());
-                const stats = computeContextStats();
-
-                try {
-                    let h4Candles = null;
-                    let h1Candles = null;
-                    let m15Candles = null;
-                    let freshness = 'IDLE';
-
-                    if (state.demoMode) {
-                        freshness = 'DEMO';
-                        const scenarios = [
-                            { h4: 'BULL', h1: 'BULL', p: 2662.40 },
-                            { h4: 'BEAR', h1: 'BEAR', p: 2635.80 },
-                            { h4: 'NEUTRAL', h1: 'BULL', p: 2648.10 }
-                        ];
-                        const pick = scenarios[Math.floor(Math.random() * scenarios.length)];
-                        h4Candles = buildMockCandles(pick.p, pick.h4);
-                        h1Candles = buildMockCandles(pick.p, pick.h1);
-                        m15Candles = buildMockCandles(pick.p, pick.h1);
+                const results = await Promise.allSettled(toFetch.map(([, iv]) => fetchTwelveDataSeries(iv, signal)));
+                if (signal.aborted) return { aborted: true };
+                let any429 = false, anyFail = false;
+                results.forEach((r, idx) => {
+                    const k = toFetch[idx][0];
+                    if (r.status === 'fulfilled' && r.value.length) {
+                        raw[k] = r.value;
+                        cache[k] = { ts: now, data: r.value };
                     } else {
-                        const cache = loadOhlcCache();
-                        const cacheAge = cache?.ts ? Date.now() - cache.ts : Infinity;
-                        const hasValidCache = cache?.h4 && cache?.h1 && cache?.m15;
-
-                        const inCooldown = state.cooldownUntil > Date.now();
-                        if (!state.apiKey) {
-                            freshness = 'STALE';
-                        } else if (inCooldown) {
-                            if (hasValidCache) {
-                                h4Candles = cache.h4;
-                                h1Candles = cache.h1;
-                                m15Candles = cache.m15;
-                            }
-                            freshness = 'COOLDOWN';
-                        } else if (hasValidCache && cacheAge < OHLC_CACHE_TTL_MS) {
-                            h4Candles = cache.h4;
-                            h1Candles = cache.h1;
-                            m15Candles = cache.m15;
-                            freshness = 'CACHED';
-                        } else {
-                            try {
-                                const [h4, h1, m15] = await Promise.all([
-                                    fetchTwelveDataSeries('4h', scanAbortController.signal),
-                                    fetchTwelveDataSeries('1h', scanAbortController.signal),
-                                    fetchTwelveDataSeries('15min', scanAbortController.signal)
-                                ]);
-                                h4Candles = h4;
-                                h1Candles = h1;
-                                m15Candles = m15;
-                                freshness = 'LIVE';
-                                saveOhlcCache({ ts: Date.now(), h4, h1, m15 });
-                            } catch (apiErr) {
-                                if (apiErr.name === 'AbortError') return;
-                                if (apiErr.is429) {
-                                    trigger429Cooldown();
-                                    showToast('HTTP 429 — Cooldown 90s aktif', 'error');
-                                }
-                                if (hasValidCache) {
-                                    h4Candles = cache.h4;
-                                    h1Candles = cache.h1;
-                                    m15Candles = cache.m15;
-                                    freshness = apiErr.is429 ? 'COOLDOWN' : 'STALE';
-                                } else {
-                                    freshness = apiErr.is429 ? 'COOLDOWN' : 'STALE';
-                                }
-                            }
-                        }
+                        anyFail = true;
+                        if (r.status === 'rejected' && r.reason?.is429) any429 = true;
+                        if (cache[k]?.data?.length) raw[k] = cache[k].data;
                     }
-
-                    if (!h4Candles || !h1Candles || !m15Candles) {
-                        renderDecision({
-                            h4Bias: 'NEUTRAL', h1Bias: 'NEUTRAL', m15Signal: 'NONE',
-                            regime: 'CHOP', atrM15: null, spotPrice: null,
-                            candleAge: 'Candle: —', freshness, session, stats,
-                            result: {
-                                grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, edge: 0.5,
-                                reason: state.apiKey ? 'Menunggu data OHLC / cooldown 429 tamat.' : 'Tiada API Key — buka Drawer atau aktifkan Demo.'
-                            },
-                            sourceLabel, saveJournal: false
-                        });
-                        setHeaderStatus(freshness, 'rose');
-                        return;
-                    }
-
-                    const h4Bias = analyzeOhlcBias(h4Candles);
-                    const h1Bias = analyzeOhlcBias(h1Candles);
-                    const m15Signal = analyzeM15Trigger(m15Candles);
-                    const { regime, atrM15 } = classifyRegime(h4Candles, h1Candles, m15Candles, h4Bias, h1Bias, m15Signal);
-                    const spotPrice = parseFloat(m15Candles[0]?.close || h1Candles[0]?.close);
-                    const candleAge = computeCandleAgeText(m15Candles);
-
-                    // Auto-outcome check on OPEN setups when data is LIVE or DEMO
-                    if (freshness === 'LIVE' || freshness === 'DEMO') {
-                        autoCheckOpenOutcomes(spotPrice, freshness);
-                    }
-
-                    const result = evaluateAnalystDecision({
-                        h4Bias, h1Bias, m15Signal, regime, session, freshness, stats
-                    });
-
-                    renderDecision({
-                        h4Bias, h1Bias, m15Signal, regime, atrM15, spotPrice,
-                        candleAge, freshness, session, stats, result,
-                        sourceLabel, saveJournal: freshness === 'LIVE' || freshness === 'DEMO'
-                    });
-
-                    setHeaderStatus(result.grade === 'WAIT' ? 'WAIT' : result.grade, result.grade === 'WAIT' ? 'slate' : 'emerald');
-                    showToast(`${result.action} • ${regime} (${freshness})`, result.grade === 'WAIT' ? 'info' : 'success');
-                } finally {
-                    if (btn) btn.disabled = false;
-                    if (btnText) btnText.textContent = 'Auto-Scan Now';
-                    if (btnIcon) btnIcon.className = 'fa-solid fa-magnifying-glass-chart';
-                }
+                });
+                saveOhlcCache(cache);
+                if (any429) { trigger429Cooldown(); showToast('HTTP 429: Cooldown 90s aktif', 'error'); }
+                if (!spec.every(([k]) => raw[k])) return { raw: null, freshness: any429 ? 'COOLDOWN' : 'STALE' };
+                return { raw, freshness: anyFail ? (any429 ? 'COOLDOWN' : 'STALE') : 'LIVE' };
             }
 
-            function renderTfBadge(id, val) {
-                const el = document.getElementById(id);
-                if (!el) return;
-                el.textContent = val;
-                el.className = 'text-xs font-extrabold font-mono mt-0.5 ';
-                if (val === 'BULL') el.className += 'text-emerald-400';
-                else if (val === 'BEAR') el.className += 'text-rose-400';
-                else el.className += 'text-slate-300';
-            }
-
-            function renderDecision({ h4Bias, h1Bias, m15Signal, regime, atrM15, spotPrice, candleAge, freshness, session, stats, result, sourceLabel, saveJournal }) {
-                state.lastSpotPrice = spotPrice;
-                state.lastResult = result;
-                state.lastAtr = atrM15;
-
-                setFreshnessBadge(freshness);
-                renderTfBadge('tfH4Status', h4Bias);
-                renderTfBadge('tfH1Status', h1Bias);
-                renderTfBadge('tfM15Status', m15Signal);
-
-                const regimeBadge = document.getElementById('regimeBadge');
-                const sessionBadge = document.getElementById('sessionBadge');
-                const edgeBadge = document.getElementById('aiEdgeBadge');
-                const elAction = document.getElementById('signalAction');
-                const elGrade = document.getElementById('signalGradeBadge');
-                const elReason = document.getElementById('signalReason');
-                const elSpot = document.getElementById('spotPriceDisplay');
-                const elAge = document.getElementById('candleAgeText');
-                const elTime = document.getElementById('lastScanTime');
-
-                if (regimeBadge) regimeBadge.textContent = `REGIME: ${regime}`;
-                if (sessionBadge) sessionBadge.textContent = `SESSION: ${session.label}`;
-                if (edgeBadge) edgeBadge.textContent = `Edge: ${Math.round(result.edge * 100)}%`;
-
-                if (elAction) {
-                    elAction.textContent = result.action;
-                    elAction.className = 'text-2xl font-extrabold tracking-tight ';
-                    if (result.direction === 'BUY') elAction.className += 'text-emerald-400';
-                    else if (result.direction === 'SELL') elAction.className += 'text-rose-400';
-                    else elAction.className += 'text-slate-300';
-                }
-
-                if (elGrade) {
-                    elGrade.textContent = result.grade;
-                    elGrade.className = 'px-2 py-0.5 rounded-lg text-[11px] font-extrabold font-mono border ';
-                    if (result.grade === 'A+') elGrade.className += 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-                    else if (result.grade === 'B') elGrade.className += 'bg-amber-500/20 text-amber-300 border-amber-500/40';
-                    else elGrade.className += 'bg-slate-800 text-slate-300 border-slate-700';
-                }
-
-                if (elReason) elReason.textContent = result.reason;
-                if (elSpot) elSpot.textContent = spotPrice ? formatPrice(spotPrice) : '—';
-                if (elAge) elAge.textContent = candleAge;
-                if (elTime) elTime.textContent = `${formatTime()} • ${sourceLabel}`;
-
-                const zone = computeEntryZone(spotPrice, result.direction, atrM15, state.slPips);
-                const zoneRange = document.getElementById('entryZoneRange');
-                const zoneNote = document.getElementById('entryTriggerNote');
-                if (zoneRange) {
-                    zoneRange.textContent = (zone.low && zone.high) ? `${formatPrice(zone.low)} – ${formatPrice(zone.high)}` : '—';
-                }
-                if (zoneNote) zoneNote.textContent = zone.note;
-
-                const levels = calculateSlTp(spotPrice, result.direction, state.slPips);
-                renderLevels(levels);
-                renderAtrCheck(atrM15, state.slPips);
-                updateLotCalculatorUi();
-
-                if (saveJournal && (result.direction === 'BUY' || result.direction === 'SELL')) {
-                    const { lot } = computeLotSize(result.riskScale);
-                    addJournalEntry({
-                        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                        ts: new Date().toLocaleString('ms-MY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }),
-                        action: result.action,
-                        grade: result.grade,
-                        direction: result.direction,
-                        regime,
-                        session: session.name,
-                        freshness,
-                        entry: spotPrice,
-                        zoneLow: zone.low,
-                        zoneHigh: zone.high,
-                        sl: levels.sl,
-                        tp1: levels.tp1,
-                        tp2: levels.tp2,
-                        lot,
-                        status: 'OPEN'
-                    });
-                }
-            }
-
-            function renderLevels(levels) {
-                const elSl = document.getElementById('levelSL');
-                const elTp1 = document.getElementById('levelTP1');
-                const elTp2 = document.getElementById('levelTP2');
-                if (elSl) elSl.textContent = levels?.sl ? formatPrice(levels.sl) : '—';
-                if (elTp1) elTp1.textContent = levels?.tp1 ? formatPrice(levels.tp1) : '—';
-                if (elTp2) elTp2.textContent = levels?.tp2 ? formatPrice(levels.tp2) : '—';
-            }
-
-            function renderAtrCheck(atrM15, slPips) {
-                const box = document.getElementById('atrCheckBox');
-                const text = document.getElementById('atrCheckText');
-                if (!box || !text) return;
-
-                if (!atrM15) {
-                    text.textContent = 'ATR(14) M15: Tiada data volatiliti.';
-                    return;
-                }
-                const atrPips = atrM15 / 0.10;
-                const isTight = slPips < atrPips * 0.65;
-                text.textContent = `ATR(14) M15: ${atrPips.toFixed(1)} pips vs SL ${slPips} pips ${isTight ? '(AMARAN: SL terlalu rapat!)' : '(Ruang SL munasabah)'}`;
-                box.className = isTight
-                    ? 'px-2.5 py-2 rounded-xl bg-amber-950/40 border border-amber-500/35 text-amber-200 flex items-center gap-2'
-                    : 'px-2.5 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-slate-300 flex items-center gap-2';
+            // =========================================================================
+            // 19. BTC POSITION SIZE CALCULATOR (USD)
+            // =========================================================================
+            function computeLotSize(riskScale = 1, slPipsOverride = null) {
+                const balance = Math.max(0, Number(state.balance) || 0);
+                const riskPct = Math.max(0, Number(state.riskPct) || 0);
+                const slDist = Math.max(10, Number(slPipsOverride || state.slPips) || 500);
+                const riskUsd = balance * (riskPct / 100) * riskScale;
+                const rawQty = riskUsd / slDist;
+                return { lot: Math.max(0, Math.floor(rawQty * 1000) / 1000), riskUsc: riskUsd, slPips: slDist };
             }
 
             function updateLotCalculatorUi() {
-                const scale = state.lastResult && state.lastResult.grade !== 'WAIT' ? state.lastResult.riskScale : 0;
-                const { lot, riskUsc } = computeLotSize(scale);
-                const lotDisplay = document.getElementById('lotResultDisplay');
-                const lotSub = document.getElementById('lotSubText');
-                const scaleBadge = document.getElementById('riskScaleBadge');
-
-                if (lotDisplay) lotDisplay.textContent = `${lot.toFixed(2)} lot`;
-                if (lotSub) lotSub.textContent = `Risiko: ${riskUsc.toFixed(1)} USC (${Math.round(scale * 100)}%)`;
-                if (scaleBadge) scaleBadge.textContent = `Risk Scale: ${Math.round(scale * 100)}%`;
-
-                if (state.lastResult && state.lastSpotPrice && (state.lastResult.direction === 'BUY' || state.lastResult.direction === 'SELL')) {
-                    renderLevels(calculateSlTp(state.lastSpotPrice, state.lastResult.direction, state.slPips));
-                    renderAtrCheck(state.lastAtr, state.slPips);
-                }
+                const r = state.lastResult;
+                const tradable = r && r.direction !== 'NONE' && r.plan;
+                const scale = tradable ? r.riskScale : 0;
+                const { lot, riskUsc, slPips } = computeLotSize(scale, tradable ? r.plan.slPips : null);
+                if ($('lotResultDisplay')) $('lotResultDisplay').textContent = `${lot.toFixed(3)} BTC`;
+                if ($('lotSubText')) $('lotSubText').textContent = `Risiko: $${riskUsc.toFixed(2)} (${Math.round(scale * 100)}%) • SL $${slPips.toFixed(0)}${tradable ? ' (auto)' : ''}`;
+                if ($('riskScaleBadge')) $('riskScaleBadge').textContent = `Risk Scale: ${Math.round(scale * 100)}%`;
             }
 
             // =========================================================================
-            // 11. AUTO-OUTCOME & SELF-LEARNING JOURNAL
+            // 20. SELF-LEARNING JOURNAL (Fix 2: exact freshness label + Fix 3: WIN_BE)
             // =========================================================================
-            function autoCheckOpenOutcomes(spotPrice, freshness) {
-                if (!spotPrice || freshness !== 'LIVE') return;
-                let changed = false;
-                for (const item of state.journal) {
-                    if (item.status !== 'OPEN' || item.freshness !== 'LIVE') continue;
-                    if (item.direction === 'BUY') {
-                        if (item.tp2 && spotPrice >= item.tp2) { item.status = 'WIN_TP2'; changed = true; }
-                        else if (item.sl && spotPrice <= item.sl) { item.status = 'LOSS'; changed = true; }
-                        else if (item.tp1 && spotPrice >= item.tp1) { item.status = 'WIN_TP1'; changed = true; }
-                    } else if (item.direction === 'SELL') {
-                        if (item.tp2 && spotPrice <= item.tp2) { item.status = 'WIN_TP2'; changed = true; }
-                        else if (item.sl && spotPrice >= item.sl) { item.status = 'LOSS'; changed = true; }
-                        else if (item.tp1 && spotPrice <= item.tp1) { item.status = 'WIN_TP1'; changed = true; }
-                    }
-                }
-                if (changed) {
-                    safeSet(STORAGE_KEYS.journal, JSON.stringify(state.journal));
-                    renderJournal();
-                }
-            }
-
-            function addJournalEntry(entry) {
+            function maybeRecordJournal(out, freshness, session, raw) {
+                const r = out.result;
+                if (r.direction !== 'BUY' && r.direction !== 'SELL') return;
+                if (r.phase === 'INVALID') return;
+                if (freshness !== 'LIVE' && freshness !== 'CACHED' && freshness !== 'DEMO') return;
+                const P = r.plan;
+                const atr = out.A.m15.atr;
+                const active = state.journal.filter(x => ACTIVE_STATUSES.includes(x.status));
+                if (active.length >= 3) return;
+                if (active.some(x => x.direction === r.direction && Math.abs(x.entry - P.entry) < 1.5 * atr)) return;
+                const { lot } = computeLotSize(r.riskScale, P.slPips);
+                const fromT = last(raw.m15).t;
+                const triggered = P.phase === 'TRIGGERED';
+                const entry = {
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    createdAt: Date.now(),
+                    fromT,
+                    ts: new Date().toLocaleString('ms-MY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }),
+                    action: r.action, grade: r.grade, direction: r.direction,
+                    regime: out.profile.regime, session: session.name,
+                    freshness,
+                    score: P.score, zoneKey: P.zoneKey, zoneLabel: P.zone.labels.join('+'),
+                    zoneLow: P.zone.low, zoneHigh: P.zone.high,
+                    entry: P.entry, sl: P.sl, tp1: P.tp1.price, tp2: P.tp2.price,
+                    slPips: P.slPips, lot,
+                    status: triggered ? 'OPEN' : 'PENDING',
+                    fillT: triggered ? fromT : null
+                };
                 state.journal.unshift(entry);
-                if (state.journal.length > MAX_JOURNAL_ITEMS) {
-                    state.journal = state.journal.slice(0, MAX_JOURNAL_ITEMS);
-                }
+                if (state.journal.length > MAX_JOURNAL_ITEMS) state.journal = state.journal.slice(0, MAX_JOURNAL_ITEMS);
                 safeSet(STORAGE_KEYS.journal, JSON.stringify(state.journal));
                 renderJournal();
+            }
+
+            function stepEntry(e, c) {
+                const buy = e.direction === 'BUY';
+                const hitSl = buy ? c.l <= e.sl : c.h >= e.sl;
+                const hitTp1 = buy ? c.h >= e.tp1 : c.l <= e.tp1;
+                const hitTp2 = buy ? c.h >= e.tp2 : c.l <= e.tp2;
+                const touchEntry = buy ? c.l <= e.entry : c.h >= e.entry;
+                if (e.status === 'PENDING') {
+                    if (c.t - e.createdAt > 10 * 3600e3) { e.status = 'EXPIRED'; return; }
+                    if (!touchEntry) {
+                        if (hitTp1) e.status = 'MISSED';
+                        return;
+                    }
+                    e.status = 'OPEN'; e.fillT = c.t;
+                    if (hitSl) e.status = 'LOSS';
+                    return;
+                }
+                if (e.status === 'OPEN') {
+                    if (hitSl) { e.status = 'LOSS'; return; }
+                    if (c.t === e.fillT) return;
+                    if (hitTp2) { e.status = 'WIN_TP2'; return; }
+                    if (hitTp1) { e.status = 'RUNNING'; e.runT = c.t; }
+                    return;
+                }
+                if (e.status === 'RUNNING') {
+                    if (c.t !== e.runT && touchEntry) { e.status = 'WIN_BE'; return; }
+                    if (hitTp2) { e.status = 'WIN_TP2'; }
+                }
+            }
+
+            function resolveJournal(m15, freshness) {
+                if (freshness === 'DEMO' || !Array.isArray(m15)) return;
+                let changed = false;
+                for (const e of state.journal) {
+                    if (!ACTIVE_STATUSES.includes(e.status) || e.freshness !== 'LIVE' || !e.fromT) continue;
+                    const before = e.status;
+                    for (const c of m15) {
+                        if (c.t <= e.fromT) continue;
+                        stepEntry(e, c);
+                        if (!ACTIVE_STATUSES.includes(e.status)) break;
+                    }
+                    if (e.status !== before) changed = true;
+                }
+                if (changed) safeSet(STORAGE_KEYS.journal, JSON.stringify(state.journal));
             }
 
             function setEntryOutcome(id, outcome) {
@@ -1286,67 +1622,52 @@
             }
 
             function renderJournal() {
-                const list = document.getElementById('journalList');
-                const badge = document.getElementById('journalCountBadge');
+                const list = $('journalList'), badge = $('journalCountBadge');
                 if (badge) badge.textContent = String(state.journal.length);
-
                 const stats = computeContextStats();
-                const totalClosed = stats.liveWins + stats.liveLosses;
-                const wr = totalClosed > 0 ? Math.round((stats.liveWins / totalClosed) * 100) : 0;
+                const total = stats.liveWins + stats.liveLosses;
+                const wr = total > 0 ? Math.round((stats.liveWins / total) * 100) : 0;
+                if ($('statLiveWinrate')) $('statLiveWinrate').textContent = `${wr}%`;
+                if ($('statWins')) $('statWins').textContent = String(stats.liveWins);
+                if ($('statLosses')) $('statLosses').textContent = String(stats.liveLosses);
+                if ($('statOpen')) $('statOpen').textContent = String(stats.openCount);
 
-                const elWr = document.getElementById('statLiveWinrate');
-                const elW = document.getElementById('statWins');
-                const elL = document.getElementById('statLosses');
-                const elO = document.getElementById('statOpen');
-                if (elWr) elWr.textContent = `${wr}%`;
-                if (elW) elW.textContent = String(stats.liveWins);
-                if (elL) elL.textContent = String(stats.liveLosses);
-                if (elO) elO.textContent = String(stats.openCount);
-
-                // Weights list
-                const weightsList = document.getElementById('weightsList');
-                if (weightsList) {
+                const wl = $('weightsList');
+                if (wl) {
                     const keys = Object.keys(stats.weights);
-                    if (keys.length === 0) {
-                        weightsList.innerHTML = '<p class="text-slate-500 text-xs font-sans">Belum ada rekod LIVE yang ditutup untuk pembelajaran.</p>';
-                    } else {
-                        weightsList.innerHTML = keys.map(k => {
+                    wl.innerHTML = keys.length === 0
+                        ? '<p class="text-slate-500 text-xs font-sans">Belum ada rekod LIVE yang ditutup untuk pembelajaran.</p>'
+                        : keys.map(k => {
                             const w = stats.weights[k];
-                            return `<div class="flex items-center justify-between bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
-                                <span class="text-slate-300 truncate">${k}</span>
-                                <span class="text-cyan-300 font-bold shrink-0 ml-2">${Math.round(w.posterior * 100)}% (${w.wins}W/${w.losses}L)</span>
-                            </div>`;
+                            return `<div class="flex items-center justify-between bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-slate-800/80"><span class="text-slate-300 truncate">${k}</span><span class="text-cyan-300 font-bold shrink-0 ml-2">${Math.round(w.posterior * 100)}% (${w.wins}W/${w.losses}L)</span></div>`;
                         }).join('');
-                    }
                 }
 
                 if (!list) return;
                 if (state.journal.length === 0) {
-                    list.innerHTML = `<div class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center">
-                        <p class="text-xs font-semibold text-slate-400">Belum ada setup direkod</p>
-                        <p class="text-[11px] text-slate-500 mt-1">Setiap signal BUY/SELL akan direkod &amp; dipelajari di sini.</p>
-                    </div>`;
+                    list.innerHTML = `<div class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center"><p class="text-xs font-semibold text-slate-400">Belum ada setup direkod</p><p class="text-[11px] text-slate-500 mt-1">Setiap signal BUY/SELL direkod, dijejak automatik (fill, SL, TP) &amp; dipelajari di sini.</p></div>`;
                     return;
                 }
-
-                list.innerHTML = state.journal.map(item => {
-                    const statusColor = item.status.startsWith('WIN') ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
-                        : item.status === 'LOSS' ? 'text-rose-400 bg-rose-500/15 border-rose-500/30'
-                        : item.status === 'BE' ? 'text-sky-300 bg-sky-500/15 border-sky-500/30'
-                        : 'text-amber-300 bg-amber-500/15 border-amber-500/30';
-
-                    return `<article class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
+                const stCls = s => s.startsWith('WIN') ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
+                    : s === 'LOSS' ? 'text-rose-400 bg-rose-500/15 border-rose-500/30'
+                    : s === 'BE' ? 'text-sky-300 bg-sky-500/15 border-sky-500/30'
+                    : s === 'RUNNING' ? 'text-cyan-300 bg-cyan-500/15 border-cyan-500/30'
+                    : (s === 'PENDING' || s === 'OPEN') ? 'text-amber-300 bg-amber-500/15 border-amber-500/30'
+                    : 'text-slate-400 bg-slate-800 border-slate-700';
+                list.innerHTML = state.journal.map(item => `
+                    <article class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="text-xs font-extrabold ${item.direction === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}">${item.action}</span>
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono border ${statusColor}">${item.status}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono border ${stCls(item.status)}">${item.status}</span>
                                 <span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-slate-800 text-slate-300">${item.freshness || 'LIVE'}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-slate-800 text-amber-300">${item.grade || ''}${item.score ? ' ' + item.score : ''}</span>
                             </div>
                             <span class="text-[10px] font-mono text-slate-500">${item.ts}</span>
                         </div>
                         <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                            <span>${item.regime || 'TREND'} • ${item.session || 'ASIA'}</span>
-                            <span class="text-amber-400 font-bold">${item.lot ? `${item.lot.toFixed(2)} lot` : '0 lot'}</span>
+                            <span class="truncate">${item.regime || 'TREND'} • ${item.session || 'ASIA'} • ${item.zoneLabel || ''}</span>
+                            <span class="text-amber-400 font-bold shrink-0 ml-2">${item.lot ? item.lot.toFixed(2) : '0.00'} lot</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1.5 text-center bg-slate-950/70 rounded-xl p-2 font-mono text-[10px]">
                             <div><p class="text-slate-500">Entry</p><p class="text-white font-bold">${formatPrice(item.entry)}</p></div>
@@ -1354,44 +1675,143 @@
                             <div><p class="text-emerald-400/80">TP1</p><p class="text-emerald-400 font-bold">${formatPrice(item.tp1)}</p></div>
                             <div><p class="text-cyan-400/80">TP2</p><p class="text-cyan-400 font-bold">${formatPrice(item.tp2)}</p></div>
                         </div>
-                        <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+                        <div class="grid grid-cols-5 gap-1.5 pt-0.5">
                             <button type="button" data-id="${item.id}" data-out="WIN_TP1" class="outcome-btn py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[10px] font-bold">TP1</button>
                             <button type="button" data-id="${item.id}" data-out="WIN_TP2" class="outcome-btn py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-[10px] font-bold">TP2</button>
                             <button type="button" data-id="${item.id}" data-out="BE" class="outcome-btn py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-[10px] font-bold">BE</button>
                             <button type="button" data-id="${item.id}" data-out="LOSS" class="outcome-btn py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[10px] font-bold">LOSS</button>
+                            <button type="button" data-id="${item.id}" data-out="CANCELLED" class="outcome-btn py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 text-[10px] font-bold">BATAL</button>
                         </div>
-                    </article>`;
-                }).join('');
-
+                    </article>`).join('');
                 list.querySelectorAll('.outcome-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        setEntryOutcome(btn.getAttribute('data-id'), btn.getAttribute('data-out'));
-                    });
+                    btn.addEventListener('click', () => setEntryOutcome(btn.getAttribute('data-id'), btn.getAttribute('data-out')));
                 });
             }
 
             // =========================================================================
-            // 12. SENTINEL & GUARDS UI
+            // 21. AI CANVAS CHART
+            // =========================================================================
+            function drawAiChart() {
+                const cv = $('aiChartCanvas');
+                if (!cv || !cv.parentElement) return;
+                const wrap = cv.parentElement;
+                const W = wrap.clientWidth, H = wrap.clientHeight;
+                if (!W || !H) return;
+                const dpr = window.devicePixelRatio || 1;
+                cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+                const g = cv.getContext('2d');
+                g.setTransform(dpr, 0, 0, dpr, 0, 0);
+                g.clearRect(0, 0, W, H);
+                g.font = '9px ui-monospace, Menlo, monospace';
+
+                const key = state.currentTf === '60' ? 'h1' : state.currentTf === '240' ? 'h4' : 'm15';
+                const series = state.data && state.data[key];
+                const An = state.analysis && state.analysis[key];
+                if (!series || series.length < 20 || !An) {
+                    g.fillStyle = '#64748b'; g.textAlign = 'center';
+                    g.fillText('Tekan Auto-Scan untuk lukis zon AI di carta ini', W / 2, H / 2);
+                    return;
+                }
+                const N = Math.min(series.length, key === 'h4' ? 60 : 90);
+                const off = series.length - N;
+                const vis = series.slice(off);
+                const plan = state.lastResult && state.lastResult.plan;
+                const padR = 52, padT = 10, padB = 16, plotW = W - padR, plotH = H - padT - padB;
+
+                let hi = Math.max(...vis.map(x => x.h)), lo = Math.min(...vis.map(x => x.l));
+                const span0 = hi - lo;
+                if (plan) {
+                    for (const v of [plan.zone.low, plan.zone.high, plan.sl, plan.tp1.price, plan.tp2.price]) {
+                        if (v > hi && v < hi + span0 * 0.6) hi = v;
+                        if (v < lo && v > lo - span0 * 0.6) lo = v;
+                    }
+                }
+                const pad = (hi - lo) * 0.04; hi += pad; lo -= pad;
+                const y = p => padT + (hi - p) / (hi - lo) * plotH;
+                const step = plotW / N, bw = Math.max(1.5, step * 0.62);
+                const x = i => (i - off) * step + step / 2;
+                const inRange = p => p >= lo && p <= hi;
+
+                g.strokeStyle = 'rgba(148,163,184,0.08)'; g.lineWidth = 1; g.fillStyle = '#64748b'; g.textAlign = 'left';
+                for (let i = 0; i <= 5; i++) {
+                    const p = lo + (hi - lo) * i / 5, yy = y(p);
+                    g.beginPath(); g.moveTo(0, yy); g.lineTo(plotW, yy); g.stroke();
+                    g.fillText(p.toFixed(1), plotW + 4, yy + 3);
+                }
+
+                for (const z of [...An.obs, ...An.fvgs]) {
+                    if (z.mitigated || z.high < lo || z.low > hi) continue;
+                    const x0 = Math.max(0, x(z.i0) - step / 2);
+                    const bull = z.dir === 1;
+                    g.fillStyle = bull ? 'rgba(16,185,129,0.10)' : 'rgba(244,63,94,0.10)';
+                    g.strokeStyle = bull ? 'rgba(16,185,129,0.35)' : 'rgba(244,63,94,0.35)';
+                    g.fillRect(x0, y(z.high), plotW - x0, Math.max(1, y(z.low) - y(z.high)));
+                    g.strokeRect(x0, y(z.high), plotW - x0, Math.max(1, y(z.low) - y(z.high)));
+                    g.fillStyle = bull ? 'rgba(16,185,129,0.8)' : 'rgba(244,63,94,0.8)';
+                    g.textAlign = 'left'; g.fillText(z.type, x0 + 3, y(z.high) + 9);
+                }
+
+                vis.forEach((c, idx) => {
+                    const cx = x(off + idx), up = c.c >= c.o;
+                    g.strokeStyle = g.fillStyle = up ? '#10b981' : '#f43f5e';
+                    g.beginPath(); g.moveTo(cx, y(c.h)); g.lineTo(cx, y(c.l)); g.stroke();
+                    const top = y(Math.max(c.o, c.c)), hgt = Math.max(1, Math.abs(y(c.o) - y(c.c)));
+                    g.fillRect(cx - bw / 2, top, bw, hgt);
+                });
+
+                g.textAlign = 'left';
+                for (const e of An.events.slice(-4)) {
+                    if (e.k < off || !inRange(e.level)) continue;
+                    g.strokeStyle = 'rgba(148,163,184,0.55)'; g.setLineDash([3, 3]);
+                    g.beginPath(); g.moveTo(Math.max(0, x(Math.max(e.pi, off))), y(e.level)); g.lineTo(x(e.k), y(e.level)); g.stroke();
+                    g.setLineDash([]);
+                    g.fillStyle = e.kind === 'CHOCH' ? '#fbbf24' : '#94a3b8';
+                    g.fillText(e.kind === 'CHOCH' ? 'CHoCH' : 'BOS', x(e.k) - 14, y(e.level) + (e.dir === 1 ? -3 : 10));
+                }
+
+                if (plan) {
+                    const x0 = plotW * 0.45;
+                    g.fillStyle = 'rgba(251,191,36,0.20)'; g.strokeStyle = 'rgba(251,191,36,0.9)'; g.lineWidth = 1.2;
+                    const zt = y(plan.zone.high), zh = Math.max(2, y(plan.zone.low) - y(plan.zone.high));
+                    g.fillRect(x0, zt, plotW - x0, zh); g.strokeRect(x0, zt, plotW - x0, zh);
+                    g.fillStyle = '#fbbf24'; g.textAlign = 'left';
+                    g.fillText(`ZON ${plan.dirTxt}`, x0 + 4, zt - 3);
+                    const line = (p, color, label) => {
+                        if (!inRange(p)) return;
+                        g.strokeStyle = color; g.setLineDash([5, 3]); g.lineWidth = 1;
+                        g.beginPath(); g.moveTo(x0, y(p)); g.lineTo(plotW, y(p)); g.stroke(); g.setLineDash([]);
+                        g.fillStyle = color; g.textAlign = 'left'; g.fillText(`${label} ${p.toFixed(1)}`, plotW + 2, y(p) - 2);
+                    };
+                    line(plan.entry, '#e2e8f0', 'E');
+                    line(plan.sl, '#f43f5e', 'SL');
+                    line(plan.tp1.price, '#10b981', 'TP1');
+                    line(plan.tp2.price, '#22d3ee', 'TP2');
+                    g.lineWidth = 1;
+                }
+
+                const spot = last(series).c;
+                if (inRange(spot)) {
+                    g.strokeStyle = 'rgba(251,191,36,0.7)'; g.setLineDash([2, 2]);
+                    g.beginPath(); g.moveTo(0, y(spot)); g.lineTo(plotW, y(spot)); g.stroke(); g.setLineDash([]);
+                    g.fillStyle = '#fbbf24'; g.fillRect(plotW, y(spot) - 7, padR, 14);
+                    g.fillStyle = '#0f172a'; g.textAlign = 'left'; g.fillText(spot.toFixed(2), plotW + 4, y(spot) + 3);
+                }
+            }
+
+            // =========================================================================
+            // 22. SENTINEL & GUARDS UI
             // =========================================================================
             function syncGuardsUi() {
                 const hasKey = Boolean(state.apiKey && state.apiKey.length >= 8);
-                const keyText = document.getElementById('apiKeyStateText');
-                const keyLabel = document.getElementById('apiKeyStateLabel');
-
-                // Keep apiChevron safe by only updating apiKeyStateText
-                if (keyText) keyText.textContent = hasKey ? 'Key Saved' : 'Tiada Key';
-                if (keyLabel) {
-                    keyLabel.classList.toggle('text-emerald-400', hasKey);
-                    keyLabel.classList.toggle('text-amber-400', !hasKey);
-                }
-
+                if ($('apiKeyStateText')) $('apiKeyStateText').textContent = hasKey ? 'Key Saved' : 'Tiada Key';
+                const keyLabel = $('apiKeyStateLabel');
+                if (keyLabel) { keyLabel.classList.toggle('text-emerald-400', hasKey); keyLabel.classList.toggle('text-amber-400', !hasKey); }
                 const setPill = (id, active, activeClass) => {
-                    const el = document.getElementById(id);
+                    const el = $(id);
                     if (!el) return;
                     el.textContent = active ? 'ON' : 'OFF';
                     el.className = active ? activeClass : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400';
                 };
-
                 setPill('newsGuardPill', state.newsGuard, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30');
                 setPill('strictGuardPill', state.strictGuard, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400');
                 setPill('demoModePill', state.demoMode, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30');
@@ -1399,11 +1819,7 @@
             }
 
             function updateSentinelUi() {
-                const text = document.getElementById('sentinelText');
-                const icon = document.getElementById('sentinelIcon');
-                const btn = document.getElementById('btnSentinelToggle');
-                const bar = document.getElementById('sentinelBar');
-
+                const text = $('sentinelText'), icon = $('sentinelIcon'), btn = $('btnSentinelToggle'), bar = $('sentinelBar');
                 if (state.sentinelActive) {
                     if (text) text.textContent = 'Sentinel: ON';
                     if (icon) icon.className = 'fa-solid fa-shield-halved text-amber-400';
@@ -1421,18 +1837,12 @@
                 state.nextScanAt = Date.now() + SENTINEL_INTERVAL_MS;
                 safeSet(STORAGE_KEYS.nextScanAt, String(state.nextScanAt));
             }
-
-            function stopSentinelTicker() {
-                if (sentinelTickTimer) {
-                    clearInterval(sentinelTickTimer);
-                    sentinelTickTimer = null;
-                }
-            }
+            function stopSentinelTicker() { if (sentinelTickTimer) { clearInterval(sentinelTickTimer); sentinelTickTimer = null; } }
 
             function tickSentinel() {
                 if (!state.sentinelActive) return;
                 const rem = state.nextScanAt - Date.now();
-                const cd = document.getElementById('sentinelCountdown');
+                const cd = $('sentinelCountdown');
                 if (rem <= 0) {
                     if (cd) cd.textContent = '00:00';
                     scheduleNextSentinelScan();
@@ -1440,151 +1850,101 @@
                     return;
                 }
                 const sec = Math.ceil(rem / 1000);
-                const m = String(Math.floor(sec / 60)).padStart(2, '0');
-                const s = String(sec % 60).padStart(2, '0');
-                if (cd) cd.textContent = `${m}:${s}`;
+                if (cd) cd.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
             }
 
             function startSentinelTicker() {
                 stopSentinelTicker();
-                if (!state.nextScanAt || state.nextScanAt < Date.now() - 60000) {
-                    scheduleNextSentinelScan();
-                }
+                if (!state.nextScanAt || state.nextScanAt < Date.now() - 60000) scheduleNextSentinelScan();
                 tickSentinel();
                 sentinelTickTimer = setInterval(tickSentinel, 1000);
             }
 
             // =========================================================================
-            // 13. EVENTS & INIT
+            // 23. EVENTS & INIT
             // =========================================================================
             function bindEvents() {
-                document.getElementById('tabBtnScanner')?.addEventListener('click', () => {
-                    document.getElementById('panelScanner')?.classList.remove('hidden');
-                    document.getElementById('panelJournal')?.classList.add('hidden');
-                    document.getElementById('tabBtnScanner').className = 'py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5';
-                    document.getElementById('tabBtnJournal').className = 'py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5';
+                const tabOn = 'py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5';
+                const tabOff = 'py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5';
+                $('tabBtnScanner')?.addEventListener('click', () => {
+                    $('panelScanner')?.classList.remove('hidden'); $('panelJournal')?.classList.add('hidden');
+                    $('tabBtnScanner').className = tabOn; $('tabBtnJournal').className = tabOff;
+                    if (state.chartMode === 'ai') drawAiChart();
                 });
-
-                document.getElementById('tabBtnJournal')?.addEventListener('click', () => {
-                    document.getElementById('panelScanner')?.classList.add('hidden');
-                    document.getElementById('panelJournal')?.classList.remove('hidden');
-                    document.getElementById('tabBtnJournal').className = 'py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5';
-                    document.getElementById('tabBtnScanner').className = 'py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5';
+                $('tabBtnJournal')?.addEventListener('click', () => {
+                    $('panelScanner')?.classList.add('hidden'); $('panelJournal')?.classList.remove('hidden');
+                    $('tabBtnJournal').className = tabOn; $('tabBtnScanner').className = tabOff;
                     renderJournal();
                 });
 
+                $('chartModeAi')?.addEventListener('click', () => setChartMode('ai', true));
+                $('chartModeTv')?.addEventListener('click', () => setChartMode('tv', true));
+
                 document.querySelectorAll('.tv-tf-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
-                        const tf = btn.getAttribute('data-tf') || '15';
-                        state.currentTf = tf;
+                        state.currentTf = btn.getAttribute('data-tf') || '15';
                         document.querySelectorAll('.tv-tf-btn').forEach(b => {
                             b.className = 'tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
                         });
                         btn.className = 'tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition';
-                        initTradingViewChart(tf);
+                        if (state.chartMode === 'ai') drawAiChart(); else initTradingViewChart(state.currentTf);
                     });
                 });
 
-                document.getElementById('btnAutoScan')?.addEventListener('click', () => runAutoScan('Manual'));
+                $('btnAutoScan')?.addEventListener('click', () => runAutoScan('Manual'));
 
-                document.getElementById('btnSentinelToggle')?.addEventListener('click', () => {
+                $('btnSentinelToggle')?.addEventListener('click', () => {
                     state.sentinelActive = !state.sentinelActive;
                     safeSet(STORAGE_KEYS.sentinelActive, String(state.sentinelActive));
-                    if (state.sentinelActive) {
-                        scheduleNextSentinelScan();
-                        startSentinelTicker();
-                        showToast('Sentinel 5m aktif', 'success');
-                    } else {
-                        stopSentinelTicker();
-                        safeRemove(STORAGE_KEYS.nextScanAt);
-                        state.nextScanAt = 0;
-                        showToast('Sentinel dimatikan', 'info');
-                    }
+                    if (state.sentinelActive) { scheduleNextSentinelScan(); startSentinelTicker(); showToast('Sentinel 5m aktif', 'success'); }
+                    else { stopSentinelTicker(); safeRemove(STORAGE_KEYS.nextScanAt); state.nextScanAt = 0; showToast('Sentinel dimatikan', 'info'); }
                     updateSentinelUi();
                 });
 
-                document.getElementById('btnNewsGuard')?.addEventListener('click', () => {
-                    state.newsGuard = !state.newsGuard;
-                    safeSet(STORAGE_KEYS.newsGuard, String(state.newsGuard));
+                const toggle = (id, prop, key) => $(id)?.addEventListener('click', () => {
+                    state[prop] = !state[prop];
+                    safeSet(STORAGE_KEYS[key], String(state[prop]));
                     syncGuardsUi();
                 });
+                toggle('btnNewsGuard', 'newsGuard', 'newsGuard');
+                toggle('btnStrictGuard', 'strictGuard', 'strictGuard');
+                toggle('btnDemoMode', 'demoMode', 'demoMode');
 
-                document.getElementById('btnStrictGuard')?.addEventListener('click', () => {
-                    state.strictGuard = !state.strictGuard;
-                    safeSet(STORAGE_KEYS.strictGuard, String(state.strictGuard));
-                    syncGuardsUi();
-                });
+                $('inputBalance')?.addEventListener('input', e => { state.balance = parseFloat(e.target.value) || 0; safeSet(STORAGE_KEYS.balance, String(state.balance)); updateLotCalculatorUi(); });
+                $('inputRiskPct')?.addEventListener('input', e => { state.riskPct = parseFloat(e.target.value) || 0; safeSet(STORAGE_KEYS.riskPct, String(state.riskPct)); updateLotCalculatorUi(); });
+                $('inputSlPips')?.addEventListener('input', e => { state.slPips = parseFloat(e.target.value) || 30; safeSet(STORAGE_KEYS.slPips, String(state.slPips)); updateLotCalculatorUi(); });
 
-                document.getElementById('btnDemoMode')?.addEventListener('click', () => {
-                    state.demoMode = !state.demoMode;
-                    safeSet(STORAGE_KEYS.demoMode, String(state.demoMode));
-                    syncGuardsUi();
+                $('toggleApiDrawer')?.addEventListener('click', () => {
+                    $('apiDrawerBody')?.classList.toggle('hidden');
+                    $('apiChevron')?.classList.toggle('rotate-180');
                 });
-
-                document.getElementById('inputBalance')?.addEventListener('input', e => {
-                    state.balance = parseFloat(e.target.value) || 0;
-                    safeSet(STORAGE_KEYS.balance, String(state.balance));
-                    updateLotCalculatorUi();
-                });
-                document.getElementById('inputRiskPct')?.addEventListener('input', e => {
-                    state.riskPct = parseFloat(e.target.value) || 0;
-                    safeSet(STORAGE_KEYS.riskPct, String(state.riskPct));
-                    updateLotCalculatorUi();
-                });
-                document.getElementById('inputSlPips')?.addEventListener('input', e => {
-                    state.slPips = parseFloat(e.target.value) || 30;
-                    safeSet(STORAGE_KEYS.slPips, String(state.slPips));
-                    updateLotCalculatorUi();
-                });
-
-                document.getElementById('toggleApiDrawer')?.addEventListener('click', () => {
-                    document.getElementById('apiDrawerBody')?.classList.toggle('hidden');
-                    document.getElementById('apiChevron')?.classList.toggle('rotate-180');
-                });
-
-                document.getElementById('btnSaveApiKey')?.addEventListener('click', () => {
-                    const val = document.getElementById('inputApiKey')?.value?.trim() || '';
-                    state.apiKey = val;
-                    safeSet(STORAGE_KEYS.apiKey, val);
-                    syncGuardsUi();
+                $('btnSaveApiKey')?.addEventListener('click', () => {
+                    const val = $('inputApiKey')?.value?.trim() || '';
+                    state.apiKey = val; safeSet(STORAGE_KEYS.apiKey, val); syncGuardsUi();
                     showToast(val ? 'API Key disimpan' : 'API Key kosong', val ? 'success' : 'warn');
                 });
-
-                document.getElementById('btnClearApiKey')?.addEventListener('click', () => {
-                    state.apiKey = '';
-                    const inp = document.getElementById('inputApiKey');
-                    if (inp) inp.value = '';
-                    safeRemove(STORAGE_KEYS.apiKey);
-                    syncGuardsUi();
-                    showToast('API Key dipadam', 'info');
+                $('btnClearApiKey')?.addEventListener('click', () => {
+                    state.apiKey = ''; if ($('inputApiKey')) $('inputApiKey').value = '';
+                    safeRemove(STORAGE_KEYS.apiKey); syncGuardsUi(); showToast('API Key dipadam', 'info');
                 });
-
-                document.getElementById('btnClearCache')?.addEventListener('click', () => {
-                    safeRemove(STORAGE_KEYS.ohlcCache);
-                    safeRemove(STORAGE_KEYS.cooldownUntil);
-                    state.cooldownUntil = 0;
-                    document.getElementById('cooldownBanner')?.classList.add('hidden');
+                $('btnClearCache')?.addEventListener('click', () => {
+                    safeRemove(STORAGE_KEYS.ohlcCache); safeRemove(STORAGE_KEYS.cooldownUntil);
+                    state.cooldownUntil = 0; $('cooldownBanner')?.classList.add('hidden');
                     showToast('Cache OHLC & cooldown dikosongkan', 'info');
                 });
 
-                // Export / Import / Reset Journal
-                document.getElementById('btnExportJournal')?.addEventListener('click', () => {
+                $('btnExportJournal')?.addEventListener('click', () => {
                     try {
                         const blob = new Blob([JSON.stringify(state.journal, null, 2)], { type: 'application/json' });
                         const url = URL.createObjectURL(blob);
                         const a = document.createElement('a');
-                        a.href = url;
-                        a.download = `ai-trade-pilot-journal-${Date.now()}.json`;
-                        a.click();
+                        a.href = url; a.download = `ai-trade-pilot-journal-${Date.now()}.json`; a.click();
                         URL.revokeObjectURL(url);
                         showToast('Journal di-export (JSON)', 'success');
-                    } catch {
-                        showToast('Gagal export JSON', 'error');
-                    }
+                    } catch { showToast('Gagal export JSON', 'error'); }
                 });
-
-                const fileInput = document.getElementById('fileImportJournal');
-                document.getElementById('btnImportJournal')?.addEventListener('click', () => fileInput?.click());
+                const fileInput = $('fileImportJournal');
+                $('btnImportJournal')?.addEventListener('click', () => fileInput?.click());
                 fileInput?.addEventListener('change', e => {
                     const file = e.target.files?.[0];
                     if (!file) return;
@@ -1595,39 +1955,34 @@
                             if (!Array.isArray(parsed)) throw new Error('Invalid format');
                             state.journal = parsed.slice(0, MAX_JOURNAL_ITEMS);
                             safeSet(STORAGE_KEYS.journal, JSON.stringify(state.journal));
-                            renderJournal();
-                            showToast('Journal berjaya di-import', 'success');
-                        } catch {
-                            showToast('Fail JSON tidak sah', 'error');
-                        }
+                            renderJournal(); showToast('Journal berjaya di-import', 'success');
+                        } catch { showToast('Fail JSON tidak sah', 'error'); }
                     };
                     reader.readAsText(file);
                     e.target.value = '';
                 });
-
-                document.getElementById('btnClearJournal')?.addEventListener('click', () => {
-                    state.journal = [];
-                    safeSet(STORAGE_KEYS.journal, '[]');
-                    renderJournal();
-                    showToast('Journal di-reset', 'info');
+                $('btnClearJournal')?.addEventListener('click', () => {
+                    state.journal = []; safeSet(STORAGE_KEYS.journal, '[]'); renderJournal(); showToast('Journal di-reset', 'info');
                 });
 
-                // iOS Safari / Android Chrome visibilitychange catch-up
+                window.addEventListener('resize', () => { if (state.chartMode === 'ai') drawAiChart(); });
+
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'visible') {
                         if (state.cooldownUntil > Date.now()) startCooldownTicker();
                         if (state.sentinelActive) {
-                            if (state.nextScanAt && Date.now() >= state.nextScanAt) {
-                                scheduleNextSentinelScan();
-                                runAutoScan('Sentinel (Catch-up)');
-                            }
+                            if (state.nextScanAt && Date.now() >= state.nextScanAt) { scheduleNextSentinelScan(); runAutoScan('Sentinel (Catch-up)'); }
                             startSentinelTicker();
                         }
-                    } else {
-                        stopSentinelTicker();
-                    }
+                    } else stopSentinelTicker();
                 });
             }
+
+            window.__ATP_ENGINE = {
+                state, buildDemoData, analyzeMarket, getSessionInfo, computeContextStats,
+                stepEntry, resolveJournal, normalizeSeries, adxLast, atrSeries, findPivots, analyzeStructure,
+                computeLotSize, PIP, TF_MS
+            };
 
             window.addEventListener('DOMContentLoaded', () => {
                 loadState();
@@ -1635,10 +1990,10 @@
                 updateSentinelUi();
                 renderJournal();
                 bindEvents();
-                initTradingViewChart(state.currentTf);
-
+                setChartMode('ai');
                 if (state.cooldownUntil > Date.now()) startCooldownTicker();
                 if (state.sentinelActive) startSentinelTicker();
+                runAutoScan('Init');
             });
         })();
     </script>

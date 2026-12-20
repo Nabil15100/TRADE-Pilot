@@ -528,6 +528,24 @@
             let toastTimeout = null;
             let lastSyncAt = 0;
 
+            function reportRuntimeError(label, err) {
+                const msg = err?.message || String(err || 'Ralat tidak diketahui');
+                const dot = $('headerStatusDot'), stText = $('headerStatusText');
+                if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+                if (stText) stText.textContent = 'Error';
+                if ($('signalReason')) $('signalReason').textContent = `${label}: ${msg}`;
+                showToast(`${label}: ${msg}`, 'error');
+            }
+
+            window.addEventListener('error', e => {
+                if (e?.message && e.message.includes('Script error')) return;
+                reportRuntimeError('Ralat JS', e?.error || e?.message);
+            });
+
+            window.addEventListener('unhandledrejection', e => {
+                reportRuntimeError('Ralat Async', e?.reason);
+            });
+
             // =========================================================================
             // 3. HELPERS
             // =========================================================================
@@ -1060,6 +1078,100 @@
             }
 
             function refineZone(best, cands, atr15) {
+                const lo = Math.min(best.low, ...cands.filter(c => c.high >= best.low - atr15 && c.low <= best.high + atr15).map(c => c.low));
+                const hi = Math.max(best.high, ...cands.filter(c => c.high >= best.low - atr15 && c.low <= best.high + atr15).map(c => c.high));
+                return {
+                    ...best,
+                    low: Math.min(best.low, Math.max(lo, best.high - atr15 * 2.2)),
+                    high: Math.max(best.high, Math.min(hi, best.low + atr15 * 2.2))
+                };
+            }
+
+            function m15Confirm(dir, zone, c15, A) {
+                const c = last(c15);
+                const p = c15[c15.length - 2] || c;
+                if (!c) return { confirmed: false, invalid: false, note: 'Menunggu candle M15' };
+                const invalid = dir === 1 ? c.c < zone.low - A.m15.atr * 0.65 : c.c > zone.high + A.m15.atr * 0.65;
+                if (invalid) return { confirmed: false, invalid: true, note: 'Close melepasi had zon' };
+                const bullRej = c.c > c.o && c.l <= zone.high + A.m15.atr * 0.25 && (c.c >= p.o || c.c > zone.low);
+                const bearRej = c.c < c.o && c.h >= zone.low - A.m15.atr * 0.25 && (c.c <= p.o || c.c < zone.high);
+                const recentEv = A.m15.events.slice(-2).some(e => e.dir === dir);
+                const confirmed = (dir === 1 ? bullRej : bearRej) || recentEv;
+                return {
+                    confirmed,
+                    invalid: false,
+                    note: confirmed ? (recentEv ? 'M15 BOS/CHoCH selari' : 'M15 rejection candle') : 'Tunggu tap & penolakan M15'
+                };
+            }
+
+            function detectSweep(dir, c15, levels) {
+                const slice = c15.slice(-8);
+                if (slice.length < 3) return null;
+                const lastC = last(slice);
+                if (dir === 1) {
+                    const ref = levels.pdl || levels.asia?.low || Math.min(...slice.slice(0, -1).map(x => x.l));
+                    if (ref && lastC.l < ref && lastC.c > ref) return { kind: 'LOW_SWEEP', level: ref };
+                } else {
+                    const ref = levels.pdh || levels.asia?.high || Math.max(...slice.slice(0, -1).map(x => x.h));
+                    if (ref && lastC.h > ref && lastC.c < ref) return { kind: 'HIGH_SWEEP', level: ref };
+                }
+                return null;
+            }
+
+            function collectTargets(dir, entry, c1, c4, c15, A, levels) {
+                const out = [];
+                const pushIf = (price, label) => {
+                    if (typeof price !== 'number' || Number.isNaN(price)) return;
+                    if (dir === 1 && price > entry) out.push({ price, label });
+                    if (dir === -1 && price < entry) out.push({ price, label });
+                };
+                if (levels.pdh) pushIf(levels.pdh, 'PDH');
+                if (levels.pdl) pushIf(levels.pdl, 'PDL');
+                if (levels.asia) { pushIf(levels.asia.high, 'Asia H'); pushIf(levels.asia.low, 'Asia L'); }
+                for (const s of A.h1.swings.slice(-6)) pushIf(s.price, s.kind === 'H' ? 'H1 High' : 'H1 Low');
+                for (const s of A.h4.swings.slice(-4)) pushIf(s.price, s.kind === 'H' ? 'H4 High' : 'H4 Low');
+                return out.sort((a, b) => dir === 1 ? a.price - b.price : b.price - a.price);
+            }
+
+            function pickTargets(dir, entry, R, targets, atr15) {
+                const minTp1Dist = Math.max(R * 1.25, atr15 * 1.1);
+                const minTp2Dist = Math.max(R * 2.1, atr15 * 2.0);
+                const tp1Cand = targets.find(t => Math.abs(t.price - entry) >= minTp1Dist);
+                const tp2Cand = targets.find(t => Math.abs(t.price - entry) >= minTp2Dist && (!tp1Cand || Math.abs(t.price - entry) > Math.abs(tp1Cand.price - entry) * 1.25));
+                const tp1Price = tp1Cand ? tp1Cand.price : entry + dir * minTp1Dist;
+                const tp2Price = tp2Cand ? tp2Cand.price : entry + dir * Math.max(minTp2Dist, Math.abs(tp1Price - entry) * 1.55);
+                const obstacle = targets.find(t => Math.abs(t.price - entry) < minTp1Dist * 0.85) || null;
+                return {
+                    tp1: { price: tp1Price, label: tp1Cand ? tp1Cand.label : '1.3R', rr: Math.abs(tp1Price - entry) / R },
+                    tp2: { price: tp2Price, label: tp2Cand ? tp2Cand.label : '2.2R', rr: Math.abs(tp2Price - entry) / R },
+                    obstacle
+                };
+            }
+
+            function generateDemoData() {
+                const makeSeries = (count, stepMs, baseStart) => {
+                    const out = [];
+                    let price = baseStart;
+                    const now = Date.now();
+                    for (let i = 0; i < count; i++) {
+                        const t = now - (count - i) * stepMs;
+                        const wave = Math.sin(i * 0.14) * 320 + Math.cos(i * 0.05) * 180;
+                        const drift = (i / count) * 1400;
+                        const o = price;
+                        const c = Math.max(30000, baseStart + drift + wave + ((i % 5) - 2) * 85);
+                        const wick = 110 + (i % 4) * 55;
+                        out.push({ t, o, h: Math.max(o, c) + wick, l: Math.min(o, c) - wick, c });
+                        price = c;
+                    }
+                    return out;
+                };
+                return {
+                    m15: makeSeries(OUTPUT_SIZE, TF_MS.m15, 86500),
+                    h1: makeSeries(OUTPUT_SIZE, TF_MS.h1, 85800),
+                    h4: makeSeries(OUTPUT_SIZE, TF_MS.h4, 84000)
+                };
+            }
+
             async function fetchWithTimeout(url, opts = {}, timeoutMs = 13500) {
                 const ctrl = new AbortController();
                 const externalSignal = opts.signal;
@@ -1217,7 +1329,10 @@
 
             async function loadMarketData(signal, forceLive = false) {
                 if (state.demoMode) {
-                    return { raw: generateDemoData(), freshness: 'DEMO', source: 'DEMO', sourceLabel: 'Simulasi' };
+                    const demoRaw = typeof generateDemoData === 'function' ? generateDemoData() : null;
+                    if (demoRaw) {
+                        return { raw: demoRaw, freshness: 'DEMO', source: 'DEMO', sourceLabel: 'Simulasi' };
+                    }
                 }
 
                 const cache = readCacheStore();
@@ -1302,7 +1417,11 @@
                         }
 
                         // 5. Clean local DEMO fallback so scan never throws 'fetch aborted'
-                        return { raw: generateDemoData(), freshness: 'DEMO', source: 'DEMO_FALLBACK', sourceLabel: 'Offline Demo' };
+                        const fallbackDemo = typeof generateDemoData === 'function' ? generateDemoData() : null;
+                        if (fallbackDemo) {
+                            return { raw: fallbackDemo, freshness: 'DEMO', source: 'DEMO_FALLBACK', sourceLabel: 'Offline Demo' };
+                        }
+                        throw new Error('Tiada data pasaran tersedia');
                     }
                 }
             }
@@ -1608,6 +1727,9 @@
                 try {
                     const forceLive = trigger === 'Force Live';
                     const loaded = await loadMarketData(scanAbortController.signal, forceLive);
+                    if (!loaded || !loaded.raw || !loaded.raw.m15?.length || !loaded.raw.h1?.length || !loaded.raw.h4?.length) {
+                        throw new Error('Data OHLC tidak lengkap');
+                    }
                     const { raw, freshness, source, sourceLabel } = loaded;
                     state.lastSource = freshness;
 
@@ -1615,6 +1737,9 @@
                     const c15 = raw.m15.slice(0, -1);
                     const c1 = raw.h1.slice(0, -1);
                     const c4 = raw.h4.slice(0, -1);
+                    if (c15.length < 30 || c1.length < 30 || c4.length < 30) {
+                        throw new Error('Candle tidak mencukupi untuk analisis');
+                    }
                     state.data = { m15: c15, h1: c1, h4: c4 };
 
                     const A = {
@@ -2215,17 +2340,29 @@
             }
 
             window.addEventListener('DOMContentLoaded', () => {
-                loadState();
-                syncGuardsUi();
-                updateSentinelUi();
-                renderJournal();
-                bindEvents();
-                setChartMode('ai');
-                if (state.cooldownUntil > Date.now()) startCooldownTicker();
-                if (state.sentinelActive) startSentinelTicker();
-                startLiveTickSync();
-                runAutoScan('Init', false);
+                try {
+                    loadState();
+                    syncGuardsUi();
+                    updateSentinelUi();
+                    renderJournal();
+                    bindEvents();
+                    setChartMode('ai');
+                    if (state.cooldownUntil > Date.now()) startCooldownTicker();
+                    if (state.sentinelActive) startSentinelTicker();
+                    startLiveTickSync();
+                    runAutoScan('Init', false).catch(err => reportRuntimeError('Init Scan', err));
+                } catch (err) {
+                    reportRuntimeError('Ralat boot', err);
+                }
             });
+
+            if (document.readyState !== 'loading') {
+                setTimeout(() => {
+                    if (!scanInFlight && !state.data) {
+                        runAutoScan('BootCheck', false).catch(err => reportRuntimeError('BootCheck', err));
+                    }
+                }, 150);
+            }
         })();
     </script>
 </body>

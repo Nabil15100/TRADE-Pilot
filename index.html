@@ -521,10 +521,12 @@
             };
 
             let scanAbortController = null;
+            let scanInFlight = false;
             let sentinelTickTimer = null;
             let cooldownTickTimer = null;
             let liveTickTimer = null;
             let toastTimeout = null;
+            let lastSyncAt = 0;
 
             // =========================================================================
             // 3. HELPERS
@@ -1058,126 +1060,126 @@
             }
 
             function refineZone(best, cands, atr15) {
-                const near = cands.filter(z => Math.abs(((z.low + z.high) / 2) - ((best.low + best.high) / 2)) < atr15 * 1.2).slice(0, 3);
-                const low = Math.min(...near.map(x => x.low));
-                const high = Math.max(...near.map(x => x.high));
-                const kinds = [...new Set(near.flatMap(x => x.kinds))];
-                const labels = [...new Set(near.flatMap(x => x.labels))].slice(0, 3);
-                return { low, high, kinds, labels };
-            }
-
-            function m15Confirm(dir, zone, c15, A) {
-                const recent = c15.slice(-4);
-                const lastBar = last(c15);
-                const invalid = dir === 1 ? lastBar.c < zone.low - A.m15.atr * 0.35 : lastBar.c > zone.high + A.m15.atr * 0.35;
-                const touched = recent.some(c => c.l <= zone.high && c.h >= zone.low);
-                const rejected = dir === 1 ? (lastBar.c > lastBar.o && lastBar.l <= zone.high) : (lastBar.c < lastBar.o && lastBar.h >= zone.low);
-                const ev = last(A.m15.events);
-                const structOk = ev && ev.dir === dir && ev.k >= c15.length - 8;
-                return { confirmed: touched && (rejected || structOk), invalid, note: structOk ? 'M15 CHoCH/BOS' : 'M15 Rejection' };
-            }
-
-            function detectSweep(dir, c15, levels) {
-                const slice = c15.slice(-6);
-                if (dir === 1 && levels.pdl != null) {
-                    const hit = slice.find(c => c.l < levels.pdl && c.c > levels.pdl);
-                    if (hit) return { label: 'PDL Sweep', price: levels.pdl };
+            async function fetchWithTimeout(url, opts = {}, timeoutMs = 13500) {
+                const ctrl = new AbortController();
+                const externalSignal = opts.signal;
+                const onExternalAbort = () => ctrl.abort(externalSignal?.reason || new Error('Cancelled'));
+                if (externalSignal) {
+                    if (externalSignal.aborted) throw new Error('Cancelled');
+                    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
                 }
-                if (dir === -1 && levels.pdh != null) {
-                    const hit = slice.find(c => c.h > levels.pdh && c.c < levels.pdh);
-                    if (hit) return { label: 'PDH Sweep', price: levels.pdh };
-                }
-                return null;
-            }
-
-            function collectTargets(dir, entry, c1, c4, c15, A, levels) {
-                const t = [];
-                const push = (price, label, w) => {
-                    const d = (price - entry) * dir;
-                    if (d > 0) t.push({ price, label, w, d });
-                };
-                if (levels.pdh != null) push(levels.pdh, 'PDH', 3);
-                if (levels.pdl != null) push(levels.pdl, 'PDL', 3);
-                if (levels.asia) { push(levels.asia.high, 'Asia H', 2); push(levels.asia.low, 'Asia L', 2); }
-                for (const s of A.h1.swings.slice(-6)) push(s.price, s.kind === 'H' ? 'H1 High' : 'H1 Low', 2);
-                for (const s of A.m15.swings.slice(-6)) push(s.price, s.kind === 'H' ? 'M15 High' : 'M15 Low', 1);
-                return t;
-            }
-
-            function pickTargets(dir, entry, R, targets, atr15) {
-                const sorted = [...targets].sort((a, b) => a.d - b.d);
-                const t1 = sorted.find(x => x.d >= 1.1 * R);
-                const t2 = sorted.find(x => x.d >= (t1 ? t1.d + 0.6 * R : 1.8 * R));
-                const obstacle = sorted.find(x => x.d > 0 && x.d < 0.9 * R && x.w >= 2) || null;
-                const adj = p => p;
-                const tp1Price = t1 ? adj(t1.price) : entry + dir * R * 1.4;
-                const tp2Price = t2 ? adj(t2.price) : entry + dir * R * 2.2;
-                const rr1 = Math.abs(tp1Price - entry) / Math.max(1e-6, R);
-                const rr2 = Math.abs(tp2Price - entry) / Math.max(1e-6, R);
-                return {
-                    tp1: { price: tp1Price, label: t1 ? t1.label : '1.4R', rr: rr1 },
-                    tp2: { price: tp2Price, label: t2 ? t2.label : '2.2R', rr: rr2 },
-                    obstacle
-                };
-            }
-
-            // =========================================================================
-            // 11. MARKET DATA FETCHERS (BINANCE LIVE + TWELVE DATA + DEMO + CACHE)
-            // =========================================================================
-            function generateDemoData() {
-                const now = Date.now();
-                const build = (count, stepMs, basePrice, drift) => {
-                    const out = [];
-                    let p = basePrice;
-                    for (let i = count; i > 0; i--) {
-                        const t = now - i * stepMs;
-                        const wave = Math.sin(i * 0.14) * basePrice * 0.004;
-                        const noise = (Math.sin(i * 7.3) + Math.cos(i * 3.1)) * basePrice * 0.0012;
-                        const o = p;
-                        const c = Math.max(1000, p + drift + wave * 0.18 + noise);
-                        const h = Math.max(o, c) + Math.abs(noise) * 0.9 + basePrice * 0.0005;
-                        const l = Math.min(o, c) - Math.abs(noise) * 0.9 - basePrice * 0.0005;
-                        out.push({ t, o, h, l, c });
-                        p = c;
+                const timer = setTimeout(() => ctrl.abort(new Error(`Timeout (${Math.round(timeoutMs / 1000)}s)`)), timeoutMs);
+                try {
+                    const res = await fetch(url, { ...opts, signal: ctrl.signal, cache: 'no-store' });
+                    return res;
+                } catch (err) {
+                    if (err?.name === 'AbortError') {
+                        throw new Error(`Fetch timed out after ${Math.round(timeoutMs / 1000)}s`);
                     }
-                    return out;
-                };
-                const base = 94500;
-                return {
-                    m15: build(OUTPUT_SIZE, TF_MS.m15, base, 12),
-                    h1: build(OUTPUT_SIZE, TF_MS.h1, base - 250, 28),
-                    h4: build(OUTPUT_SIZE, TF_MS.h4, base - 600, 65)
-                };
+                    throw err;
+                } finally {
+                    clearTimeout(timer);
+                    if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+                }
             }
+
+            const BINANCE_BASES = [
+                { host: 'https://api.binance.com', tag: 'BINANCE' },
+                { host: 'https://data-api.binance.vision', tag: 'BINANCE_VISION' },
+                { host: 'https://api.binance.us', tag: 'BINANCE_US' }
+            ];
 
             async function fetchBinanceTickerPrice(signal) {
-                const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', { signal });
-                if (!res.ok) throw new Error(`Binance ticker HTTP ${res.status}`);
-                const json = await res.json();
-                const price = parseFloat(json.price);
-                if (Number.isNaN(price)) throw new Error('Invalid Binance price');
-                return price;
+                let lastErr = null;
+                for (const b of BINANCE_BASES) {
+                    try {
+                        const res = await fetchWithTimeout(`${b.host}/api/v3/ticker/price?symbol=BTCUSDT`, { signal }, 12000);
+                        if (!res.ok) throw new Error(`${b.tag} ticker HTTP ${res.status}`);
+                        const json = await res.json();
+                        const price = parseFloat(json.price);
+                        if (Number.isNaN(price)) throw new Error('Invalid ticker price');
+                        return { price, source: b.tag };
+                    } catch (err) {
+                        lastErr = err;
+                    }
+                }
+                try {
+                    const res = await fetchWithTimeout('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd', { signal }, 13000);
+                    if (!res.ok) throw new Error(`CoinGecko HTTP ${res.status}`);
+                    const json = await res.json();
+                    const price = parseFloat(json?.bitcoin?.usd);
+                    if (Number.isNaN(price)) throw new Error('Invalid CoinGecko price');
+                    return { price, source: 'COINGECKO' };
+                } catch (cgErr) {
+                    throw lastErr || cgErr;
+                }
             }
 
             async function fetchBinanceKlines(interval, signal) {
-                const url = `https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${encodeURIComponent(interval)}&limit=${OUTPUT_SIZE}`;
-                const res = await fetch(url, { signal });
-                if (!res.ok) throw new Error(`Binance klines HTTP ${res.status}`);
-                const rows = await res.json();
-                if (!Array.isArray(rows) || rows.length < 60) throw new Error('Binance klines too short');
-                return rows.map(r => ({
-                    t: Number(r[0]),
-                    o: parseFloat(r[1]),
-                    h: parseFloat(r[2]),
-                    l: parseFloat(r[3]),
-                    c: parseFloat(r[4])
-                })).filter(x => !Number.isNaN(x.t) && ![x.o, x.h, x.l, x.c].some(Number.isNaN));
+                let lastErr = null;
+                for (const b of BINANCE_BASES) {
+                    try {
+                        const url = `${b.host}/api/v3/klines?symbol=BTCUSDT&interval=${encodeURIComponent(interval)}&limit=${OUTPUT_SIZE}`;
+                        const res = await fetchWithTimeout(url, { signal }, 13500);
+                        if (!res.ok) throw new Error(`${b.tag} klines HTTP ${res.status}`);
+                        const rows = await res.json();
+                        if (!Array.isArray(rows) || rows.length < 60) throw new Error('Klines too short');
+                        const parsed = rows.map(r => ({
+                            t: Number(r[0]),
+                            o: parseFloat(r[1]),
+                            h: parseFloat(r[2]),
+                            l: parseFloat(r[3]),
+                            c: parseFloat(r[4])
+                        })).filter(x => !Number.isNaN(x.t) && ![x.o, x.h, x.l, x.c].some(Number.isNaN));
+                        if (parsed.length < 60) throw new Error('Parsed klines too short');
+                        return { candles: parsed, source: b.tag };
+                    } catch (err) {
+                        lastErr = err;
+                    }
+                }
+                throw lastErr || new Error('All Binance klines endpoints failed');
+            }
+
+            function synthesizeSeriesFromMarketChart(prices, stepMs, count) {
+                if (!Array.isArray(prices) || prices.length < 10) return null;
+                const step = Math.max(1, Math.floor(prices.length / count));
+                const sampled = [];
+                for (let i = 0; i < prices.length; i += step) sampled.push(prices[i]);
+                if (sampled.length < 10) return null;
+                const out = [];
+                for (let i = 0; i < sampled.length; i++) {
+                    const [t, c] = sampled[i];
+                    const prev = i > 0 ? sampled[i - 1][1] : c;
+                    const o = prev;
+                    const spread = Math.max(c * 0.0012, Math.abs(c - o) * 0.45);
+                    out.push({ t: Number(t), o, h: Math.max(o, c) + spread, l: Math.min(o, c) - spread, c: Number(c) });
+                }
+                while (out.length < 65 && out.length > 0) {
+                    const first = out[0];
+                    out.unshift({ ...first, t: first.t - stepMs });
+                }
+                return out.slice(-OUTPUT_SIZE);
+            }
+
+            async function fetchCoinGeckoFallback(signal) {
+                const [r15, r1h, r4h] = await Promise.all([
+                    fetchWithTimeout('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=2', { signal }, 14000),
+                    fetchWithTimeout('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=14', { signal }, 14000),
+                    fetchWithTimeout('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=60', { signal }, 14000)
+                ]);
+                if (!r15.ok || !r1h.ok || !r4h.ok) throw new Error('CoinGecko market_chart unavailable');
+                const [j15, j1h, j4h] = await Promise.all([r15.json(), r1h.json(), r4h.json()]);
+                const m15 = synthesizeSeriesFromMarketChart(j15.prices, TF_MS.m15, OUTPUT_SIZE);
+                const h1 = synthesizeSeriesFromMarketChart(j1h.prices, TF_MS.h1, OUTPUT_SIZE);
+                const h4 = synthesizeSeriesFromMarketChart(j4h.prices, TF_MS.h4, OUTPUT_SIZE);
+                if (!m15 || !h1 || !h4) throw new Error('CoinGecko series synthesis failed');
+                return { m15, h1, h4 };
             }
 
             async function fetchTwelveDataSeries(interval, signal) {
                 if (!state.apiKey) throw new Error('No Twelve Data API Key');
                 const url = `https://api.twelvedata.com/time_series?symbol=BTC/USD&interval=${encodeURIComponent(interval)}&outputsize=${OUTPUT_SIZE}&apikey=${encodeURIComponent(state.apiKey)}`;
-                const res = await fetch(url, { signal });
+                const res = await fetchWithTimeout(url, { signal }, 13500);
                 if (res.status === 429) throw new Error('HTTP 429 rate limit');
                 const json = await res.json();
                 if (json.status === 'error' || !Array.isArray(json.values)) {
@@ -1230,56 +1232,78 @@
                     };
                 }
 
-                // 1. Primary: Binance BTCUSDT live klines
+                // 1. Primary multi-endpoint Binance BTCUSDT live klines
                 try {
-                    const [m15, h1, h4] = await Promise.all([
+                    const [k15, k1h, k4h] = await Promise.all([
                         fetchBinanceKlines('15m', signal),
                         fetchBinanceKlines('1h', signal),
                         fetchBinanceKlines('4h', signal)
                     ]);
+                    const src = k15.source || 'BINANCE';
                     const nextCache = {
-                        m15: { savedAt: now, source: 'BINANCE', candles: m15 },
-                        h1: { savedAt: now, source: 'BINANCE', candles: h1 },
-                        h4: { savedAt: now, source: 'BINANCE', candles: h4 }
+                        m15: { savedAt: now, source: src, candles: k15.candles },
+                        h1: { savedAt: now, source: src, candles: k1h.candles },
+                        h4: { savedAt: now, source: src, candles: k4h.candles }
                     };
                     writeCacheStore(nextCache);
-                    return { raw: { m15, h1, h4 }, freshness: 'LIVE', source: 'BINANCE', sourceLabel: 'BTCUSDT' };
-                } catch (binanceErr) {
-                    // 2. Secondary: Twelve Data BTC/USD if key exists
-                    if (state.apiKey && Date.now() >= state.cooldownUntil) {
-                        try {
-                            const [m15, h1, h4] = await Promise.all([
-                                fetchTwelveDataSeries('15min', signal),
-                                fetchTwelveDataSeries('1h', signal),
-                                fetchTwelveDataSeries('4h', signal)
-                            ]);
-                            const nextCache = {
-                                m15: { savedAt: now, source: 'TD', candles: m15 },
-                                h1: { savedAt: now, source: 'TD', candles: h1 },
-                                h4: { savedAt: now, source: 'TD', candles: h4 }
-                            };
-                            writeCacheStore(nextCache);
-                            return { raw: { m15, h1, h4 }, freshness: 'LIVE', source: 'TD', sourceLabel: 'Twelve Data' };
-                        } catch (tdErr) {
-                            if (String(tdErr.message || '').includes('429')) {
-                                state.cooldownUntil = Date.now() + COOLDOWN_429_MS;
-                                safeSet(STORAGE_KEYS.cooldownUntil, String(state.cooldownUntil));
-                                startCooldownTicker();
+                    lastSyncAt = now;
+                    return {
+                        raw: { m15: k15.candles, h1: k1h.candles, h4: k4h.candles },
+                        freshness: 'LIVE',
+                        source: src,
+                        sourceLabel: src === 'BINANCE' ? 'BTCUSDT' : src
+                    };
+                } catch (_binanceErr) {
+                    // 2. CoinGecko public market_chart fallback
+                    try {
+                        const cg = await fetchCoinGeckoFallback(signal);
+                        const nextCache = {
+                            m15: { savedAt: now, source: 'COINGECKO', candles: cg.m15 },
+                            h1: { savedAt: now, source: 'COINGECKO', candles: cg.h1 },
+                            h4: { savedAt: now, source: 'COINGECKO', candles: cg.h4 }
+                        };
+                        writeCacheStore(nextCache);
+                        lastSyncAt = now;
+                        return { raw: cg, freshness: 'FALLBACK', source: 'COINGECKO', sourceLabel: 'CoinGecko' };
+                    } catch (_cgErr) {
+                        // 3. Twelve Data BTC/USD if key exists
+                        if (state.apiKey && Date.now() >= state.cooldownUntil) {
+                            try {
+                                const [m15, h1, h4] = await Promise.all([
+                                    fetchTwelveDataSeries('15min', signal),
+                                    fetchTwelveDataSeries('1h', signal),
+                                    fetchTwelveDataSeries('4h', signal)
+                                ]);
+                                const nextCache = {
+                                    m15: { savedAt: now, source: 'TD', candles: m15 },
+                                    h1: { savedAt: now, source: 'TD', candles: h1 },
+                                    h4: { savedAt: now, source: 'TD', candles: h4 }
+                                };
+                                writeCacheStore(nextCache);
+                                lastSyncAt = now;
+                                return { raw: { m15, h1, h4 }, freshness: 'FALLBACK', source: 'TD', sourceLabel: 'Twelve Data' };
+                            } catch (tdErr) {
+                                if (String(tdErr.message || '').includes('429')) {
+                                    state.cooldownUntil = Date.now() + COOLDOWN_429_MS;
+                                    safeSet(STORAGE_KEYS.cooldownUntil, String(state.cooldownUntil));
+                                    startCooldownTicker();
+                                }
                             }
                         }
-                    }
 
-                    // 3. Fallback: Stale cache if available
-                    if (cache.m15?.candles?.length && cache.h1?.candles?.length && cache.h4?.candles?.length) {
-                        return {
-                            raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles },
-                            freshness: 'CACHED',
-                            source: cache.m15.source || 'CACHE',
-                            sourceLabel: 'Fallback Cache'
-                        };
-                    }
+                        // 4. Local cache fallback (never fatal abort)
+                        if (cache.m15?.candles?.length && cache.h1?.candles?.length && cache.h4?.candles?.length) {
+                            return {
+                                raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles },
+                                freshness: 'CACHED',
+                                source: cache.m15.source || 'CACHE',
+                                sourceLabel: 'Cache Fallback'
+                            };
+                        }
 
-                    throw new Error(binanceErr?.message || 'Gagal memuatkan data pasaran');
+                        // 5. Clean local DEMO fallback so scan never throws 'fetch aborted'
+                        return { raw: generateDemoData(), freshness: 'DEMO', source: 'DEMO_FALLBACK', sourceLabel: 'Offline Demo' };
+                    }
                 }
             }
 
@@ -1429,6 +1453,7 @@
                 if (!el) return;
                 el.textContent = freshness;
                 if (freshness === 'LIVE') el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                else if (freshness === 'FALLBACK') el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40';
                 else if (freshness === 'DEMO') el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
                 else el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
             }
@@ -1483,8 +1508,11 @@
                 if ($('lastScanTime')) $('lastScanTime').textContent = `Scan: ${formatTime()}`;
 
                 const ageMin = Math.max(1, Math.round(candleAgeMs / 60000));
+                const syncSec = lastSyncAt ? Math.max(0, Math.round((Date.now() - lastSyncAt) / 1000)) : null;
                 if ($('candleAgeText')) {
-                    $('candleAgeText').textContent = freshness === 'LIVE' ? `Live • ${sourceLabel}` : `Candle: ${ageMin}m lalu`;
+                    if (freshness === 'LIVE') $('candleAgeText').textContent = `Time live: ${formatTime()}${syncSec !== null ? ` (${syncSec}s)` : ''}`;
+                    else if (freshness === 'FALLBACK') $('candleAgeText').textContent = `Time live: ${formatTime()} • ${sourceLabel}`;
+                    else $('candleAgeText').textContent = `Time live: ${formatTime()} • ${ageMin}m`;
                 }
 
                 if ($('regimeBadge')) $('regimeBadge').textContent = `REGIME: ${profile.regime}`;
@@ -1561,6 +1589,11 @@
             }
 
             async function runAutoScan(trigger = 'Manual', notify = true) {
+                if (scanInFlight) {
+                    if (notify) showToast('Scan sedang berjalan...', 'info');
+                    return;
+                }
+                scanInFlight = true;
                 if (scanAbortController) scanAbortController.abort();
                 scanAbortController = new AbortController();
 
@@ -1620,6 +1653,7 @@
                     if ($('signalReason')) $('signalReason').textContent = `Ralat scan: ${err?.message || 'Gagal memuatkan data'}`;
                     if (notify) showToast(`Scan gagal: ${err?.message || 'Ralat tidak diketahui'}`, 'error');
                 } finally {
+                    scanInFlight = false;
                     if (btnScan) btnScan.disabled = false;
                     if (btnIcon) btnIcon.className = 'fa-solid fa-magnifying-glass-chart';
                     if (btnText) btnText.textContent = 'Auto-Scan Now';
@@ -2026,19 +2060,26 @@
                 stopLiveTickSync();
                 liveTickTimer = setInterval(async () => {
                     if (document.visibilityState !== 'visible') return;
+                    // Update local 'Time live' indicator without calling external time APIs
+                    const syncSec = lastSyncAt ? Math.max(0, Math.round((Date.now() - lastSyncAt) / 1000)) : null;
+                    if ($('candleAgeText') && state.lastSpotPrice) {
+                        if (state.lastSource === 'LIVE') $('candleAgeText').textContent = `Time live: ${formatTime()}${syncSec !== null ? ` (${syncSec}s)` : ''}`;
+                        else $('candleAgeText').textContent = `Time live: ${formatTime()} • ${state.lastSource}`;
+                    }
                     if (state.demoMode || !state.data?.m15?.length) return;
                     try {
-                        const ctrl = new AbortController();
-                        const price = await fetchBinanceTickerPrice(ctrl.signal);
+                        const tick = await fetchBinanceTickerPrice(null);
+                        const price = tick.price;
                         const lastBar = last(state.data.m15);
                         lastBar.c = price;
                         lastBar.h = Math.max(lastBar.h, price);
                         lastBar.l = Math.min(lastBar.l, price);
                         state.lastSpotPrice = price;
+                        lastSyncAt = Date.now();
                         if ($('spotPriceDisplay')) $('spotPriceDisplay').textContent = `$${formatPrice(price)}`;
                         if (state.chartMode === 'ai') drawAiChart();
                     } catch {
-                        // Auto-Scan / Sentinel handles offline errors cleanly
+                        // Non-blocking: Auto-Scan / Sentinel handles fallback cleanly
                     }
                 }, LIVE_TICK_INTERVAL_MS);
             }

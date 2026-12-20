@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="AI Trade Pilot">
     <meta name="theme-color" content="#090d16">
-    <title>AI Trade Pilot v2 — Structure Analyst BTCUSD</title>
+    <title>AI Trade Pilot v2 — Structure &amp; ML Analyst (BTC/USD)</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -57,7 +57,7 @@
                 </div>
                 <div>
                     <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">AI Trade Pilot <span class="text-amber-400 text-[10px] font-mono align-middle">v2</span></h1>
-                    <p class="text-[11px] text-slate-400 font-medium">BTCUSD • Binance Live + Twelve Data • Structure Analyst</p>
+                    <p class="text-[11px] text-slate-400 font-medium">BTC/USD • Binance Live • Structure + ML Analyst</p>
                 </div>
             </div>
             <div class="flex items-center gap-1.5">
@@ -100,10 +100,10 @@
             <span id="cooldownTimer" class="font-mono font-extrabold text-sm text-rose-300">00:00</span>
         </div>
 
-        <!-- TAB 1 -->
+        <!-- TAB 1: AI ANALYST & CHART -->
         <main id="panelScanner" class="flex flex-col gap-3.5">
 
-            <!-- Chart Card -->
+            <!-- Unified Chart Card -->
             <section class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
                 <div class="flex items-center justify-between px-3 py-2 border-b border-slate-800/80 gap-2">
                     <div class="flex items-center gap-1">
@@ -136,12 +136,18 @@
                             <span id="regimeBadge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-cyan-300 border border-slate-700">REGIME: —</span>
                             <span id="sessionBadge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-amber-300 border border-slate-700">SESSION: —</span>
                         </div>
-                        <div class="flex items-center gap-2 mt-1 flex-wrap">
+                        <div class="flex items-center gap-1.5 mt-1 flex-wrap">
                             <h2 id="signalAction" class="text-2xl font-extrabold tracking-tight text-slate-300">WAIT</h2>
                             <span id="signalGradeBadge" class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold font-mono bg-slate-800 text-slate-300 border border-slate-700">—</span>
-                            <span id="aiEdgeBadge" class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold bg-slate-800/80 text-slate-400">Edge: 50%</span>
+                            <span id="aiEdgeBadge" class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold bg-slate-800/80 text-slate-300">Edge: 50%</span>
+                            <span id="mlProbBadge" class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30">ML Prob: —</span>
                         </div>
-                        <p id="signalReason" class="text-[11px] text-slate-400 mt-1">Tekan Auto-Scan: AI baca H4 + H1 + M15 BTC/USD, kenal perangai pasaran, kemudian cari zon entry &amp; sasaran profit.</p>
+                        <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                            <span id="mlPatternBadge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                                <i class="fa-solid fa-shapes text-fuchsia-400 mr-1"></i>Pattern: —
+                            </span>
+                        </div>
+                        <p id="signalReason" class="text-[11px] text-slate-400 mt-1.5">Tekan Auto-Scan: AI baca H4 + H1 + M15 BTC/USD, kesan corak candle &amp; skor ML, kemudian cari zon entry.</p>
                     </div>
                     <div class="text-right shrink-0">
                         <p class="text-[10px] text-slate-400 font-medium">Spot Price</p>
@@ -151,7 +157,7 @@
                     </div>
                 </div>
 
-                <!-- 3-TF -->
+                <!-- 3-TF Status -->
                 <div class="grid grid-cols-3 gap-2">
                     <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-center">
                         <p class="text-[10px] font-bold text-slate-400">H4 (Macro)</p>
@@ -183,7 +189,7 @@
                     <p id="entryTriggerNote" class="text-[11px] text-slate-400">Trigger: AI akan nyatakan bila &amp; di mana untuk masuk.</p>
                 </div>
 
-                <!-- Entry / SL / TP -->
+                <!-- Entry / SL / TP1 / TP2 Grid -->
                 <div class="grid grid-cols-4 gap-1.5">
                     <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-2 text-center">
                         <p class="text-[10px] font-semibold text-slate-300">Entry</p>
@@ -237,13 +243,13 @@
                 </div>
             </section>
 
-            <!-- AI Market Read -->
+            <!-- AI Market Read Card -->
             <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col gap-2.5">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
                         <i class="fa-solid fa-eye text-cyan-400"></i> AI Market Read
                     </h3>
-                    <span class="text-[10px] font-mono text-slate-500">perangai pasaran</span>
+                    <span class="text-[10px] font-mono text-slate-500">perangai pasaran &amp; ML</span>
                 </div>
                 <div id="marketProfile" class="grid grid-cols-2 gap-1.5 text-[10px] font-mono"></div>
                 <ul id="aiReadList" class="flex flex-col gap-1.5 text-[11px] text-slate-300 leading-snug">
@@ -251,7 +257,7 @@
                 </ul>
             </section>
 
-            <!-- Guards & Position Sizing -->
+            <!-- Guards & BTC Position Sizing -->
             <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -281,6 +287,17 @@
                             </div>
                         </div>
                         <span id="strictGuardPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400">ON</span>
+                    </button>
+
+                    <button id="btnApPullbackGate" type="button" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 active:scale-[0.99] transition">
+                        <div class="flex items-center gap-2.5 text-left">
+                            <i class="fa-solid fa-crown text-emerald-400 w-4 text-center"></i>
+                            <div>
+                                <p class="text-xs font-semibold text-white">A+ Pullback Gate</p>
+                                <p class="text-[10px] text-slate-400">Strict: H4=H1, Discount/Premium, Trigger &amp; Session</p>
+                            </div>
+                        </div>
+                        <span id="apPullbackPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">STRICT</span>
                     </button>
 
                     <button id="btnDemoMode" type="button" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 active:scale-[0.99] transition">
@@ -314,14 +331,19 @@
                     <div class="mt-2 flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2.5">
                         <div>
                             <p class="text-[10px] text-slate-400">Cadangan Saiz BTC</p>
-                            <p id="lotSubText" class="text-[10px] font-mono text-slate-500">Risiko: $10.00</p>
+                            <p id="lotResultDisplay" class="text-sm font-extrabold font-mono text-amber-400">0.000 BTC</p>
+                            <p id="lotSubText" class="text-[10px] font-mono text-slate-500">Risiko: $0.00 • SL $500.0</p>
                         </div>
-                        <p id="lotResultDisplay" class="text-lg font-extrabold font-mono text-amber-400">0.000 BTC</p>
+                        <i class="fa-solid fa-calculator text-slate-600 text-lg"></i>
+                    </div>
+                    <div class="mt-2 px-2.5 py-2 rounded-xl bg-emerald-950/30 border border-emerald-500/20 text-emerald-200 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-check text-emerald-400 shrink-0"></i>
+                        <span>TP1 Rule: Tutup 60% posisi &amp; anjak SL ke Breakeven (BE), kejar TP2.</span>
                     </div>
                 </div>
             </section>
 
-            <!-- API Drawer -->
+            <!-- API & Cache TTL Drawer -->
             <section class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
                 <button id="toggleApiDrawer" type="button" class="w-full flex items-center justify-between px-3.5 py-3 text-left hover:bg-slate-800/40 transition">
                     <span class="flex items-center gap-2 text-xs font-bold text-white">
@@ -343,13 +365,13 @@
                     </div>
                     <div class="flex items-center justify-between">
                         <button id="btnClearApiKey" type="button" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Padam API Key</button>
-                        <button id="btnClearCache" type="button" class="text-[11px] text-sky-400 hover:text-sky-300 font-medium">Kosongkan Cache &amp; Force Live</button>
+                        <button id="btnClearCache" type="button" class="text-[11px] text-sky-400 hover:text-sky-300 font-medium">Kosongkan Cache</button>
                     </div>
                 </div>
             </section>
         </main>
 
-        <!-- TAB 2 -->
+        <!-- TAB 2: SELF-LEARNING JOURNAL -->
         <section id="panelJournal" class="hidden flex flex-col gap-3">
             <div class="grid grid-cols-4 gap-2">
                 <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2 text-center">
@@ -370,6 +392,7 @@
                 </div>
             </div>
 
+            <!-- Adaptive Bayesian Context Weights -->
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -380,6 +403,17 @@
                 <div id="weightsList" class="flex flex-col gap-1.5 text-[11px] font-mono">
                     <p class="text-slate-500 text-xs font-sans">Belum ada rekod LIVE yang ditutup untuk pembelajaran.</p>
                 </div>
+            </div>
+
+            <!-- ML Online Logistic Scorer Weights Summary -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                        <i class="fa-solid fa-microchip text-fuchsia-400"></i> ML Online Logistic Scorer (SGD)
+                    </h3>
+                    <span id="mlUpdatesBadge" class="text-[10px] font-mono text-fuchsia-300">0 LIVE updates</span>
+                </div>
+                <div id="mlWeightsList" class="grid grid-cols-2 gap-1.5 text-[10px] font-mono"></div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
@@ -402,7 +436,7 @@
 
         <footer class="mt-auto pt-2 pb-1 text-center">
             <p class="text-[10px] text-slate-500">
-                AI Trade Pilot v2 (BTC/USD) • Analisis berasaskan struktur, bukan nasihat kewangan. Urus risiko &amp; leverage sendiri.
+                AI Trade Pilot v2 (BTC/USD) • Analisis berasaskan struktur &amp; ML ringan, bukan nasihat kewangan. Urus risiko &amp; leverage sendiri.
             </p>
         </footer>
     </div>
@@ -413,6 +447,9 @@
         (() => {
             'use strict';
 
+            // =========================================================================
+            // 1. CONSTANTS & STORAGE KEYS
+            // =========================================================================
             const STORAGE_KEYS = {
                 apiKey: 'atp_btc_twelvedata_key',
                 balance: 'atp_btc_balance_usd',
@@ -420,22 +457,45 @@
                 slUsd: 'atp_btc_sl_usd',
                 newsGuard: 'atp_btc_news_guard',
                 strictGuard: 'atp_btc_strict_guard',
+                apPullbackGate: 'atp_btc_ap_pullback_gate',
                 demoMode: 'atp_btc_demo_mode',
                 sentinelActive: 'atp_btc_sentinel_active',
-                nextScanAt: 'atp_btc_sentinel_next_scan_at',
+                nextScanAt: 'atp_btc_sentinel_next_at',
                 cooldownUntil: 'atp_btc_429_cooldown_until',
-                ohlcCache: 'atp_btc_ohlc_cache_v2',
-                journal: 'atp_btc_ai_journal_v4'
+                journal: 'atp_btc_journal_v2',
+                mlModel: 'atp_btc_ml_model_v1',
+                ohlcCache: 'atp_btc_ohlc_cache_v2'
             };
 
-            const SENTINEL_INTERVAL_MS = 5 * 60 * 1000;
-            const CACHE_TTL = { h4: 10 * 60 * 1000, h1: 4 * 60 * 1000, m15: 60 * 1000 };
+            const TF_MS = { m15: 15 * 60e3, h1: 60 * 60e3, h4: 240 * 60e3 };
+            const CACHE_TTL = { m15: 4 * 60e3, h1: 10 * 60e3, h4: 30 * 60e3 };
+            const OUTPUT_SIZE = 200;
+            const SENTINEL_INTERVAL_MS = 5 * 60e3;
+            const LIVE_TICK_INTERVAL_MS = 10 * 1000;
             const COOLDOWN_429_MS = 90 * 1000;
             const MAX_JOURNAL_ITEMS = 60;
-            const OUTPUT_SIZE = 200;
-            const TF_MS = { m15: 15 * 60 * 1000, h1: 60 * 60 * 1000, h4: 4 * 60 * 60 * 1000 };
             const ACTIVE_STATUSES = ['PENDING', 'OPEN', 'RUNNING'];
 
+            const DEFAULT_ML_MODEL = {
+                bias: -0.15,
+                lr: 0.08,
+                l2: 0.002,
+                updates: 0,
+                w: {
+                    scoreNorm: 0.75,
+                    h4Aligned: 0.55,
+                    trendRegime: 0.45,
+                    primeSession: 0.35,
+                    sweep: 0.40,
+                    patternMatch: 0.35,
+                    rrGood: 0.30,
+                    volHealthy: 0.20
+                }
+            };
+
+            // =========================================================================
+            // 2. APPLICATION STATE
+            // =========================================================================
             const state = {
                 apiKey: '',
                 balance: 1000,
@@ -443,6 +503,7 @@
                 slUsd: 500,
                 newsGuard: false,
                 strictGuard: true,
+                apPullbackGate: true,
                 demoMode: false,
                 sentinelActive: false,
                 nextScanAt: 0,
@@ -455,16 +516,22 @@
                 lastSource: 'IDLE',
                 data: null,
                 analysis: null,
-                journal: []
+                journal: [],
+                mlModel: JSON.parse(JSON.stringify(DEFAULT_ML_MODEL))
             };
 
             let scanAbortController = null;
             let sentinelTickTimer = null;
             let cooldownTickTimer = null;
+            let liveTickTimer = null;
             let toastTimeout = null;
 
+            // =========================================================================
+            // 3. HELPERS
+            // =========================================================================
             const $ = id => document.getElementById(id);
             const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+            const sigmoid = z => 1 / (1 + Math.exp(-clamp(z, -12, 12)));
             const last = arr => (arr && arr.length ? arr[arr.length - 1] : undefined);
             const sum = arr => arr.reduce((a, b) => a + b, 0);
 
@@ -516,6 +583,9 @@
                 toastTimeout = setTimeout(() => box.classList.add('hidden'), 3000);
             }
 
+            // =========================================================================
+            // 4. LOAD STATE & ML MODEL
+            // =========================================================================
             function loadState() {
                 state.apiKey = safeGet(STORAGE_KEYS.apiKey, '').trim();
                 state.balance = parseFloat(safeGet(STORAGE_KEYS.balance, '1000')) || 1000;
@@ -523,1094 +593,876 @@
                 state.slUsd = parseFloat(safeGet(STORAGE_KEYS.slUsd, '500')) || 500;
                 state.newsGuard = safeGet(STORAGE_KEYS.newsGuard, 'false') === 'true';
                 state.strictGuard = safeGet(STORAGE_KEYS.strictGuard, 'true') === 'true';
-                state.demoMode = safeGet(STORAGE_KEYS.demoMode, 'false') === 'true';
+                state.apPullbackGate = safeGet(STORAGE_KEYS.apPullbackGate, 'true') === 'true';
+
+                // Auto-enable Demo Mode on first visit if no prior preference exists
+                const savedDemo = safeGet(STORAGE_KEYS.demoMode, null);
+                if (savedDemo === null) {
+                    state.demoMode = true;
+                    safeSet(STORAGE_KEYS.demoMode, 'true');
+                } else {
+                    state.demoMode = savedDemo === 'true';
+                }
+
                 state.sentinelActive = safeGet(STORAGE_KEYS.sentinelActive, 'false') === 'true';
                 state.nextScanAt = parseInt(safeGet(STORAGE_KEYS.nextScanAt, '0'), 10) || 0;
                 state.cooldownUntil = parseInt(safeGet(STORAGE_KEYS.cooldownUntil, '0'), 10) || 0;
+
+                if ($('inputBalance')) $('inputBalance').value = String(state.balance);
+                if ($('inputRiskPct')) $('inputRiskPct').value = String(state.riskPct);
+                if ($('inputSlUsd')) $('inputSlUsd').value = String(state.slUsd);
+                if ($('inputApiKey')) $('inputApiKey').value = state.apiKey;
+
                 try {
-                    const parsed = JSON.parse(safeGet(STORAGE_KEYS.journal, '[]'));
-                    state.journal = Array.isArray(parsed) ? parsed : [];
+                    const j = JSON.parse(safeGet(STORAGE_KEYS.journal, '[]'));
+                    state.journal = Array.isArray(j) ? j.slice(0, MAX_JOURNAL_ITEMS) : [];
                 } catch { state.journal = []; }
 
-                if ($('inputBalance')) $('inputBalance').value = state.balance;
-                if ($('inputRiskPct')) $('inputRiskPct').value = state.riskPct;
-                if ($('inputSlUsd')) $('inputSlUsd').value = state.slUsd;
-                if ($('inputApiKey')) $('inputApiKey').value = state.apiKey;
+                try {
+                    const m = JSON.parse(safeGet(STORAGE_KEYS.mlModel, 'null'));
+                    if (m && m.w) {
+                        state.mlModel = {
+                            ...JSON.parse(JSON.stringify(DEFAULT_ML_MODEL)),
+                            ...m,
+                            w: { ...DEFAULT_ML_MODEL.w, ...m.w }
+                        };
+                    }
+                } catch { state.mlModel = JSON.parse(JSON.stringify(DEFAULT_ML_MODEL)); }
             }
 
-            function initTradingViewChart(interval = '15') {
+            // =========================================================================
+            // 5. SESSION, STATS & ML SCORER
+            // =========================================================================
+            function getSessionInfo(now = new Date()) {
+                const h = now.getUTCHours();
+                if (h >= 7 && h < 12) return { name: 'LONDON', label: 'London', quality: 'PRIME' };
+                if (h >= 12 && h < 16) return { name: 'OVERLAP', label: 'LDN/NY Overlap', quality: 'PRIME' };
+                if (h >= 16 && h < 21) return { name: 'NY', label: 'New York', quality: 'FAIR' };
+                return { name: 'ASIA_DEAD', label: 'Asia / Off-Peak', quality: 'LOW' };
+            }
+
+            function isWin(status) {
+                return status === 'WIN_TP1' || status === 'WIN_TP2' || status === 'WIN_BE';
+            }
+
+            function computeContextStats() {
+                let liveWins = 0, liveLosses = 0, openCount = 0;
+                const weights = {};
+                const addWeight = (key, win) => {
+                    if (!weights[key]) weights[key] = { wins: 0, losses: 0, posterior: 0.5 };
+                    if (win) weights[key].wins += 1; else weights[key].losses += 1;
+                    const w = weights[key];
+                    w.posterior = (w.wins + 2) / (w.wins + w.losses + 4);
+                };
+                for (const item of state.journal) {
+                    if (ACTIVE_STATUSES.includes(item.status)) { openCount += 1; continue; }
+                    if (item.freshness !== 'LIVE') continue;
+                    const win = isWin(item.status);
+                    const loss = item.status === 'LOSS';
+                    if (!win && !loss) continue;
+                    if (win) liveWins += 1; else liveLosses += 1;
+                    addWeight(`${item.regime || 'TREND'}|${item.session || 'CRYPTO'}|${item.direction}`, win);
+                    if (item.zoneKey) addWeight(`ZON ${item.zoneKey}|${item.direction}`, win);
+                }
+                return { liveWins, liveLosses, openCount, weights };
+            }
+
+            function getAdaptiveEdge(keys, stats) {
+                let totalSamples = 0, weightedSum = 0;
+                for (const k of keys) {
+                    const w = stats.weights[k];
+                    if (!w) continue;
+                    const n = w.wins + w.losses;
+                    totalSamples += n;
+                    weightedSum += w.posterior * n;
+                }
+                if (totalSamples === 0) return { posterior: 0.5, samples: 0, multiplier: 1 };
+                const posterior = weightedSum / totalSamples;
+                const multiplier = clamp(0.75 + (posterior - 0.5) * 0.8, 0.65, 1.25);
+                return { posterior, samples: totalSamples, multiplier };
+            }
+
+            function buildMlFeatures(planCtx, profile, session, pattern) {
+                return {
+                    scoreNorm: clamp((planCtx.score || 50) / 100, 0, 1),
+                    h4Aligned: planCtx.h4aligned ? 1 : 0,
+                    trendRegime: profile.regime === 'TREND' ? 1 : 0,
+                    primeSession: session.quality === 'PRIME' ? 1 : 0,
+                    sweep: planCtx.sweep ? 1 : 0,
+                    patternMatch: (pattern && pattern.dir === planCtx.dir) ? 1 : 0,
+                    rrGood: (planCtx.rr2 || 0) >= 2 ? 1 : 0,
+                    volHealthy: profile.volState === 'NORMAL' ? 1 : 0
+                };
+            }
+
+            function predictMlProb(features) {
+                const m = state.mlModel || DEFAULT_ML_MODEL;
+                let z = m.bias || 0;
+                for (const [k, w] of Object.entries(m.w || {})) {
+                    z += (w || 0) * (features[k] || 0);
+                }
+                return sigmoid(z);
+            }
+
+            function updateMlModelSgd(features, won) {
+                const m = state.mlModel;
+                if (!m || !features) return;
+                const y = won ? 1 : 0;
+                const p = predictMlProb(features);
+                const err = y - p;
+                const lr = m.lr || 0.08;
+                const l2 = m.l2 || 0.002;
+                m.bias = clamp((m.bias || 0) + lr * err, -3, 3);
+                for (const k of Object.keys(DEFAULT_ML_MODEL.w)) {
+                    const x = features[k] || 0;
+                    const cur = m.w[k] || 0;
+                    m.w[k] = clamp(cur + lr * (err * x - l2 * cur), -3, 3);
+                }
+                m.updates = (m.updates || 0) + 1;
+                safeSet(STORAGE_KEYS.mlModel, JSON.stringify(m));
+            }
+
+            // =========================================================================
+            // 6. TECHNICAL INDICATORS & NORMALIZATION
+            // =========================================================================
+            function normalizeSeries(values) {
+                return values
+                    .map(v => ({
+                        t: Date.parse(String(v.datetime).replace(' ', 'T') + 'Z'),
+                        o: parseFloat(v.open), h: parseFloat(v.high), l: parseFloat(v.low), c: parseFloat(v.close)
+                    }))
+                    .filter(x => !Number.isNaN(x.t) && ![x.o, x.h, x.l, x.c].some(Number.isNaN))
+                    .sort((a, b) => a.t - b.t);
+            }
+
+            function emaArray(vals, period) {
+                const k = 2 / (period + 1);
+                const out = [];
+                let prev = vals[0];
+                for (let i = 0; i < vals.length; i++) {
+                    prev = i === 0 ? vals[0] : vals[i] * k + prev * (1 - k);
+                    out.push(prev);
+                }
+                return out;
+            }
+
+            function atrLast(candles, period = 14) {
+                if (candles.length < period + 1) return 250;
+                const trs = [];
+                for (let i = 1; i < candles.length; i++) {
+                    const c = candles[i], p = candles[i - 1];
+                    trs.push(Math.max(c.h - c.l, Math.abs(c.h - p.c), Math.abs(c.l - p.c)));
+                }
+                let atr = sum(trs.slice(0, period)) / period;
+                for (let i = period; i < trs.length; i++) atr = (atr * (period - 1) + trs[i]) / period;
+                return atr || 250;
+            }
+
+            function adxLast(candles, period = 14) {
+                if (candles.length < period * 2 + 2) return null;
+                const dx = [];
+                for (let i = 1; i < candles.length; i++) {
+                    const cur = candles[i], prev = candles[i - 1];
+                    const up = cur.h - prev.h, dn = prev.l - cur.l;
+                    const dmP = up > dn && up > 0 ? up : 0;
+                    const dmM = dn > up && dn > 0 ? dn : 0;
+                    const tr = Math.max(cur.h - cur.l, Math.abs(cur.h - prev.c), Math.abs(cur.l - prev.c)) || 1e-6;
+                    dx.push({ dmP, dmM, tr });
+                }
+                let trS = sum(dx.slice(0, period).map(x => x.tr));
+                let pS = sum(dx.slice(0, period).map(x => x.dmP));
+                let mS = sum(dx.slice(0, period).map(x => x.dmM));
+                const dxs = [];
+                for (let i = period; i < dx.length; i++) {
+                    trS = trS - trS / period + dx[i].tr;
+                    pS = pS - pS / period + dx[i].dmP;
+                    mS = mS - mS / period + dx[i].dmM;
+                    const diP = (pS / (trS || 1)) * 100, diM = (mS / (trS || 1)) * 100;
+                    const denom = diP + diM;
+                    if (denom > 0) dxs.push((Math.abs(diP - diM) / denom) * 100);
+                }
+                if (dxs.length < period) return null;
+                let adx = sum(dxs.slice(0, period)) / period;
+                for (let i = period; i < dxs.length; i++) adx = (adx * (period - 1) + dxs[i]) / period;
+                return adx;
+            }
+
+            // =========================================================================
+            // 7. M15 PATTERN RECOGNITION
+            // =========================================================================
+            function detectM15Pattern(c15) {
+                if (!c15 || c15.length < 4) return { label: 'Tiada', dir: 0 };
+                const c = c15[c15.length - 1];
+                const p = c15[c15.length - 2];
+                const pp = c15[c15.length - 3];
+                const body = Math.abs(c.c - c.o);
+                const range = Math.max(1e-6, c.h - c.l);
+                const upperWick = c.h - Math.max(c.o, c.c);
+                const lowerWick = Math.min(c.o, c.c) - c.l;
+
+                if (c.c > c.o && p.c < p.o && c.c >= p.o && c.o <= p.c && body > Math.abs(p.c - p.o) * 1.05) {
+                    return { label: 'Bullish Engulfing', dir: 1 };
+                }
+                if (c.c < c.o && p.c > p.o && c.c <= p.o && c.o >= p.c && body > Math.abs(p.c - p.o) * 1.05) {
+                    return { label: 'Bearish Engulfing', dir: -1 };
+                }
+                if (lowerWick > body * 2.2 && lowerWick > upperWick * 2.5 && c.c >= c.o) {
+                    return { label: 'Bull Pin Bar', dir: 1 };
+                }
+                if (upperWick > body * 2.2 && upperWick > lowerWick * 2.5 && c.c <= c.o) {
+                    return { label: 'Bear Pin Bar', dir: -1 };
+                }
+                if (p.h <= pp.h && p.l >= pp.l && c.c > pp.h) {
+                    return { label: 'Inside Breakout ↑', dir: 1 };
+                }
+                if (p.h <= pp.h && p.l >= pp.l && c.c < pp.l) {
+                    return { label: 'Inside Breakout ↓', dir: -1 };
+                }
+                if (range > 0 && body / range < 0.25) {
+                    return { label: 'Doji / Pause', dir: 0 };
+                }
+                return { label: c.c >= c.o ? 'Bull Flow' : 'Bear Flow', dir: c.c >= c.o ? 1 : -1 };
+            }
+
+            // =========================================================================
+            // 8. STRUCTURE, OB, FVG & KEY LEVELS ENGINE
+            // =========================================================================
+            function analyzeTf(candles, tfKey, span = 3) {
+                const n = candles.length;
+                const swings = [];
+                for (let i = span; i < n - span; i++) {
+                    const c = candles[i];
+                    let isHi = true, isLo = true;
+                    for (let j = i - span; j <= i + span; j++) {
+                        if (j === i) continue;
+                        if (candles[j].h >= c.h) isHi = false;
+                        if (candles[j].l <= c.l) isLo = false;
+                    }
+                    if (isHi) swings.push({ i, t: c.t, kind: 'H', price: c.h });
+                    if (isLo) swings.push({ i, t: c.t, kind: 'L', price: c.l });
+                }
+
+                let lastH = null, lastL = null, trend = 0;
+                const events = [];
+                for (let i = span * 2; i < n; i++) {
+                    const c = candles[i];
+                    const recentH = [...swings].reverse().find(s => s.kind === 'H' && s.i < i - 1);
+                    const recentL = [...swings].reverse().find(s => s.kind === 'L' && s.i < i - 1);
+                    if (recentH && (!lastH || recentH.i !== lastH.i) && c.c > recentH.price) {
+                        const kind = trend === -1 ? 'CHOCH' : 'BOS';
+                        events.push({ kind, dir: 1, level: recentH.price, pi: recentH.i, k: i });
+                        lastH = recentH; trend = 1;
+                    }
+                    if (recentL && (!lastL || recentL.i !== lastL.i) && c.c < recentL.price) {
+                        const kind = trend === 1 ? 'CHOCH' : 'BOS';
+                        events.push({ kind, dir: -1, level: recentL.price, pi: recentL.i, k: i });
+                        lastL = recentL; trend = -1;
+                    }
+                }
+
+                const closes = candles.map(c => c.c);
+                const ema20 = emaArray(closes, 20), ema50 = emaArray(closes, 50);
+                const spot = last(closes);
+                const emaBias = spot > last(ema20) && last(ema20) > last(ema50) ? 1 : spot < last(ema20) && last(ema20) < last(ema50) ? -1 : 0;
+                const bias = (trend === 1 && emaBias >= 0) || (emaBias === 1 && trend >= 0) ? 'BULL'
+                    : (trend === -1 && emaBias <= 0) || (emaBias === -1 && trend <= 0) ? 'BEAR' : 'NEUTRAL';
+
+                const atr = atrLast(candles, 14);
+                const obs = [], fvgs = [];
+                for (let i = 2; i < n - 1; i++) {
+                    const prev = candles[i - 1], cur = candles[i], next = candles[i + 1];
+                    if (prev.l > next.h && prev.l - next.h > atr * 0.25) {
+                        const low = next.h, high = prev.l;
+                        const mitigated = candles.slice(i + 2).some(x => x.h >= low && x.l <= high);
+                        fvgs.push({ type: 'FVG', dir: -1, i0: i - 1, low, high, mitigated });
+                    }
+                    if (next.l > prev.h && next.l - prev.h > atr * 0.25) {
+                        const low = prev.h, high = next.l;
+                        const mitigated = candles.slice(i + 2).some(x => x.h >= low && x.l <= high);
+                        fvgs.push({ type: 'FVG', dir: 1, i0: i - 1, low, high, mitigated });
+                    }
+                    if (cur.c < cur.o && next.c > next.o && next.h - cur.l > atr * 0.8) {
+                        const low = cur.l, high = cur.h;
+                        const mitigated = candles.slice(i + 2).some(x => x.l <= high && x.h >= low);
+                        obs.push({ type: 'OB', dir: 1, i0: i, low, high, mitigated });
+                    }
+                    if (cur.c > cur.o && next.c < next.o && cur.h - next.l > atr * 0.8) {
+                        const low = cur.l, high = cur.h;
+                        const mitigated = candles.slice(i + 2).some(x => x.h >= low && x.l <= high);
+                        obs.push({ type: 'OB', dir: -1, i0: i, low, high, mitigated });
+                    }
+                }
+
+                const highs = swings.filter(s => s.kind === 'H'), lows = swings.filter(s => s.kind === 'L');
+                let leg = null;
+                if (bias === 'BULL' && highs.length && lows.length) {
+                    const hi = last(highs);
+                    const lo = [...lows].reverse().find(l => l.i < hi.i);
+                    if (lo && hi.price > lo.price) leg = { dir: 1, low: lo.price, high: hi.price };
+                } else if (bias === 'BEAR' && highs.length && lows.length) {
+                    const lo = last(lows);
+                    const hi = [...highs].reverse().find(h => h.i < lo.i);
+                    if (hi && hi.price > lo.price) leg = { dir: -1, low: lo.price, high: hi.price };
+                }
+
+                return { tfKey, bias, trend, emaBias, atr, swings, highs, lows, events, obs: obs.slice(-12), fvgs: fvgs.slice(-12), leg };
+            }
+
+            function buildKeyLevels(c1, c15, A, spot) {
+                const dayMs = 24 * 3600e3;
+                const now = last(c1).t;
+                const prevDay = c1.filter(c => c.t >= now - 2 * dayMs && c.t < now - dayMs);
+                const pdh = prevDay.length ? Math.max(...prevDay.map(c => c.h)) : null;
+                const pdl = prevDay.length ? Math.min(...prevDay.map(c => c.l)) : null;
+                const asiaBars = c15.filter(c => {
+                    const h = new Date(c.t).getUTCHours();
+                    return h >= 0 && h < 6 && now - c.t < dayMs;
+                });
+                const asia = asiaBars.length ? { high: Math.max(...asiaBars.map(c => c.h)), low: Math.min(...asiaBars.map(c => c.l)) } : null;
+                const eqHighs = [], eqLows = [];
+                const tol = Math.max(40, A.m15.atr * 0.25);
+                for (let i = 1; i < A.m15.highs.length; i++) {
+                    if (Math.abs(A.m15.highs[i].price - A.m15.highs[i - 1].price) <= tol) eqHighs.push(A.m15.highs[i].price);
+                }
+                for (let i = 1; i < A.m15.lows.length; i++) {
+                    if (Math.abs(A.m15.lows[i].price - A.m15.lows[i - 1].price) <= tol) eqLows.push(A.m15.lows[i].price);
+                }
+                return { pdh, pdl, asia, eqHighs, eqLows, spot };
+            }
+
+            function buildProfile(A, c15, c1, adx, session, pattern) {
+                const slice = c1.slice(-48);
+                const pd = {
+                    high: Math.max(...slice.map(c => c.h)),
+                    low: Math.min(...slice.map(c => c.l))
+                };
+                const span = Math.max(1, pd.high - pd.low);
+                const spot = last(c15).c;
+                const pdPos = clamp((spot - pd.low) / span, 0, 1);
+
+                const trs = [];
+                for (let i = 1; i < c15.length; i++) {
+                    trs.push(Math.max(c15[i].h - c15[i].l, Math.abs(c15[i].h - c15[i - 1].c), Math.abs(c15[i].l - c15[i - 1].c)));
+                }
+                const medTr = median(trs.slice(-80)) || 1;
+                const recentTr = median(trs.slice(-12)) || medTr;
+                const volRatio = recentTr / medTr;
+                const volState = volRatio > 1.45 ? 'TINGGI' : volRatio < 0.7 ? 'RENDAH' : 'NORMAL';
+
+                let followCount = 0, totalBrk = 0;
+                for (const ev of A.m15.events.slice(-12)) {
+                    const c = c15[ev.k];
+                    const nxt = c15[ev.k + 1];
+                    if (!c || !nxt) continue;
+                    totalBrk += 1;
+                    if ((ev.dir === 1 && nxt.c > c.c) || (ev.dir === -1 && nxt.c < c.c)) followCount += 1;
+                }
+                const follow = totalBrk >= 3 ? { n: totalBrk, rate: followCount / totalBrk } : null;
+                const character = !follow ? 'MIXED' : follow.rate >= 0.62 ? 'MOMENTUM' : follow.rate <= 0.38 ? 'REVERSAL' : 'MIXED';
+
+                const regime = volState === 'TINGGI' && (adx == null || adx >= 25) ? 'EXPANSION'
+                    : (A.h4.bias === A.h1.bias && A.h4.bias !== 'NEUTRAL' && (adx == null || adx >= 20)) ? 'TREND'
+                    : (A.h4.bias === 'NEUTRAL' && A.h1.bias === 'NEUTRAL') ? 'CHOP' : 'RANGE';
+
+                return { regime, adx, volState, volRatio, pd, pdPos, depthH1: null, depthM15: null, follow, character, session, pattern };
+            }
+
+            // =========================================================================
+            // 9. CHART SWITCHING (AI ZONES + TRADINGVIEW)
+            // =========================================================================
+            function initTradingViewChart(tf = '15') {
                 const container = $('tvChartContainer');
                 if (!container) return;
                 container.innerHTML = '';
                 if (typeof TradingView === 'undefined' || !TradingView.widget) {
-                    container.innerHTML = '<div class="w-full h-full flex items-center justify-center text-xs text-slate-500 p-4 text-center">Carta TradingView tidak tersedia buat sementara.</div>';
+                    container.innerHTML = '<div class="w-full h-full flex items-center justify-center text-xs text-slate-400 px-4 text-center">Widget TradingView tidak dapat dimuatkan. Gunakan AI Zones.</div>';
                     return;
                 }
                 try {
                     new TradingView.widget({
-                        autosize: true, symbol: 'BINANCE:BTCUSD', interval, timezone: 'Asia/Kuala_Lumpur',
-                        theme: 'dark', style: '1', locale: 'en', toolbar_bg: '#090d16', enable_publishing: false,
-                        hide_top_toolbar: true, save_image: false, container_id: 'tvChartContainer',
-                        backgroundColor: '#090d16', gridColor: 'rgba(148, 163, 184, 0.08)'
+                        autosize: true,
+                        symbol: 'BINANCE:BTCUSDT',
+                        interval: tf,
+                        timezone: 'Asia/Kuala_Lumpur',
+                        theme: 'dark',
+                        style: '1',
+                        locale: 'ms_MY',
+                        enable_publishing: false,
+                        hide_side_toolbar: true,
+                        allow_symbol_change: false,
+                        container_id: 'tvChartContainer'
                     });
-                } catch (e) { console.warn('TradingView init failed:', e); }
+                } catch {
+                    container.innerHTML = '<div class="w-full h-full flex items-center justify-center text-xs text-slate-400">Ralat widget TradingView.</div>';
+                }
             }
 
-            function setChartMode(mode, byUser = false) {
-                state.chartMode = mode;
-                if (byUser) state.userPickedChart = true;
-                const ai = $('aiChartWrap'), tv = $('tvChartContainer');
-                const bAi = $('chartModeAi'), bTv = $('chartModeTv');
-                const on = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition';
-                const off = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
-                if (mode === 'ai') {
-                    ai?.classList.remove('hidden'); tv?.classList.add('hidden');
-                    if (bAi) bAi.className = on; if (bTv) bTv.className = off;
-                    $('chartLegend')?.classList.remove('hidden');
+            function setChartMode(mode, userPicked = false) {
+                if (userPicked) state.userPickedChart = true;
+                state.chartMode = mode === 'tv' ? 'tv' : 'ai';
+                const aiWrap = $('aiChartWrap'), tvWrap = $('tvChartContainer');
+                const btnAi = $('chartModeAi'), btnTv = $('chartModeTv');
+                if (state.chartMode === 'ai') {
+                    aiWrap?.classList.remove('hidden');
+                    tvWrap?.classList.add('hidden');
+                    if (btnAi) btnAi.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition';
+                    if (btnTv) btnTv.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
                     drawAiChart();
                 } else {
-                    ai?.classList.add('hidden'); tv?.classList.remove('hidden');
-                    if (bAi) bAi.className = off; if (bTv) bTv.className = on;
-                    $('chartLegend')?.classList.add('hidden');
+                    aiWrap?.classList.add('hidden');
+                    tvWrap?.classList.remove('hidden');
+                    if (btnTv) btnTv.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition';
+                    if (btnAi) btnAi.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
                     initTradingViewChart(state.currentTf);
                 }
             }
 
-            function getSessionInfo(date = new Date()) {
-                const utcHour = date.getUTCHours() + date.getUTCMinutes() / 60;
-                if (utcHour >= 12 && utcHour < 16) return { name: 'NY_OVERLAP', label: 'NY Overlap', quality: 'PRIME' };
-                if (utcHour >= 7 && utcHour < 10) return { name: 'LONDON_OPEN', label: 'London Open', quality: 'PRIME' };
-                if (utcHour >= 10 && utcHour < 12) return { name: 'LONDON_MID', label: 'London Mid', quality: 'FAIR' };
-                if (utcHour >= 16 && utcHour < 21) return { name: 'NY_LATE', label: 'NY Late', quality: 'FAIR' };
-                return { name: 'CRYPTO_24_7', label: 'Crypto 24/7', quality: 'FAIR' };
-            }
-
-            function emaSeries(vals, p) {
-                const out = new Array(vals.length).fill(null);
-                if (vals.length < p) return out;
-                const k = 2 / (p + 1);
-                let e = sum(vals.slice(0, p)) / p;
-                out[p - 1] = e;
-                for (let i = p; i < vals.length; i++) { e = vals[i] * k + e * (1 - k); out[i] = e; }
-                return out;
-            }
-
-            function atrSeries(c, p = 14) {
-                const out = new Array(c.length).fill(null);
-                if (c.length < p + 1) return out;
-                const tr = [0];
-                for (let i = 1; i < c.length; i++) {
-                    tr.push(Math.max(c[i].h - c[i].l, Math.abs(c[i].h - c[i - 1].c), Math.abs(c[i].l - c[i - 1].c)));
-                }
-                let a = sum(tr.slice(1, p + 1)) / p;
-                out[p] = a;
-                for (let i = p + 1; i < c.length; i++) { a = (a * (p - 1) + tr[i]) / p; out[i] = a; }
-                return out;
-            }
-
-            function adxLast(c, p = 14) {
-                if (c.length < p * 2 + 2) return null;
-                const tr = [], pdm = [], mdm = [];
-                for (let i = 1; i < c.length; i++) {
-                    const up = c[i].h - c[i - 1].h, dn = c[i - 1].l - c[i].l;
-                    pdm.push(up > dn && up > 0 ? up : 0);
-                    mdm.push(dn > up && dn > 0 ? dn : 0);
-                    tr.push(Math.max(c[i].h - c[i].l, Math.abs(c[i].h - c[i - 1].c), Math.abs(c[i].l - c[i - 1].c)));
-                }
-                let trS = sum(tr.slice(0, p)), pS = sum(pdm.slice(0, p)), mS = sum(mdm.slice(0, p));
-                const dx = [];
-                const pushDx = () => {
-                    const pdi = 100 * pS / Math.max(1e-9, trS), mdi = 100 * mS / Math.max(1e-9, trS);
-                    dx.push(100 * Math.abs(pdi - mdi) / Math.max(1e-9, pdi + mdi));
-                };
-                pushDx();
-                for (let i = p; i < tr.length; i++) {
-                    trS = trS - trS / p + tr[i]; pS = pS - pS / p + pdm[i]; mS = mS - mS / p + mdm[i];
-                    pushDx();
-                }
-                if (dx.length < p) return null;
-                let adx = sum(dx.slice(0, p)) / p;
-                for (let i = p; i < dx.length; i++) adx = (adx * (p - 1) + dx[i]) / p;
-                return adx;
-            }
-
-            function normalizeSeries(values) {
-                if (!Array.isArray(values)) return [];
-                const out = [];
-                for (const v of values) {
-                    const t = Date.parse(String(v.datetime).replace(' ', 'T') + 'Z');
-                    const o = parseFloat(v.open), h = parseFloat(v.high), l = parseFloat(v.low), c = parseFloat(v.close);
-                    if ([t, o, h, l, c].some(Number.isNaN)) continue;
-                    out.push({ t, o, h, l, c });
-                }
-                out.sort((a, b) => a.t - b.t);
-                return out;
-            }
-
-            function findPivots(c, L) {
-                const piv = [];
-                for (let i = L; i < c.length - L; i++) {
-                    let isH = true, isL = true;
-                    for (let j = 1; j <= L; j++) {
-                        if (c[i - j].h > c[i].h || c[i + j].h >= c[i].h) isH = false;
-                        if (c[i - j].l < c[i].l || c[i + j].l <= c[i].l) isL = false;
-                        if (!isH && !isL) break;
-                    }
-                    if (isH) piv.push({ i, price: c[i].h, type: 'H', conf: i + L });
-                    if (isL) piv.push({ i, price: c[i].l, type: 'L', conf: i + L });
-                }
-                return piv;
-            }
-
-            function alternatePivots(piv) {
-                const sorted = [...piv].sort((a, b) => a.i - b.i);
-                const out = [];
-                for (const p of sorted) {
-                    const prev = last(out);
-                    if (prev && prev.type === p.type) {
-                        if ((p.type === 'H' && p.price > prev.price) || (p.type === 'L' && p.price < prev.price)) out[out.length - 1] = p;
-                    } else out.push(p);
-                }
-                return out;
-            }
-
-            function analyzeStructure(c, L) {
-                const pivots = findPivots(c, L);
-                const byConf = new Map();
-                pivots.forEach(p => { if (!byConf.has(p.conf)) byConf.set(p.conf, []); byConf.get(p.conf).push(p); });
-                let trend = 0, lastH = null, lastL = null;
-                const events = [];
-                for (let k = 0; k < c.length; k++) {
-                    const ps = byConf.get(k);
-                    if (ps) for (const p of ps) { const q = { ...p, broken: false }; if (p.type === 'H') lastH = q; else lastL = q; }
-                    const cl = c[k].c;
-                    if (lastH && !lastH.broken && cl > lastH.price) {
-                        lastH.broken = true;
-                        events.push({ k, dir: 1, kind: trend >= 0 ? 'BOS' : 'CHOCH', level: lastH.price, pi: lastH.i });
-                        trend = 1;
-                    }
-                    if (lastL && !lastL.broken && cl < lastL.price) {
-                        lastL.broken = true;
-                        events.push({ k, dir: -1, kind: trend <= 0 ? 'BOS' : 'CHOCH', level: lastL.price, pi: lastL.i });
-                        trend = -1;
-                    }
-                }
-                return { pivots, trend, events, lastH, lastL };
-            }
-
-            function computeLeg(c, events, trend, atr) {
-                if (!trend) return null;
-                const ev = [...events].reverse().find(e => e.dir === trend);
-                if (!ev) return null;
-                const n = c.length;
-                if (trend === 1) {
-                    let hiI = ev.pi, hi = -Infinity;
-                    for (let j = ev.pi; j < n; j++) if (c[j].h > hi) { hi = c[j].h; hiI = j; }
-                    let loI = ev.pi, lo = Infinity;
-                    for (let j = ev.pi; j <= hiI; j++) if (c[j].l < lo) { lo = c[j].l; loI = j; }
-                    if (hi - lo < 1.5 * atr || last(c).c < lo) return null;
-                    return { dir: 1, low: lo, high: hi, lowI: loI, highI: hiI };
-                }
-                let loI = ev.pi, lo = Infinity;
-                for (let j = ev.pi; j < n; j++) if (c[j].l < lo) { lo = c[j].l; loI = j; }
-                let hiI = ev.pi, hi = -Infinity;
-                for (let j = ev.pi; j <= loI; j++) if (c[j].h > hi) { hi = c[j].h; hiI = j; }
-                if (hi - lo < 1.5 * atr || last(c).c > hi) return null;
-                return { dir: -1, low: lo, high: hi, lowI: loI, highI: hiI };
-            }
-
-            function buildOrderBlocks(c, events, atr) {
-                const n = c.length, obs = [], seen = new Set();
-                for (const e of events.slice(-10)) {
-                    const k = e.k;
-                    let s = e.pi;
-                    if (e.dir === 1) {
-                        let mn = Infinity;
-                        for (let j = e.pi; j <= k; j++) if (c[j].l < mn) { mn = c[j].l; s = j; }
-                        if (c[k].c - mn < 1.0 * atr) continue;
-                    } else {
-                        let mx = -Infinity;
-                        for (let j = e.pi; j <= k; j++) if (c[j].h > mx) { mx = c[j].h; s = j; }
-                        if (mx - c[k].c < 1.0 * atr) continue;
-                    }
-                    const lim = Math.max(0, s - 4);
-                    let j = s;
-                    while (j >= lim && !(e.dir === 1 ? c[j].c < c[j].o : c[j].c > c[j].o)) j--;
-                    if (j < lim) j = s;
-                    if (seen.has(j)) continue;
-                    seen.add(j);
-                    let low, high;
-                    if (e.dir === 1) { low = c[j].l; high = Math.max(c[j].o, c[j].c); }
-                    else { high = c[j].h; low = Math.min(c[j].o, c[j].c); }
-                    if (high - low < 0.25 * atr) { low = c[j].l; high = c[j].h; }
-                    const z = { dir: e.dir, type: 'OB', i0: j, low, high, k, mitigated: false, touches: 0, activeNow: false };
-                    let inT = false;
-                    for (let m = k + 1; m < n; m++) {
-                        if (e.dir === 1 ? c[m].c < z.low : c[m].c > z.high) { z.mitigated = true; break; }
-                        const hit = c[m].l <= z.high && c[m].h >= z.low;
-                        if (hit && !inT) { z.touches++; inT = true; } else if (!hit) inT = false;
-                    }
-                    z.activeNow = !z.mitigated && inT;
-                    obs.push(z);
-                }
-                return obs;
-            }
-
-            function buildFvgs(c, atr) {
-                const out = [], n = c.length, from = Math.max(2, n - 150);
-                for (let i = from; i < n; i++) {
-                    const a = c[i - 2], m = c[i - 1], b = c[i];
-                    if (Math.abs(m.c - m.o) < 0.5 * atr) continue;
-                    if (a.h < b.l) {
-                        let lo = a.h, hi = b.l, filled = false, touched = false;
-                        if (hi - lo < 0.2 * atr) continue;
-                        for (let j = i + 1; j < n; j++) {
-                            if (c[j].l < hi) { touched = true; if (c[j].l <= lo) { filled = true; break; } hi = c[j].l; }
-                        }
-                        if (filled || hi - lo < 0.1 * atr) continue;
-                        out.push({ dir: 1, type: 'FVG', i0: i - 1, low: lo, high: hi, mitigated: false, touches: touched ? 1 : 0, activeNow: c[n - 1].l <= hi && c[n - 1].h >= lo && touched });
-                    } else if (a.l > b.h) {
-                        let lo = b.h, hi = a.l, filled = false, touched = false;
-                        if (hi - lo < 0.2 * atr) continue;
-                        for (let j = i + 1; j < n; j++) {
-                            if (c[j].h > lo) { touched = true; if (c[j].h >= hi) { filled = true; break; } lo = c[j].h; }
-                        }
-                        if (filled || hi - lo < 0.1 * atr) continue;
-                        out.push({ dir: -1, type: 'FVG', i0: i - 1, low: lo, high: hi, mitigated: false, touches: touched ? 1 : 0, activeNow: c[n - 1].h >= lo && c[n - 1].l <= hi && touched });
-                    }
-                }
-                return out;
-            }
-
-            function pullbackDepthMedian(pivots) {
-                const piv = alternatePivots(pivots);
-                const depths = [];
-                for (let x = 0; x + 2 < piv.length; x++) {
-                    const a = piv[x], b = piv[x + 1], d = piv[x + 2];
-                    const leg = Math.abs(b.price - a.price);
-                    if (leg <= 0) continue;
-                    depths.push(clamp(Math.abs(b.price - d.price) / leg, 0, 1.5));
-                }
-                const recent = depths.slice(-14);
-                return recent.length >= 5 ? median(recent) : null;
-            }
-
-            function breakoutFollowThrough(c, events, atr) {
-                let ok = 0, tot = 0;
-                for (const e of events) {
-                    if (e.k + 10 >= c.length) continue;
-                    tot++;
-                    let reached = false;
-                    for (let j = e.k + 1; j <= Math.min(c.length - 1, e.k + 12); j++) {
-                        const ext = e.dir === 1 ? c[j].h - e.level : e.level - c[j].l;
-                        if (ext >= atr) { reached = true; break; }
-                        if (e.dir === 1 ? c[j].c < e.level : c[j].c > e.level) break;
-                    }
-                    if (reached) ok++;
-                }
-                return tot >= 6 ? { rate: ok / tot, n: tot } : null;
-            }
-
-            function analyzeTf(c, key, L) {
-                const atrArr = atrSeries(c, 14);
-                const atrRaw = last(atrArr);
-                const atr = atrRaw || Math.max(50, sum(c.slice(-14).map(x => x.h - x.l)) / Math.min(14, c.length));
-                const closes = c.map(x => x.c);
-                const e21 = emaSeries(closes, 21), e50 = emaSeries(closes, 50);
-                const lc = last(c).c, v21 = last(e21), v50 = last(e50);
-                let emaDir = 0;
-                if (v21 != null && v50 != null) {
-                    if (v21 > v50 && lc > v50) emaDir = 1;
-                    else if (v21 < v50 && lc < v50) emaDir = -1;
-                }
-                const st = analyzeStructure(c, L);
-                const score = st.trend * 2 + emaDir;
-                const bias = score >= 2 ? 'BULL' : score <= -2 ? 'BEAR' : 'NEUTRAL';
-                return {
-                    key, atr, atrArr, emaDir, ema21: v21, ema50: v50,
-                    trend: st.trend, events: st.events, pivots: st.pivots, bias,
-                    leg: computeLeg(c, st.events, st.trend, atr),
-                    obs: buildOrderBlocks(c, st.events, atr),
-                    fvgs: buildFvgs(c, atr),
-                    depth: pullbackDepthMedian(st.pivots),
-                    follow: breakoutFollowThrough(c, st.events, atr),
-                    n: c.length
-                };
-            }
-
-            function unbrokenPivot(c, p) {
-                for (let j = p.i + 1; j < c.length; j++) {
-                    if (p.type === 'H' ? c[j].h > p.price : c[j].l < p.price) return false;
-                }
-                return true;
-            }
-
-            function equalLevels(c, pivots, type, tol, lookback, tf) {
-                const n = c.length;
-                const ps = pivots.filter(p => p.type === type && p.i >= n - lookback).sort((a, b) => a.price - b.price);
-                const clusters = [];
-                let cur = [];
-                for (const p of ps) {
-                    if (cur.length && Math.abs(p.price - cur[cur.length - 1].price) > tol) {
-                        if (cur.length >= 2) clusters.push(cur);
-                        cur = [];
-                    }
-                    cur.push(p);
-                }
-                if (cur.length >= 2) clusters.push(cur);
-                return clusters.map(cl => {
-                    const price = type === 'H' ? Math.max(...cl.map(p => p.price)) : Math.min(...cl.map(p => p.price));
-                    const lastI = Math.max(...cl.map(p => p.i));
-                    let sweptI = -1;
-                    for (let j = lastI + 1; j < n; j++) {
-                        if (type === 'H' ? c[j].h > price + 5 : c[j].l < price - 5) { sweptI = j; break; }
-                    }
-                    return { price, count: cl.length, type, tf, swept: sweptI >= 0, sweptI, lastI };
-                });
-            }
-
-            function rangeHL(c, lookback) {
-                const s = c.slice(-lookback);
-                return { high: Math.max(...s.map(x => x.h)), low: Math.min(...s.map(x => x.l)) };
-            }
-
-            function buildKeyLevels(c1, c15, A, spot) {
-                const list = [];
-                let asia = null, pdh = null, pdl = null;
-                const dayId = t => Math.floor((t - 22 * 3600e3) / 86400e3);
-                const curDay = dayId(last(c1).t);
-                const prev = c1.filter(x => dayId(x.t) === curDay - 1);
-                if (prev.length >= 8) {
-                    pdh = Math.max(...prev.map(x => x.h)); pdl = Math.min(...prev.map(x => x.l));
-                    list.push({ price: pdh, label: 'PDH', side: 'H', w: 3 }, { price: pdl, label: 'PDL', side: 'L', w: 3 });
-                }
-                const byDay = new Map();
-                for (const x of c15) {
-                    if (new Date(x.t).getUTCHours() < 7) {
-                        const d = Math.floor(x.t / 86400e3);
-                        if (!byDay.has(d)) byDay.set(d, []);
-                        byDay.get(d).push(x);
-                    }
-                }
-                const lt = last(c15).t, ld = Math.floor(lt / 86400e3), lh = new Date(lt).getUTCHours();
-                const target = lh >= 7 ? ld : ld - 1;
-                for (let d = target; d >= target - 4; d--) {
-                    const g = byDay.get(d);
-                    if (g && g.length >= 20) {
-                        asia = { high: Math.max(...g.map(x => x.h)), low: Math.min(...g.map(x => x.l)) };
-                        list.push({ price: asia.high, label: 'Asia High', side: 'H', w: 2 }, { price: asia.low, label: 'Asia Low', side: 'L', w: 2 });
-                        break;
-                    }
-                }
-                const stepRound = 1000;
-                const r = Math.max(8 * A.h1.atr, 4000);
-                for (let p = Math.ceil((spot - r) / stepRound) * stepRound; p <= spot + r; p += stepRound) {
-                    list.push({ price: p, label: `$${p.toLocaleString('en-US')}`, side: 'N', w: 1 });
-                }
-                const eq = [
-                    ...equalLevels(c15, A.m15.pivots, 'H', 0.2 * A.m15.atr, 120, 'M15'),
-                    ...equalLevels(c15, A.m15.pivots, 'L', 0.2 * A.m15.atr, 120, 'M15'),
-                    ...equalLevels(c1, A.h1.pivots, 'H', 0.25 * A.h1.atr, 100, 'H1'),
-                    ...equalLevels(c1, A.h1.pivots, 'L', 0.25 * A.h1.atr, 100, 'H1')
-                ];
-                return { list, asia, pdh, pdl, eq };
-            }
-
-            function detectSweep(dir, c15, levels) {
-                const n = c15.length, from = Math.max(1, n - 30);
-                const cands = [];
-                if (dir === 1) {
-                    if (levels.asia) cands.push({ price: levels.asia.low, label: 'Asia Low' });
-                    if (levels.pdl != null) cands.push({ price: levels.pdl, label: 'PDL' });
-                    levels.eq.filter(e => e.type === 'L').forEach(e => cands.push({ price: e.price, label: `EQL ${e.tf}` }));
-                    for (let j = n - 1; j >= from; j--) for (const cd of cands) if (c15[j].l < cd.price - 5 && c15[j].c > cd.price) return { ...cd, i: j };
-                } else {
-                    if (levels.asia) cands.push({ price: levels.asia.high, label: 'Asia High' });
-                    if (levels.pdh != null) cands.push({ price: levels.pdh, label: 'PDH' });
-                    levels.eq.filter(e => e.type === 'H').forEach(e => cands.push({ price: e.price, label: `EQH ${e.tf}` }));
-                    for (let j = n - 1; j >= from; j--) for (const cd of cands) if (c15[j].h > cd.price + 5 && c15[j].c < cd.price) return { ...cd, i: j };
-                }
-                return null;
-            }
-
-            function buildProfile(A, c15, c1, adx, session) {
-                const atrNow = A.m15.atr;
-                const series = A.m15.atrArr.filter(x => x != null).slice(-120);
-                const med = median(series) || atrNow;
-                const volRatio = atrNow / med;
-                const lc = last(c15);
-                const lastRange = lc.h - lc.l;
-                const b4 = A.h4.bias, b1 = A.h1.bias;
-                let regime;
-                if (lastRange > 2.2 * atrNow || volRatio > 1.8) regime = 'EXPANSION';
-                else if (b1 === 'NEUTRAL') regime = (adx != null && adx < 20) ? 'RANGE' : 'CHOP';
-                else if (b4 !== 'NEUTRAL' && b4 !== b1 && (adx == null || adx < 25)) regime = 'CHOP';
-                else if (adx != null && adx < 17) regime = 'RANGE';
-                else regime = 'TREND';
-                const volState = volRatio > 1.4 ? 'TINGGI' : volRatio < 0.7 ? 'RENDAH' : 'NORMAL';
-                const f = A.m15.follow;
-                let character = 'N/A';
-                if (f) character = f.rate >= 0.6 ? 'MOMENTUM' : f.rate <= 0.4 ? 'REVERSAL' : 'CAMPUR';
-                const pd = rangeHL(c1, 80);
-                return {
-                    regime, adx, volRatio, volState, character, follow: f,
-                    depthM15: A.m15.depth, depthH1: A.h1.depth,
-                    pd, pdPos: (last(c15).c - pd.low) / Math.max(1e-6, pd.high - pd.low),
-                    session
-                };
-            }
-
-            const isWin = s => s === 'WIN_TP1' || s === 'WIN_TP2' || s === 'WIN_BE';
-
-            function computeContextStats() {
-                const map = {};
-                let liveWins = 0, liveLosses = 0, activeCount = 0;
-                const bump = (key, win) => {
-                    if (!map[key]) map[key] = { wins: 0, losses: 0, samples: 0 };
-                    map[key].samples++;
-                    if (win) map[key].wins++; else map[key].losses++;
-                };
-                for (const item of state.journal) {
-                    if (ACTIVE_STATUSES.includes(item.status)) activeCount++;
-                    if (item.freshness !== 'LIVE') continue;
-                    if (!(isWin(item.status) || item.status === 'LOSS')) continue;
-                    if (item.direction !== 'BUY' && item.direction !== 'SELL') continue;
-                    const win = isWin(item.status);
-                    if (win) liveWins++; else liveLosses++;
-                    bump(`${item.regime || 'TREND'}|${item.session || 'CRYPTO_24_7'}|${item.direction}`, win);
-                    if (item.zoneKey) bump(`ZON ${item.zoneKey}|${item.direction}`, win);
-                }
-                const weights = {};
-                for (const [k, st] of Object.entries(map)) weights[k] = { ...st, posterior: (st.wins + 2) / (st.samples + 4) };
-                return { weights, liveWins, liveLosses, openCount: activeCount };
-            }
-
-            function getAdaptiveEdge(keys, stats) {
-                let num = 0, den = 0, samples = 0;
-                for (const k of keys) {
-                    const w = stats.weights[k];
-                    if (w && w.samples > 0) { num += w.posterior * w.samples; den += w.samples; samples += w.samples; }
-                }
-                if (!den) return { posterior: 0.5, samples: 0, multiplier: 1 };
-                const posterior = num / den;
-                return { posterior, samples, multiplier: clamp(0.5 + posterior, 0.7, 1.2) };
-            }
-
-            const BASE = {
-                OB: { h4: 40, h1: 34, m15: 26 },
-                FVG: { h4: 28, h1: 26, m15: 20 },
-                OTE: { h4: 20, h1: 18, m15: 14 }
-            };
-            const overlapAmt = (a, b) => Math.min(a.high, b.high) - Math.max(a.low, b.low);
-            function zoneLabel(z) { return z.kind === 'OTE' ? `OTE ${z.tf.toUpperCase()}` : `${z.kind} ${z.tf.toUpperCase()}`; }
-
+            // =========================================================================
+            // 10. CANDIDATE ZONES, TARGETS & PLAN BUILDER
+            // =========================================================================
             function collectCandidates(dir, A, spot, atr15) {
                 const out = [];
-                for (const tf of ['h4', 'h1', 'm15']) {
-                    const a = A[tf];
-                    for (const z of [...a.obs, ...a.fvgs]) {
-                        if (z.dir !== dir || z.mitigated) continue;
-                        if (z.touches - (z.activeNow ? 1 : 0) >= 3) continue;
-                        out.push({ ...z, kind: z.type, tf });
+                for (const tf of [A.h1, A.m15, A.h4]) {
+                    const tag = tf.tfKey.toUpperCase();
+                    for (const z of [...tf.obs, ...tf.fvgs]) {
+                        if (z.mitigated || z.dir !== dir) continue;
+                        const dist = dir === 1 ? Math.max(0, spot - z.high) : Math.max(0, z.low - spot);
+                        out.push({ low: z.low, high: z.high, kinds: [z.type], labels: [`${tag} ${z.type}`], why: [tag], dist, raw: 60 });
                     }
-                    if (a.leg && a.leg.dir === dir && tf !== 'h4') {
-                        const { low, high } = a.leg, rg = high - low;
-                        out.push(dir === 1
-                            ? { dir, kind: 'OTE', tf, low: high - 0.79 * rg, high: high - 0.62 * rg, touches: 0, activeNow: false }
-                            : { dir, kind: 'OTE', tf, low: low + 0.62 * rg, high: low + 0.79 * rg, touches: 0, activeNow: false });
+                    if (tf.leg && tf.leg.dir === dir) {
+                        const span = tf.leg.high - tf.leg.low;
+                        const low = dir === 1 ? tf.leg.low + span * 0.21 : tf.leg.high - span * 0.38;
+                        const high = dir === 1 ? tf.leg.low + span * 0.38 : tf.leg.high - span * 0.21;
+                        const dist = dir === 1 ? Math.max(0, spot - high) : Math.max(0, low - spot);
+                        out.push({ low, high, kinds: ['OTE'], labels: [`${tag} OTE`], why: ['OTE'], dist, raw: 52 });
                     }
                 }
-                return out.filter(z => {
-                    if (z.high - z.low < 5) return false;
-                    if (dir === 1) return z.high <= spot + 0.25 * atr15 && spot >= z.low - 0.1 * atr15;
-                    return z.low >= spot - 0.25 * atr15 && spot <= z.high + 0.1 * atr15;
-                });
+                return out;
             }
 
-            function scoreCandidates(cands, ctx) {
-                const { dir, spot, atr15, pd, levels, depthMed, leg } = ctx;
+            function scoreCandidates(cands, { dir, spot, atr15, pd, levels }) {
+                const span = Math.max(1, pd.high - pd.low);
                 for (const z of cands) {
-                    let s = BASE[z.kind][z.tf];
-                    const why = [];
-                    let ov = 0, hasOte = false;
-                    for (const o of cands) {
-                        if (o === z) continue;
-                        if (overlapAmt(z, o) > 0.05 * atr15) { if (o.kind === 'OTE') hasOte = true; else ov++; }
-                    }
-                    if (hasOte && z.kind !== 'OTE') { s += 16; why.push('OTE'); }
-                    if (ov) { s += Math.min(2, ov) * 10; why.push(`${Math.min(2, ov)}x confluence`); }
-
                     const mid = (z.low + z.high) / 2;
-                    const pos = (mid - pd.low) / Math.max(1e-6, pd.high - pd.low);
+                    const pos = clamp((mid - pd.low) / span, 0, 1);
                     z.pos = pos;
-                    const side = dir === 1 ? pos : 1 - pos;
-                    if (side <= 0.5) { s += 14; why.push(dir === 1 ? 'discount' : 'premium'); }
-                    else if (side <= 0.62) s += 5;
-                    else { s -= 22; why.push('lokasi kurang sesuai'); }
-
-                    let kl = 0;
-                    for (const l of levels.list) {
-                        if (l.side !== 'N' && l.side !== (dir === 1 ? 'L' : 'H')) continue;
-                        if (l.price >= z.low - 0.3 * atr15 && l.price <= z.high + 0.3 * atr15) { kl += l.side === 'N' ? 4 : 8; why.push(l.label); }
-                    }
-                    for (const e of levels.eq) {
-                        if (e.type !== (dir === 1 ? 'L' : 'H')) continue;
-                        if (e.price >= z.low - 0.3 * atr15 && e.price <= z.high + 0.3 * atr15) { kl += 8; why.push(`EQ${e.type} ${e.tf}`); }
-                    }
-                    s += Math.min(14, kl);
-
-                    const pt = z.touches - (z.activeNow ? 1 : 0);
-                    if (pt <= 0) { s += 8; why.push('segar'); } else if (pt === 1) s -= 2; else s -= 12;
-
-                    if (depthMed != null && leg) {
-                        const depth = dir === 1 ? (leg.high - mid) / (leg.high - leg.low) : (mid - leg.low) / (leg.high - leg.low);
-                        if (Math.abs(depth - depthMed) <= 0.12) { s += 6; why.push('selari pullback biasa'); }
-                    }
-                    const dist = dir === 1 ? Math.max(0, spot - z.high) : Math.max(0, z.low - spot);
-                    s -= Math.min(15, dist / atr15 * 1.5);
-                    z.raw = s; z.why = why; z.dist = dist;
+                    let s = z.raw;
+                    if (dir === 1 && pos <= 0.5) s += 14;
+                    if (dir === -1 && pos >= 0.5) s += 14;
+                    if (levels.pdh != null && Math.abs(mid - levels.pdh) < atr15 * 1.5) { s += 8; z.labels.push('PDH'); }
+                    if (levels.pdl != null && Math.abs(mid - levels.pdl) < atr15 * 1.5) { s += 8; z.labels.push('PDL'); }
+                    if (levels.asia && mid >= levels.asia.low - atr15 && mid <= levels.asia.high + atr15) { s += 6; z.labels.push('Asia'); }
+                    s -= (z.dist / Math.max(1, atr15)) * 4;
+                    z.raw = clamp(s, 0, 100);
                 }
             }
 
             function refineZone(best, cands, atr15) {
-                const partners = cands.filter(o => o !== best && overlapAmt(best, o) > 0.05 * atr15)
-                    .sort((a, b) => b.raw - a.raw);
-                let zone = { low: best.low, high: best.high };
-                const parts = [best];
-                for (const p of partners) {
-                    const lo = Math.max(zone.low, p.low), hi = Math.min(zone.high, p.high);
-                    if (hi - lo >= 0.5 * atr15) { zone = { low: lo, high: hi }; parts.push(p); }
-                }
-                return { ...zone, labels: [...new Set(parts.map(zoneLabel))], kinds: [...new Set(parts.map(p => p.kind))], tf: best.tf, parts };
+                const near = cands.filter(z => Math.abs(((z.low + z.high) / 2) - ((best.low + best.high) / 2)) < atr15 * 1.2).slice(0, 3);
+                const low = Math.min(...near.map(x => x.low));
+                const high = Math.max(...near.map(x => x.high));
+                const kinds = [...new Set(near.flatMap(x => x.kinds))];
+                const labels = [...new Set(near.flatMap(x => x.labels))].slice(0, 3);
+                return { low, high, kinds, labels };
             }
 
-            function m15Confirm(dir, zone, c, A) {
-                const n = c.length, look = 8;
-                let touchI = -1;
-                for (let j = Math.max(0, n - look); j < n; j++) {
-                    if (c[j].l <= zone.high && c[j].h >= zone.low) { touchI = j; break; }
+            function m15Confirm(dir, zone, c15, A) {
+                const recent = c15.slice(-4);
+                const lastBar = last(c15);
+                const invalid = dir === 1 ? lastBar.c < zone.low - A.m15.atr * 0.35 : lastBar.c > zone.high + A.m15.atr * 0.35;
+                const touched = recent.some(c => c.l <= zone.high && c.h >= zone.low);
+                const rejected = dir === 1 ? (lastBar.c > lastBar.o && lastBar.l <= zone.high) : (lastBar.c < lastBar.o && lastBar.h >= zone.low);
+                const ev = last(A.m15.events);
+                const structOk = ev && ev.dir === dir && ev.k >= c15.length - 8;
+                return { confirmed: touched && (rejected || structOk), invalid, note: structOk ? 'M15 CHoCH/BOS' : 'M15 Rejection' };
+            }
+
+            function detectSweep(dir, c15, levels) {
+                const slice = c15.slice(-6);
+                if (dir === 1 && levels.pdl != null) {
+                    const hit = slice.find(c => c.l < levels.pdl && c.c > levels.pdl);
+                    if (hit) return { label: 'PDL Sweep', price: levels.pdl };
                 }
-                const lc = last(c);
-                if (dir === 1 ? lc.c < zone.low : lc.c > zone.high) return { touched: true, confirmed: false, invalid: true, note: 'M15 tutup menembusi zon.' };
-                if (touchI < 0) return { touched: false, confirmed: false, invalid: false, note: '' };
-                const ev = A.m15.events.filter(e => e.dir === dir && e.k >= touchI);
-                if (ev.length) {
-                    const e = last(ev);
-                    return { touched: true, confirmed: true, invalid: false, note: `M15 ${e.kind} ${dir === 1 ? 'naik' : 'turun'} selepas sentuh zon` };
+                if (dir === -1 && levels.pdh != null) {
+                    const hit = slice.find(c => c.h > levels.pdh && c.c < levels.pdh);
+                    if (hit) return { label: 'PDH Sweep', price: levels.pdh };
                 }
-                const range = Math.max(1, lc.h - lc.l);
-                const rej = dir === 1
-                    ? ((Math.min(lc.o, lc.c) - lc.l) / range >= 0.4 && lc.c > lc.o && lc.c > zone.low)
-                    : ((lc.h - Math.max(lc.o, lc.c)) / range >= 0.4 && lc.c < lc.o && lc.c < zone.high);
-                if (rej && lc.l <= zone.high && lc.h >= zone.low) return { touched: true, confirmed: true, invalid: false, note: 'Candle M15 menolak zon (wick panjang)' };
-                return { touched: true, confirmed: false, invalid: false, note: '' };
+                return null;
             }
 
             function collectTargets(dir, entry, c1, c4, c15, A, levels) {
-                const out = [];
-                const side = dir === 1 ? 'H' : 'L';
-                const add = (price, label, w) => {
-                    if (dir === 1 ? price > entry : price < entry) out.push({ price, label, w });
+                const t = [];
+                const push = (price, label, w) => {
+                    const d = (price - entry) * dir;
+                    if (d > 0) t.push({ price, label, w, d });
                 };
-                const series = { h4: c4, h1: c1 };
-                for (const tf of ['h4', 'h1']) {
-                    const cc = series[tf];
-                    for (const p of A[tf].pivots) {
-                        if (p.type !== side || p.i < cc.length - 120) continue;
-                        if (unbrokenPivot(cc, p)) add(p.price, `${tf.toUpperCase()} ${dir === 1 ? 'High' : 'Low'}`, tf === 'h4' ? 3 : 2);
-                    }
-                }
-                for (const p of A.m15.pivots) {
-                    if (p.type !== side || p.i < c15.length - 80) continue;
-                    if (unbrokenPivot(c15, p)) add(p.price, `M15 ${dir === 1 ? 'High' : 'Low'}`, 1);
-                }
-                for (const e of levels.eq) if (e.type === side && !e.swept) add(e.price, `EQ${e.type} ${e.tf}`, 2);
-                for (const l of levels.list) if (l.side === side || l.side === 'N') add(l.price, l.label, l.w);
-                out.sort((a, b) => Math.abs(a.price - entry) - Math.abs(b.price - entry));
-                const merged = [];
-                for (const t of out) {
-                    const near = merged.find(m => Math.abs(m.price - t.price) < 0.2 * A.m15.atr);
-                    if (!near) merged.push(t);
-                    else if (t.w > near.w) { near.label = t.label; near.w = t.w; near.price = t.price; }
-                }
-                return merged;
+                if (levels.pdh != null) push(levels.pdh, 'PDH', 3);
+                if (levels.pdl != null) push(levels.pdl, 'PDL', 3);
+                if (levels.asia) { push(levels.asia.high, 'Asia H', 2); push(levels.asia.low, 'Asia L', 2); }
+                for (const s of A.h1.swings.slice(-6)) push(s.price, s.kind === 'H' ? 'H1 High' : 'H1 Low', 2);
+                for (const s of A.m15.swings.slice(-6)) push(s.price, s.kind === 'H' ? 'M15 High' : 'M15 Low', 1);
+                return t;
             }
 
             function pickTargets(dir, entry, R, targets, atr15) {
-                const sorted = targets.map(t => ({ ...t, d: Math.abs(t.price - entry) })).sort((a, b) => a.d - b.d);
-                const buf = Math.max(0.15 * atr15, 20);
-                const adj = p => (dir === 1 ? p - buf : p + buf);
-                const obstacle = sorted.find(t => t.d < 1.2 * R && t.w >= 2) || null;
-                const t1 = sorted.find(t => t.d >= 1.3 * R + buf && t.d <= 4 * R);
-                const t2 = sorted.find(t => t.d >= Math.max(2.2 * R, (t1 ? t1.d : 0) + 0.5 * R) && t.d <= 7 * R);
-                const p1 = t1 ? { price: adj(t1.price), label: t1.label, src: 'LIQ' } : { price: entry + dir * 1.5 * R, label: '1.5R', src: 'RR' };
-                let p2 = t2 ? { price: adj(t2.price), label: t2.label, src: 'LIQ' } : { price: entry + dir * 2.5 * R, label: '2.5R', src: 'RR' };
-                if (Math.abs(p2.price - entry) < Math.abs(p1.price - entry) + 0.4 * R) {
-                    p2 = { price: entry + dir * (Math.abs(p1.price - entry) / R + 0.9) * R, label: 'RR ext', src: 'RR' };
-                }
-                p1.rr = Math.abs(p1.price - entry) / R;
-                p2.rr = Math.abs(p2.price - entry) / R;
-                const blocker = p2.src === 'RR' ? sorted.find(t => t.d > 0 && t.d < p2.rr * R && t.w >= 2 && t.d > p1.rr * R) : null;
-                return { tp1: p1, tp2: p2, obstacle, blocker };
-            }
-
-            function buildPlan(ctx) {
-                const { A, profile, levels, spot, session, stats, c15, c1, c4 } = ctx;
-                const b4 = A.h4.bias, b1 = A.h1.bias;
-                const atr15 = A.m15.atr, atr1 = A.h1.atr;
-                const fmt = formatPrice;
-                if (b1 === 'NEUTRAL') {
-                    return { ok: false, fail: `H1 tiada arah jelas (struktur & EMA bercanggah). Julat H1: $${fmt(profile.pd.low)}–$${fmt(profile.pd.high)}, tunggu sapuan likuiditi di tepi julat.` };
-                }
-                const dir = b1 === 'BULL' ? 1 : -1;
-                const dirTxt = dir === 1 ? 'BUY' : 'SELL';
-                const h4aligned = b4 === b1;
-                const h4opp = b4 !== 'NEUTRAL' && b4 !== b1;
-                if (h4opp && state.strictGuard) return { ok: false, fail: 'H4 berbeza dengan H1 (Strict Guard ON).' };
-
-                let cands = collectCandidates(dir, A, spot, atr15);
-                if (!cands.length) return { ok: false, fail: `Tiada zon OB/FVG/OTE segar untuk ${dirTxt} BTC yang boleh dipercayai — tunggu pullback & struktur baru.` };
-
-                const leg = (A.h1.leg && A.h1.leg.dir === dir) ? A.h1.leg : ((A.m15.leg && A.m15.leg.dir === dir) ? A.m15.leg : null);
-                const depthMed = profile.depthH1 != null ? profile.depthH1 : profile.depthM15;
-                scoreCandidates(cands, { dir, spot, atr15, pd: profile.pd, levels, depthMed, leg });
-                cands = cands.sort((a, b) => b.raw - a.raw);
-                const reachable = cands.filter(z => z.dist <= 3 * atr1 && z.raw >= 35);
-                const best = reachable.length ? reachable[0] : cands[0];
-                if (best.raw < 20) return { ok: false, fail: 'Zon yang ada terlalu lemah (lokasi/kesegaran tidak sesuai).' };
-
-                const zone = refineZone(best, cands, atr15);
-                const zoneKey = [...zone.kinds].sort().join('+');
-                const width = zone.high - zone.low;
-                const inZone = spot >= zone.low - 0.1 * atr15 && spot <= zone.high + 0.1 * atr15;
-                const distPrice = dir === 1 ? Math.max(0, spot - zone.high) : Math.max(0, zone.low - spot);
-                const confirm = m15Confirm(dir, zone, c15, A);
-
-                let phase = 'LIMIT';
-                if (confirm.invalid) phase = 'INVALID';
-                else if (inZone && confirm.confirmed) phase = 'TRIGGERED';
-                else if (inZone) phase = 'IN_ZONE';
-
-                let entry = dir === 1 ? zone.high - 0.3 * width : zone.low + 0.3 * width;
-                if (phase === 'TRIGGERED') entry = spot;
-                const buf = Math.max(0.25 * atr15, 40);
-                let sl = dir === 1 ? zone.low - buf : zone.high + buf;
-                let R = Math.abs(entry - sl);
-                const minR = Math.max(120, 0.6 * atr15);
-                if (R < minR) { sl = dir === 1 ? entry - minR : entry + minR; R = minR; }
-
-                const targets = collectTargets(dir, entry, c1, c4, c15, A, levels);
-                const { tp1, tp2, obstacle, blocker } = pickTargets(dir, entry, R, targets, atr15);
-
-                const sweep = detectSweep(dir, c15, levels);
-                const ctxKeys = [`${profile.regime}|${session.name}|${dirTxt}`, `ZON ${zoneKey}|${dirTxt}`];
-                const edgeInfo = getAdaptiveEdge(ctxKeys, stats);
-
-                let score = clamp(best.raw, 0, 100) * 0.7;
-                score += h4aligned ? 10 : (b4 === 'NEUTRAL' ? 3 : -4);
-                score += session.quality === 'PRIME' ? 6 : session.quality === 'FAIR' ? 2 : -6;
-                score += profile.regime === 'TREND' ? 6 : profile.regime === 'RANGE' ? 1 : -6;
-                if (profile.character === 'MOMENTUM') score += 3; else if (profile.character === 'REVERSAL') score -= 3;
-                if (sweep) score += 8;
-                if (confirm.confirmed) score += 8;
-                if (obstacle) score -= 12;
-                if (blocker) score -= 6;
-                if (tp2.rr < 2) score -= 12;
-                if (R > 2.5 * atr1) score -= 10;
-                if (edgeInfo.samples >= 3) score += (edgeInfo.posterior - 0.5) * 20;
-                score = Math.round(clamp(score, 0, 100));
-
-                const notes = [];
-                if (obstacle) notes.push(`Halangan dekat: ${obstacle.label} @ $${fmt(obstacle.price)}.`);
-                if (blocker) notes.push(`TP2 melepasi ${blocker.label} @ $${fmt(blocker.price)}, jangan tamak.`);
-                if (R > 2.5 * atr1) notes.push('Zon terlalu lebar berbanding ATR H1, kecilkan saiz BTC.');
-
+                const sorted = [...targets].sort((a, b) => a.d - b.d);
+                const t1 = sorted.find(x => x.d >= 1.1 * R);
+                const t2 = sorted.find(x => x.d >= (t1 ? t1.d + 0.6 * R : 1.8 * R));
+                const obstacle = sorted.find(x => x.d > 0 && x.d < 0.9 * R && x.w >= 2) || null;
+                const adj = p => p;
+                const tp1Price = t1 ? adj(t1.price) : entry + dir * R * 1.4;
+                const tp2Price = t2 ? adj(t2.price) : entry + dir * R * 2.2;
+                const rr1 = Math.abs(tp1Price - entry) / Math.max(1e-6, R);
+                const rr2 = Math.abs(tp2Price - entry) / Math.max(1e-6, R);
                 return {
-                    ok: true, dir, dirTxt, zone, zoneKey, score, h4aligned, h4opp, phase, confirm,
-                    entry, sl, R, slUsd: R, tp1, tp2, rr2: tp2.rr, obstacle, blocker, sweep,
-                    distPrice, distAtr1: distPrice / atr1, inZone,
-                    edge: edgeInfo.posterior, edgeSamples: edgeInfo.samples, edgeMult: edgeInfo.multiplier,
-                    why: best.why, notes, pos: best.pos
+                    tp1: { price: tp1Price, label: t1 ? t1.label : '1.4R', rr: rr1 },
+                    tp2: { price: tp2Price, label: t2 ? t2.label : '2.2R', rr: rr2 },
+                    obstacle
                 };
             }
 
-            function decide(ctx) {
-                const { profile, session, freshness, marketClosed, marketAgeMin, plan } = ctx;
-                const waitResult = (reason, P) => ({
-                    grade: 'WAIT', action: 'WAIT', direction: 'NONE', phase: P ? P.phase : 'NONE', riskScale: 0,
-                    edge: P ? P.edge : 0.5, score: P ? P.score : 0, reason, plan: P || null
-                });
-                if (!plan.ok) return waitResult(plan.fail, null);
-                const P = plan;
-                if (state.newsGuard) return waitResult('News Guard aktif, AI menahan entry. Pelan di bawah ialah pratonton.', P);
-                if (freshness === 'STALE' || freshness === 'COOLDOWN') return waitResult(`Data ${freshness}: AI kunci ke WAIT demi kejujuran. Pelan hanya pratonton.`, P);
-                if (marketClosed) return waitResult(`Data tertangguh ${marketAgeMin} minit. Pelan hanya pratonton.`, P);
-                if (profile.regime === 'CHOP') return waitResult('Rejim CHOP: struktur bercanggah, elak entry.', P);
-                if (P.phase === 'INVALID') return waitResult('Zon sudah ditembusi (M15 tutup melepasi), tunggu zon baru.', P);
-                if (P.distAtr1 > 3) return waitResult(`Zon terlalu jauh ($${formatPrice(P.distPrice)} dari harga). Letak alert, bukan order.`, P);
-                if (P.score < 55) return waitResult(`Zon terbaik hanya skor ${P.score}/100, belum cukup kukuh.`, P);
-
-                let grade = (P.score >= 75 && P.h4aligned && profile.regime === 'TREND' && P.rr2 >= 2) ? 'A+' : 'B';
-                const dirTxt = P.dirTxt;
-                let baseScale = grade === 'A+' ? 1 : 0.5;
-                let reason = `${dirTxt} di ${P.zone.labels.join(' + ')} (skor ${P.score}). ${P.h4aligned ? 'H4/H1 selari' : 'H4 berbeza, saiz dikurangkan'}, rejim ${profile.regime}, sesi ${session.label}.`;
-                if (P.sweep) reason += ` Sapuan ${P.sweep.label} baru berlaku.`;
-
-                let finalScale = baseScale * (P.edgeSamples >= 1 ? P.edgeMult : 1);
-                if (profile.regime === 'EXPANSION') { finalScale *= 0.6; reason += ' [Volatiliti meletup: saiz dikecilkan]'; }
-                if (P.edgeSamples >= 3 && P.edge < 0.35) reason += ` [Self-Learning: WR ${Math.round(P.edge * 100)}% rendah]`;
-
-                let action = P.phase === 'TRIGGERED' ? `${dirTxt} NOW` : P.phase === 'IN_ZONE' ? `${dirTxt} DALAM ZON` : `${dirTxt} LIMIT`;
-                return {
-                    grade, action, direction: dirTxt, phase: P.phase,
-                    riskScale: clamp(finalScale, 0.15, 1.25), edge: P.edge, score: P.score, reason, plan: P
-                };
-            }
-
-            function analyzeMarket(raw, ctx) {
+            // =========================================================================
+            // 11. MARKET DATA FETCHERS (BINANCE LIVE + TWELVE DATA + DEMO + CACHE)
+            // =========================================================================
+            function generateDemoData() {
                 const now = Date.now();
-                const trim = (s, ms) => (s.length && last(s).t + ms > now ? s.slice(0, -1) : s);
-                const c4 = trim(raw.h4, TF_MS.h4), c1 = trim(raw.h1, TF_MS.h1), c15 = trim(raw.m15, TF_MS.m15);
-                if (c4.length < 70 || c1.length < 90 || c15.length < 90) {
-                    return { error: `Data tidak cukup (H4 ${c4.length}, H1 ${c1.length}, M15 ${c15.length}). Perlu 200 candle setiap TF.` };
-                }
-                const A = { h4: analyzeTf(c4, 'h4', 2), h1: analyzeTf(c1, 'h1', 3), m15: analyzeTf(c15, 'm15', 3) };
-                const spot = last(raw.m15).c;
-                const lastClosed = last(c15);
-                const ageMs = Math.max(0, now - (lastClosed.t + TF_MS.m15));
-                const marketClosed = ctx.freshness !== 'DEMO' && ageMs > 90 * 60e3;
-                const adx = adxLast(c1, 14);
-                const levels = buildKeyLevels(c1, c15, A, spot);
-                const profile = buildProfile(A, c15, c1, adx, ctx.session);
-                const plan = buildPlan({ A, profile, levels, spot, session: ctx.session, stats: ctx.stats, c15, c1, c4 });
-                const result = decide({
-                    profile, session: ctx.session, freshness: ctx.freshness, marketClosed,
-                    marketAgeMin: Math.round(ageMs / 60000), plan
-                });
-                return { A, profile, levels, spot, result, marketClosed, c15, c1, c4, candleAgeMs: ageMs };
-            }
-
-            function aggregateSeries(m15, ms) {
-                const per = ms / TF_MS.m15, groups = new Map();
-                for (const c of m15) {
-                    const k = Math.floor(c.t / ms);
-                    if (!groups.has(k)) groups.set(k, []);
-                    groups.get(k).push(c);
-                }
-                const out = [];
-                for (const [k, g] of groups) {
-                    if (g.length < per) continue;
-                    out.push({ t: k * ms, o: g[0].o, h: Math.max(...g.map(x => x.h)), l: Math.min(...g.map(x => x.l)), c: last(g).c });
-                }
-                return out.sort((a, b) => a.t - b.t);
-            }
-
-            function buildDemoData(forceScenario) {
-                const scen = forceScenario || ['BULL', 'BEAR', 'RANGE'][Math.floor(Math.random() * 3)];
-                const drift = scen === 'BULL' ? 14 : scen === 'BEAR' ? -14 : 0;
-                const n = 3400, ms = TF_MS.m15;
-                const lastT = Math.floor((Date.now() - ms) / ms) * ms;
-                let p = 94800 + Math.random() * 1500;
-                const phase = Math.random() * 6.28;
-                const out = [];
-                for (let i = 0; i < n; i++) {
-                    const t = lastT - (n - 1 - i) * ms;
-                    const wave = Math.sin(i / 22 + phase) * 0.55 + Math.sin(i / 7 + phase * 2) * 0.25;
-                    const o = p, step = drift + wave * 260 + (Math.random() - 0.5) * 320;
-                    const c = Math.max(10000, o + step);
-                    out.push({ t, o, c, h: Math.max(o, c) + Math.random() * 210, l: Math.min(o, c) - Math.random() * 210 });
-                    p = c;
-                }
-                return {
-                    scenario: scen,
-                    raw: {
-                        m15: out.slice(-OUTPUT_SIZE),
-                        h1: aggregateSeries(out, TF_MS.h1).slice(-OUTPUT_SIZE),
-                        h4: aggregateSeries(out, TF_MS.h4).slice(-OUTPUT_SIZE)
+                const build = (count, stepMs, basePrice, drift) => {
+                    const out = [];
+                    let p = basePrice;
+                    for (let i = count; i > 0; i--) {
+                        const t = now - i * stepMs;
+                        const wave = Math.sin(i * 0.14) * basePrice * 0.004;
+                        const noise = (Math.sin(i * 7.3) + Math.cos(i * 3.1)) * basePrice * 0.0012;
+                        const o = p;
+                        const c = Math.max(1000, p + drift + wave * 0.18 + noise);
+                        const h = Math.max(o, c) + Math.abs(noise) * 0.9 + basePrice * 0.0005;
+                        const l = Math.min(o, c) - Math.abs(noise) * 0.9 - basePrice * 0.0005;
+                        out.push({ t, o, h, l, c });
+                        p = c;
                     }
+                    return out;
+                };
+                const base = 94500;
+                return {
+                    m15: build(OUTPUT_SIZE, TF_MS.m15, base, 12),
+                    h1: build(OUTPUT_SIZE, TF_MS.h1, base - 250, 28),
+                    h4: build(OUTPUT_SIZE, TF_MS.h4, base - 600, 65)
                 };
             }
 
-            function loadOhlcCache() {
-                try { return JSON.parse(safeGet(STORAGE_KEYS.ohlcCache, '{}')) || {}; } catch { return {}; }
+            async function fetchBinanceTickerPrice(signal) {
+                const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', { signal });
+                if (!res.ok) throw new Error(`Binance ticker HTTP ${res.status}`);
+                const json = await res.json();
+                const price = parseFloat(json.price);
+                if (Number.isNaN(price)) throw new Error('Invalid Binance price');
+                return price;
             }
-            function saveOhlcCache(obj) { safeSet(STORAGE_KEYS.ohlcCache, JSON.stringify(obj)); }
 
-            async function fetchBinanceSeries(interval, signal) {
-                const tfMap = { '4h': '4h', '1h': '1h', '15min': '15m' };
-                const binTf = tfMap[interval] || '15m';
-                const url = `https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${encodeURIComponent(binTf)}&limit=${OUTPUT_SIZE}`;
+            async function fetchBinanceKlines(interval, signal) {
+                const url = `https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=${encodeURIComponent(interval)}&limit=${OUTPUT_SIZE}`;
                 const res = await fetch(url, { signal });
-                if (res.status === 429) { const err = new Error('Binance HTTP 429'); err.is429 = true; throw err; }
-                if (!res.ok) throw new Error(`Binance HTTP ${res.status}`);
+                if (!res.ok) throw new Error(`Binance klines HTTP ${res.status}`);
                 const rows = await res.json();
-                if (!Array.isArray(rows)) throw new Error('Data Binance tidak sah');
-                return rows
-                    .map(r => ({ t: Number(r[0]), o: parseFloat(r[1]), h: parseFloat(r[2]), l: parseFloat(r[3]), c: parseFloat(r[4]) }))
-                    .filter(x => ![x.t, x.o, x.h, x.l, x.c].some(Number.isNaN))
-                    .sort((a, b) => a.t - b.t);
+                if (!Array.isArray(rows) || rows.length < 60) throw new Error('Binance klines too short');
+                return rows.map(r => ({
+                    t: Number(r[0]),
+                    o: parseFloat(r[1]),
+                    h: parseFloat(r[2]),
+                    l: parseFloat(r[3]),
+                    c: parseFloat(r[4])
+                })).filter(x => !Number.isNaN(x.t) && ![x.o, x.h, x.l, x.c].some(Number.isNaN));
             }
 
             async function fetchTwelveDataSeries(interval, signal) {
-                const url = `https://api.twelvedata.com/time_series?symbol=BTC/USD&interval=${encodeURIComponent(interval)}&outputsize=${OUTPUT_SIZE}&timezone=UTC&apikey=${encodeURIComponent(state.apiKey)}`;
+                if (!state.apiKey) throw new Error('No Twelve Data API Key');
+                const url = `https://api.twelvedata.com/time_series?symbol=BTC/USD&interval=${encodeURIComponent(interval)}&outputsize=${OUTPUT_SIZE}&apikey=${encodeURIComponent(state.apiKey)}`;
                 const res = await fetch(url, { signal });
-                if (res.status === 429) { const err = new Error('HTTP 429 Rate Limit'); err.is429 = true; throw err; }
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-                if (data.status === 'error' || !Array.isArray(data.values)) {
-                    const msg = data.message || 'Data API tidak sah';
-                    const err = new Error(msg);
-                    if (String(msg).includes('429') || String(msg).toLowerCase().includes('run out of api credits')) err.is429 = true;
-                    throw err;
+                if (res.status === 429) throw new Error('HTTP 429 rate limit');
+                const json = await res.json();
+                if (json.status === 'error' || !Array.isArray(json.values)) {
+                    throw new Error(json.message || 'Twelve Data error');
                 }
-                return normalizeSeries(data.values);
+                const series = normalizeSeries(json.values);
+                if (series.length < 60) throw new Error('Twelve Data series too short');
+                return series;
             }
 
-            function setHeaderStatus(text, color = 'slate') {
-                const txt = $('headerStatusText'), dot = $('headerStatusDot');
-                if (txt) txt.textContent = text;
-                if (dot) {
-                    dot.className = 'w-1.5 h-1.5 rounded-full ';
-                    if (color === 'emerald') dot.className += 'bg-emerald-400';
-                    else if (color === 'amber') dot.className += 'bg-amber-400 animate-pulse';
-                    else if (color === 'rose') dot.className += 'bg-rose-400';
-                    else dot.className += 'bg-slate-400';
-                }
+            function readCacheStore() {
+                try { return JSON.parse(safeGet(STORAGE_KEYS.ohlcCache, '{}')) || {}; } catch { return {}; }
             }
-
-            function setFreshnessBadge(freshness) {
-                const el = $('freshnessBadge');
-                if (!el) return;
-                el.textContent = freshness;
-                el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ';
-                if (freshness === 'LIVE') el.className += 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-                else if (freshness === 'CACHED') el.className += 'bg-sky-500/20 text-sky-300 border-sky-500/40';
-                else if (freshness === 'DEMO') el.className += 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
-                else el.className += 'bg-rose-500/20 text-rose-300 border-rose-500/40';
-            }
-
-            function trigger429Cooldown() {
-                state.cooldownUntil = Date.now() + COOLDOWN_429_MS;
-                safeSet(STORAGE_KEYS.cooldownUntil, String(state.cooldownUntil));
-                startCooldownTicker();
+            function writeCacheStore(store) {
+                safeSet(STORAGE_KEYS.ohlcCache, JSON.stringify(store));
             }
 
             function startCooldownTicker() {
                 if (cooldownTickTimer) clearInterval(cooldownTickTimer);
-                const banner = $('cooldownBanner'), timerEl = $('cooldownTimer');
+                const banner = $('cooldownBanner'), timer = $('cooldownTimer');
                 const tick = () => {
                     const rem = state.cooldownUntil - Date.now();
                     if (rem <= 0) {
                         clearInterval(cooldownTickTimer); cooldownTickTimer = null;
-                        state.cooldownUntil = 0; safeRemove(STORAGE_KEYS.cooldownUntil);
-                        if (banner) banner.classList.add('hidden');
+                        banner?.classList.add('hidden');
                         return;
                     }
-                    if (banner) banner.classList.remove('hidden');
-                    const sec = Math.ceil(rem / 1000);
-                    if (timerEl) timerEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+                    banner?.classList.remove('hidden');
+                    const s = Math.ceil(rem / 1000);
+                    if (timer) timer.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
                 };
                 tick();
                 cooldownTickTimer = setInterval(tick, 1000);
             }
 
             async function loadMarketData(signal, forceLive = false) {
-                const cache = loadOhlcCache();
+                if (state.demoMode) {
+                    return { raw: generateDemoData(), freshness: 'DEMO', source: 'DEMO', sourceLabel: 'Simulasi' };
+                }
+
+                const cache = readCacheStore();
                 const now = Date.now();
-                const spec = [['h4', '4h'], ['h1', '1h'], ['m15', '15min']];
-                const raw = {};
-                let lastError = '';
-
-                // 1) Cuba suapan live Binance BTCUSDT dahulu (selari dengan TradingView BINANCE:BTCUSD)
-                if (state.cooldownUntil <= now) {
-                    const binRes = await Promise.allSettled(spec.map(([, iv]) => fetchBinanceSeries(iv, signal)));
-                    if (signal.aborted) return { aborted: true };
-                    let binOk = true;
-                    binRes.forEach((r, idx) => {
-                        const k = spec[idx][0];
-                        if (r.status === 'fulfilled' && r.value.length >= 90) {
-                            raw[k] = r.value;
-                            cache[k] = { ts: now, data: r.value, src: 'BINANCE' };
-                        } else {
-                            binOk = false;
-                            if (r.status === 'rejected') lastError = r.reason?.message || 'Binance gagal';
-                        }
-                    });
-                    if (binOk) {
-                        saveOhlcCache(cache);
-                        return { raw, freshness: 'LIVE', source: 'BINANCE' };
-                    }
+                const allFresh = !forceLive && ['m15', 'h1', 'h4'].every(k => cache[k] && (now - cache[k].savedAt) < CACHE_TTL[k] && Array.isArray(cache[k].candles) && cache[k].candles.length >= 60);
+                if (allFresh) {
+                    return {
+                        raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles },
+                        freshness: 'CACHED',
+                        source: cache.m15.source || 'CACHE',
+                        sourceLabel: 'Cache TTL'
+                    };
                 }
 
-                // 2) Fallback ke Twelve Data jika API key ada
-                if (state.apiKey) {
-                    const toFetch = [];
-                    for (const [k, iv] of spec) {
-                        const e = cache[k];
-                        if (!forceLive && e?.data?.length && now - e.ts < CACHE_TTL[k]) raw[k] = e.data;
-                        else toFetch.push([k, iv]);
-                    }
-                    if (!toFetch.length) return { raw, freshness: 'CACHED', source: 'CACHE' };
-
-                    if (state.cooldownUntil > now) {
-                        for (const [k] of toFetch) if (cache[k]?.data?.length) raw[k] = cache[k].data;
-                        return { raw: spec.every(([k]) => raw[k]) ? raw : null, freshness: 'COOLDOWN', source: 'CACHE', error: lastError };
-                    }
-
-                    const results = await Promise.allSettled(toFetch.map(([, iv]) => fetchTwelveDataSeries(iv, signal)));
-                    if (signal.aborted) return { aborted: true };
-                    let any429 = false, anyFail = false;
-                    results.forEach((r, idx) => {
-                        const k = toFetch[idx][0];
-                        if (r.status === 'fulfilled' && r.value.length) {
-                            raw[k] = r.value;
-                            cache[k] = { ts: now, data: r.value, src: 'TWELVEDATA' };
-                        } else {
-                            anyFail = true;
-                            if (r.status === 'rejected') {
-                                lastError = r.reason?.message || 'Twelve Data gagal';
-                                if (r.reason?.is429) any429 = true;
-                            }
-                            if (cache[k]?.data?.length) raw[k] = cache[k].data;
-                        }
-                    });
-                    saveOhlcCache(cache);
-                    if (any429) { trigger429Cooldown(); showToast('HTTP 429: Cooldown 90s aktif', 'error'); }
-                    if (spec.every(([k]) => raw[k])) {
-                        return { raw, freshness: anyFail ? (any429 ? 'COOLDOWN' : 'CACHED') : 'LIVE', source: 'TWELVEDATA', error: lastError };
-                    }
-                }
-
-                // 3) Fallback ke cache tempatan jika ada
-                if (spec.every(([k]) => cache[k]?.data?.length)) {
-                    spec.forEach(([k]) => { raw[k] = cache[k].data; });
-                    return { raw, freshness: 'CACHED', source: 'CACHE', error: lastError };
-                }
-                return { raw: null, freshness: 'STALE', source: 'NONE', error: lastError || 'Tiada data live tersedia.' };
-            }
-
-            async function runAutoScan(sourceLabel = 'Manual', forceLive = false) {
-                if (scanAbortController) scanAbortController.abort();
-                scanAbortController = new AbortController();
-                const signal = scanAbortController.signal;
-
-                const btn = $('btnAutoScan'), btnText = $('scanBtnText'), btnIcon = $('scanBtnIcon');
-                if (btn) btn.disabled = true;
-                if (btnText) btnText.textContent = 'Scanning...';
-                if (btnIcon) btnIcon.className = 'fa-solid fa-spinner fa-spin';
-                setHeaderStatus('Scanning', 'amber');
-
-                const session = getSessionInfo(new Date());
-                const stats = computeContextStats();
-
+                // 1. Primary: Binance BTCUSDT live klines
                 try {
-                    let raw = null, freshness = 'IDLE', source = 'IDLE', errMsg = '';
-                    if (state.demoMode) {
-                        raw = buildDemoData().raw; freshness = 'DEMO'; source = 'DEMO';
-                    } else {
-                        const res = await loadMarketData(signal, forceLive);
-                        if (res.aborted) return;
-                        raw = res.raw; freshness = res.freshness; source = res.source || 'LIVE'; errMsg = res.error || '';
+                    const [m15, h1, h4] = await Promise.all([
+                        fetchBinanceKlines('15m', signal),
+                        fetchBinanceKlines('1h', signal),
+                        fetchBinanceKlines('4h', signal)
+                    ]);
+                    const nextCache = {
+                        m15: { savedAt: now, source: 'BINANCE', candles: m15 },
+                        h1: { savedAt: now, source: 'BINANCE', candles: h1 },
+                        h4: { savedAt: now, source: 'BINANCE', candles: h4 }
+                    };
+                    writeCacheStore(nextCache);
+                    return { raw: { m15, h1, h4 }, freshness: 'LIVE', source: 'BINANCE', sourceLabel: 'BTCUSDT' };
+                } catch (binanceErr) {
+                    // 2. Secondary: Twelve Data BTC/USD if key exists
+                    if (state.apiKey && Date.now() >= state.cooldownUntil) {
+                        try {
+                            const [m15, h1, h4] = await Promise.all([
+                                fetchTwelveDataSeries('15min', signal),
+                                fetchTwelveDataSeries('1h', signal),
+                                fetchTwelveDataSeries('4h', signal)
+                            ]);
+                            const nextCache = {
+                                m15: { savedAt: now, source: 'TD', candles: m15 },
+                                h1: { savedAt: now, source: 'TD', candles: h1 },
+                                h4: { savedAt: now, source: 'TD', candles: h4 }
+                            };
+                            writeCacheStore(nextCache);
+                            return { raw: { m15, h1, h4 }, freshness: 'LIVE', source: 'TD', sourceLabel: 'Twelve Data' };
+                        } catch (tdErr) {
+                            if (String(tdErr.message || '').includes('429')) {
+                                state.cooldownUntil = Date.now() + COOLDOWN_429_MS;
+                                safeSet(STORAGE_KEYS.cooldownUntil, String(state.cooldownUntil));
+                                startCooldownTicker();
+                            }
+                        }
                     }
 
-                    if (!raw) {
-                        renderEmpty(freshness, session, sourceLabel, errMsg || 'Gagal mendapatkan data BTC/USD.');
-                        setHeaderStatus(freshness, 'rose');
-                        showToast(errMsg || 'Gagal tarik data BTC/USD', 'error');
-                        return;
+                    // 3. Fallback: Stale cache if available
+                    if (cache.m15?.candles?.length && cache.h1?.candles?.length && cache.h4?.candles?.length) {
+                        return {
+                            raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles },
+                            freshness: 'CACHED',
+                            source: cache.m15.source || 'CACHE',
+                            sourceLabel: 'Fallback Cache'
+                        };
                     }
 
-                    state.lastSource = source;
-                    const out = analyzeMarket(raw, { freshness, session, stats });
-                    if (out.error) {
-                        renderEmpty(freshness, session, sourceLabel, out.error);
-                        setHeaderStatus('Data', 'rose');
-                        return;
-                    }
-
-                    state.data = raw;
-                    state.analysis = out.A;
-                    resolveJournal(raw.m15, freshness);
-                    renderDecision({ ...out, freshness, session, sourceLabel, source });
-                    maybeRecordJournal(out, freshness, session, raw);
-
-                    const r = out.result;
-                    setHeaderStatus(r.grade === 'WAIT' ? 'WAIT' : r.grade, r.grade === 'WAIT' ? 'slate' : 'emerald');
-                    showToast(`${r.action} • ${out.profile.regime} (${source})`, r.grade === 'WAIT' ? 'info' : 'success');
-                    if (!state.userPickedChart && state.chartMode !== 'ai') setChartMode('ai');
-                    else if (state.chartMode === 'ai') drawAiChart();
-                } catch (e) {
-                    if (e?.name === 'AbortError') return;
-                    const msg = e?.message || 'Ralat tidak dijangka';
-                    renderEmpty('STALE', session, sourceLabel, msg);
-                    setHeaderStatus('Error', 'rose');
-                    showToast(msg, 'error');
-                } finally {
-                    if (btn) btn.disabled = false;
-                    if (btnText) btnText.textContent = 'Auto-Scan Now';
-                    if (btnIcon) btnIcon.className = 'fa-solid fa-magnifying-glass-chart';
+                    throw new Error(binanceErr?.message || 'Gagal memuatkan data pasaran');
                 }
             }
 
-            function renderTfBadge(id, val) {
+            // =========================================================================
+            // 12. SIGNAL & PLAN EVALUATION
+            // =========================================================================
+            function buildPlan(dir, A, c15, c1, c4, levels, profile, stats, session, pattern) {
+                const spot = last(c15).c;
+                const atr15 = A.m15.atr;
+                const cands = collectCandidates(dir, A, spot, atr15);
+                if (!cands.length) return null;
+                scoreCandidates(cands, { dir, spot, atr15, pd: profile.pd, levels });
+                cands.sort((a, b) => b.raw - a.raw);
+                const zone = refineZone(cands[0], cands, atr15);
+                const h4aligned = A.h4.bias === (dir === 1 ? 'BULL' : 'BEAR');
+                const h1aligned = A.h1.bias === (dir === 1 ? 'BULL' : 'BEAR');
+                const inDiscountOrPremium = dir === 1 ? profile.pdPos <= 0.55 : profile.pdPos >= 0.45;
+                const conf = m15Confirm(dir, zone, c15, A);
+                const sweep = detectSweep(dir, c15, levels);
+
+                const mid = (zone.low + zone.high) / 2;
+                const touched = spot <= zone.high && spot >= zone.low;
+                const past = dir === 1 ? spot < zone.low - atr15 * 0.25 : spot > zone.high + atr15 * 0.25;
+                const phase = conf.invalid || past ? 'INVALID' : (touched && conf.confirmed) ? 'TRIGGERED' : 'WAITING_ZONE';
+
+                const entry = phase === 'TRIGGERED' ? spot : (dir === 1 ? Math.min(spot * 0.999, zone.high) : Math.max(spot * 1.001, zone.low));
+                const slPad = Math.max(atr15 * 0.9, (zone.high - zone.low) * 0.35);
+                const sl = dir === 1 ? Math.min(zone.low, entry) - slPad : Math.max(zone.high, entry) + slPad;
+                const R = Math.max(atr15 * 0.8, Math.abs(entry - sl));
+                const slUsd = Math.abs(entry - sl);
+
+                const targets = collectTargets(dir, entry, c1, c4, c15, A, levels);
+                const picked = pickTargets(dir, entry, R, targets, atr15);
+
+                const zoneKey = zone.kinds[0] || 'ZONE';
+                const edgeInfo = getAdaptiveEdge([
+                    `${profile.regime}|${session.name}|${dir === 1 ? 'BUY' : 'SELL'}`,
+                    `ZON ${zoneKey}|${dir === 1 ? 'BUY' : 'SELL'}`
+                ], stats);
+
+                let score = clamp(Math.round(cands[0].raw * 0.72 + (h4aligned ? 14 : 0) + (h1aligned ? 10 : 0) + (conf.confirmed ? 10 : 0) + (sweep ? 8 : 0)), 25, 96);
+                const setupType = h4aligned ? 'CONTINUATION' : 'REVERSAL';
+                const mlFeatures = buildMlFeatures({ score, h4aligned, sweep: Boolean(sweep), dir, rr2: picked.tp2.rr }, profile, session, pattern);
+                const mlProb = predictMlProb(mlFeatures);
+
+                const notes = [];
+                if (!h4aligned) notes.push('H4 tidak selari dengan arah — dianggap REVERSAL berisiko lebih tinggi.');
+                if (!inDiscountOrPremium) notes.push('Harga berada di luar kawasan Discount/Premium H1 terbaik.');
+                if (session.quality === 'LOW') notes.push('Sesi Asia/Off-Peak: likuiditi lebih nipis.');
+                if (picked.obstacle) notes.push(`Halangan berdekatan: ${picked.obstacle.label} @ $${formatPrice(picked.obstacle.price)}.`);
+
+                return {
+                    dir,
+                    dirTxt: dir === 1 ? 'BUY' : 'SELL',
+                    setupType,
+                    h4aligned,
+                    h1aligned,
+                    inDiscountOrPremium,
+                    zone,
+                    zoneKey,
+                    phase,
+                    entry,
+                    sl,
+                    slUsd,
+                    tp1: picked.tp1,
+                    tp2: picked.tp2,
+                    rr2: picked.tp2.rr,
+                    confirmed: conf.confirmed,
+                    confirmNote: conf.note,
+                    sweep,
+                    score,
+                    edge: edgeInfo.posterior,
+                    edgeMult: edgeInfo.multiplier,
+                    mlProb,
+                    mlFeatures,
+                    pattern,
+                    notes
+                };
+            }
+
+            function evaluateSignal(A, c15, c1, c4, levels, profile, stats, session, pattern) {
+                const buyPlan = buildPlan(1, A, c15, c1, c4, levels, profile, stats, session, pattern);
+                const sellPlan = buildPlan(-1, A, c15, c1, c4, levels, profile, stats, session, pattern);
+
+                let chosen = null;
+                if (buyPlan && sellPlan) {
+                    const bScore = buyPlan.score + (A.h1.bias === 'BULL' ? 8 : 0);
+                    const sScore = sellPlan.score + (A.h1.bias === 'BEAR' ? 8 : 0);
+                    chosen = bScore >= sScore ? buyPlan : sellPlan;
+                } else {
+                    chosen = buyPlan || sellPlan;
+                }
+
+                if (!chosen) {
+                    return { action: 'WAIT', direction: 'NONE', grade: '—', riskScale: 0, edge: 0.5, mlProb: null, plan: null, reason: 'Tiada zon OB/FVG/OTE yang sah ditemui.' };
+                }
+
+                const baseResult = {
+                    direction: chosen.dirTxt,
+                    edge: chosen.edge,
+                    mlProb: chosen.mlProb,
+                    plan: chosen
+                };
+
+                if (state.newsGuard) {
+                    return { ...baseResult, action: 'WAIT', grade: 'HOLD', riskScale: 0, reason: 'News Guard aktif — entry ditahan buat sementara.' };
+                }
+
+                if (profile.regime === 'CHOP') {
+                    return { ...baseResult, action: 'WAIT', grade: 'CHOP', riskScale: 0, reason: 'Rejim CHOP — struktur tidak jelas, tunggu arah baru.' };
+                }
+
+                if (chosen.phase === 'INVALID') {
+                    return { ...baseResult, action: 'WAIT', grade: 'INV', riskScale: 0, reason: 'Zon entry sudah terbatal (price close melepasi invalidation).' };
+                }
+
+                if (state.apPullbackGate) {
+                    if (!chosen.h4aligned || !chosen.h1aligned) {
+                        return { ...baseResult, action: 'WAIT', grade: 'GATE', riskScale: 0, reason: 'A+ Pullback Gate (STRICT): H4 & H1 mesti selari untuk setup pullback.' };
+                    }
+                    if (!chosen.inDiscountOrPremium) {
+                        return { ...baseResult, action: 'WAIT', grade: 'GATE', riskScale: 0, reason: 'A+ Pullback Gate (STRICT): Tunggu pullback ke Discount/Premium H1.' };
+                    }
+                    if (session.quality === 'LOW' && state.lastSource !== 'DEMO') {
+                        return { ...baseResult, action: 'WAIT', grade: 'SESI', riskScale: 0, reason: 'A+ Pullback Gate (STRICT): Sesi Asia/Off-Peak ditapis keluar.' };
+                    }
+                }
+
+                if (state.strictGuard && !chosen.h4aligned) {
+                    return { ...baseResult, action: 'WAIT', grade: 'B', riskScale: 0, reason: 'Strict Confluence Guard aktif: H4 tidak selari dengan arah signal.' };
+                }
+
+                const isAP = chosen.h4aligned && chosen.h1aligned && chosen.inDiscountOrPremium && chosen.score >= 65;
+                const grade = isAP ? 'A+' : 'B';
+                const riskScale = clamp((isAP ? 1.0 : 0.5) * chosen.edgeMult, 0.25, 1.25);
+                const action = chosen.phase === 'TRIGGERED' ? `${chosen.dirTxt} NOW` : `${chosen.dirTxt} LIMIT`;
+                const reason = `${grade} ${chosen.setupType} • ${chosen.zone.labels.join('+')} • Score ${chosen.score} • ML ${Math.round(chosen.mlProb * 100)}%.`;
+
+                return { ...baseResult, action, grade, riskScale, reason };
+            }
+
+            // =========================================================================
+            // 13. UI BADGES & PLAN RENDERERS
+            // =========================================================================
+            function setFreshnessBadge(freshness) {
+                const el = $('freshnessBadge');
+                if (!el) return;
+                el.textContent = freshness;
+                if (freshness === 'LIVE') el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                else if (freshness === 'DEMO') el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+                else el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+            }
+
+            function renderTfBadge(id, bias) {
                 const el = $(id);
                 if (!el) return;
-                el.textContent = val;
-                el.className = 'text-xs font-extrabold font-mono mt-0.5 ' + (val === 'BULL' ? 'text-emerald-400' : val === 'BEAR' ? 'text-rose-400' : 'text-slate-300');
-            }
-
-            const chip = (txt, cls = 'bg-slate-800 text-slate-300') => `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono ${cls}">${txt}</span>`;
-
-            function renderEmpty(freshness, session, sourceLabel, reason) {
-                setFreshnessBadge(freshness);
-                const res = { grade: 'WAIT', action: 'WAIT', direction: 'NONE', riskScale: 0, edge: 0.5, plan: null, reason };
-                state.lastResult = res;
-                if ($('signalAction')) { $('signalAction').textContent = 'WAIT'; $('signalAction').className = 'text-2xl font-extrabold tracking-tight text-slate-300'; }
-                if ($('signalGradeBadge')) { $('signalGradeBadge').textContent = 'WAIT'; $('signalGradeBadge').className = 'px-2 py-0.5 rounded-lg text-[11px] font-extrabold font-mono border bg-slate-800 text-slate-300 border-slate-700'; }
-                if ($('signalReason')) $('signalReason').textContent = reason;
-                if ($('sessionBadge')) $('sessionBadge').textContent = `SESSION: ${session.label}`;
-                if ($('lastScanTime')) $('lastScanTime').textContent = `${formatTime()} • ${sourceLabel}`;
-                renderPlanBlock(null, res);
-                updateLotCalculatorUi();
+                el.textContent = bias;
+                el.className = 'text-xs font-extrabold font-mono mt-0.5 ' +
+                    (bias === 'BULL' ? 'text-emerald-400' : bias === 'BEAR' ? 'text-rose-400' : 'text-slate-300');
             }
 
             function renderPlanBlock(P, result) {
-                const elRange = $('entryZoneRange'), elNote = $('entryTriggerNote'), elChips = $('zoneChips');
-                const elConf = $('confBadge'), elPhase = $('zonePhaseBadge');
-                const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+                const set = (id, v) => { if ($(id)) $(id).textContent = v; };
+                const chips = $('zoneChips');
                 if (!P) {
-                    if (elRange) elRange.textContent = '—';
-                    if (elNote) elNote.textContent = 'Trigger: Tiada zon aktif, tunggu struktur jelas.';
-                    if (elChips) elChips.innerHTML = '';
-                    if (elConf) { elConf.textContent = 'Conf: —'; elConf.className = 'shrink-0 text-[10px] font-mono font-bold text-slate-400'; }
-                    if (elPhase) { elPhase.textContent = '—'; elPhase.className = 'ml-1 px-1.5 py-0.5 rounded text-[9px] font-mono bg-slate-800 text-slate-400'; }
-                    ['levelEntry', 'levelSL', 'levelTP1', 'levelTP2'].forEach(id => set(id, '—'));
-                    ['levelEntrySub', 'levelSLSub', 'levelTP1Sub', 'levelTP2Sub'].forEach(id => set(id, '—'));
+                    set('zonePhaseBadge', 'TIADA');
+                    set('entryZoneRange', '—');
+                    set('confBadge', 'Conf: —');
+                    set('entryTriggerNote', result.reason || 'Menunggu zon yang sah.');
+                    if (chips) chips.innerHTML = '';
+                    set('levelEntry', '—'); set('levelEntrySub', '—');
+                    set('levelSL', '—'); set('levelSLSub', '—');
+                    set('levelTP1', '—'); set('levelTP1Sub', '—');
+                    set('levelTP2', '—'); set('levelTP2Sub', '—');
                     return;
                 }
-                const tradable = result.direction !== 'NONE';
-                if (elRange) elRange.textContent = `$${formatPrice(P.zone.low)} – $${formatPrice(P.zone.high)}`;
-                if (elChips) {
-                    elChips.innerHTML = P.zone.labels.map(l => chip(l, P.dir === 1 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300')).join('') +
-                        P.why.filter(w => !/^OTE$|confluence/.test(w)).slice(0, 3).map(w => chip(w)).join('');
+                set('zonePhaseBadge', P.phase === 'TRIGGERED' ? 'TRIGGERED' : P.phase === 'INVALID' ? 'BATAL' : 'MENUNGGU');
+                set('entryZoneRange', `$${formatPrice(P.zone.low)} – $${formatPrice(P.zone.high)}`);
+                set('confBadge', `Conf: ${P.confirmed ? 'OK' : 'WAIT'}`);
+                set('entryTriggerNote', `Trigger: ${P.confirmNote} • ${P.setupType} • R:R TP2 1:${P.rr2.toFixed(1)}`);
+                if (chips) {
+                    chips.innerHTML = P.zone.labels.map(lbl => `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">${lbl}</span>`).join('');
                 }
-                if (elConf) {
-                    elConf.textContent = `Conf: ${P.score}/100`;
-                    elConf.className = 'shrink-0 text-[10px] font-mono font-bold ' + (P.score >= 75 ? 'text-emerald-400' : P.score >= 55 ? 'text-amber-300' : 'text-slate-400');
-                }
-                if (elPhase) {
-                    const labelMap = { LIMIT: 'LIMIT', IN_ZONE: 'DALAM ZON', TRIGGERED: 'TRIGGER', INVALID: 'BATAL' };
-                    elPhase.textContent = tradable ? labelMap[P.phase] || P.phase : 'WATCHLIST';
-                    elPhase.className = 'ml-1 px-1.5 py-0.5 rounded text-[9px] font-mono ' + (tradable ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400');
-                }
-                let note;
-                if (P.phase === 'TRIGGERED') note = `Trigger: ${P.confirm.note}. Masuk pasaran, SL di luar zon.`;
-                else if (P.phase === 'IN_ZONE') note = 'Trigger: Harga dalam zon, tunggu M15 CHoCH/BOS atau candle penolakan sebelum masuk.';
-                else if (P.phase === 'INVALID') note = 'Zon sudah ditembusi, jangan entry.';
-                else note = `Trigger: Limit ${P.dirTxt} di $${formatPrice(P.entry)} ($${formatPrice(P.distPrice)} dari harga). Batal jika M15 tutup ${P.dir === 1 ? 'bawah' : 'atas'} $${formatPrice(P.dir === 1 ? P.zone.low : P.zone.high)}.`;
-                if (!tradable) note = `Watchlist: ${note.replace(/^Trigger: /, '')}`;
-                if (elNote) elNote.textContent = note;
-
                 set('levelEntry', `$${formatPrice(P.entry)}`);
                 set('levelEntrySub', P.phase === 'TRIGGERED' ? 'pasaran' : 'limit');
                 set('levelSL', `$${formatPrice(P.sl)}`);
@@ -1621,103 +1473,162 @@
                 set('levelTP2Sub', `${P.tp2.label} • 1:${P.tp2.rr.toFixed(1)}`);
             }
 
-            function renderMarketRead({ A, profile, levels, result, marketClosed }) {
-                const P = result.plan;
-                const box = $('marketProfile'), list = $('aiReadList');
-                if (box) {
-                    const volCls = profile.volState === 'TINGGI' ? 'text-rose-300' : profile.volState === 'RENDAH' ? 'text-sky-300' : 'text-slate-200';
-                    const chCls = profile.character === 'MOMENTUM' ? 'text-emerald-300' : profile.character === 'REVERSAL' ? 'text-amber-300' : 'text-slate-200';
-                    const cell = (k, v, cls = 'text-slate-200') => `<div class="bg-slate-950/70 border border-slate-800 rounded-lg px-2 py-1.5 flex items-center justify-between"><span class="text-slate-500">${k}</span><span class="font-bold ${cls}">${v}</span></div>`;
-                    box.innerHTML = [
-                        cell('Rejim', profile.regime, 'text-cyan-300'),
-                        cell('ADX H1', profile.adx != null ? profile.adx.toFixed(0) : '—'),
-                        cell('Volatiliti', `${profile.volState} ×${profile.volRatio.toFixed(2)}`, volCls),
-                        cell('Breakout M15', profile.follow ? `${Math.round(profile.follow.rate * 100)}% ${profile.character}` : 'N/A', chCls),
-                        cell('Pullback biasa', profile.depthH1 != null ? `${Math.round(profile.depthH1 * 100)}% (H1)` : (profile.depthM15 != null ? `${Math.round(profile.depthM15 * 100)}% (M15)` : '—')),
-                        cell('Lokasi H1', `${profile.pdPos < 0.5 ? 'DISCOUNT' : 'PREMIUM'} ${Math.round(profile.pdPos * 100)}%`, profile.pdPos < 0.5 ? 'text-emerald-300' : 'text-rose-300')
-                    ].join('');
-                }
-                if (!list) return;
-                const f = formatPrice;
-                const lines = [];
-                const ev1 = last(A.h1.events);
-                const evTxt = ev1 ? `${ev1.kind} ${ev1.dir === 1 ? 'naik' : 'turun'} @ $${f(ev1.level)}` : 'tiada';
-                lines.push(['fa-layer-group text-sky-400', `Struktur: H4 <b>${A.h4.bias}</b> • H1 <b>${A.h1.bias}</b> • M15 ${A.m15.trend === 1 ? 'HH/HL' : A.m15.trend === -1 ? 'LH/LL' : 'mendatar'}. Pecahan H1 terakhir: ${evTxt}.`]);
-                lines.push(['fa-location-dot text-amber-400', `Julat H1 $${f(profile.pd.low)}–$${f(profile.pd.high)}, harga di <b>${profile.pdPos < 0.5 ? 'discount' : 'premium'}</b> (${Math.round(profile.pdPos * 100)}%).`]);
-                if (profile.follow) {
-                    const tip = profile.character === 'MOMENTUM' ? 'breakout cenderung diteruskan.' : profile.character === 'REVERSAL' ? 'breakout kerap gagal, utamakan sapuan likuiditi.' : 'perangai bercampur, tunggu pengesahan M15.';
-                    lines.push(['fa-chart-line text-emerald-400', `Perangai: ${profile.follow.n} pecahan M15 terkini, ${Math.round(profile.follow.rate * 100)}% diteruskan — ${tip}`]);
-                }
-                const lvl = [];
-                if (levels.asia) lvl.push(`Asia $${f(levels.asia.low)}–$${f(levels.asia.high)}`);
-                if (levels.pdh != null) lvl.push(`PDH $${f(levels.pdh)} / PDL $${f(levels.pdl)}`);
-                if (lvl.length) lines.push(['fa-water text-sky-300', `Level penting: ${lvl.join(' • ')}.`]);
-                if (P && P.sweep) lines.push(['fa-bolt text-amber-300', `Sapuan likuiditi: <b>${P.sweep.label}</b> @ $${f(P.sweep.price)}.`]);
-                if (P) {
-                    lines.push(['fa-bullseye text-emerald-400', `Sasaran: TP1 <b>${P.tp1.label}</b> @ $${f(P.tp1.price)} (1:${P.tp1.rr.toFixed(1)}), TP2 <b>${P.tp2.label}</b> @ $${f(P.tp2.price)} (1:${P.tp2.rr.toFixed(1)}).`]);
-                    P.notes.forEach(n => lines.push(['fa-triangle-exclamation text-amber-400', n]));
-                }
-                if (marketClosed) lines.push(['fa-moon text-slate-400', 'Data agak lama. Zon ini untuk persediaan.']);
-                list.innerHTML = lines.map(([ic, txt]) => `<li class="flex gap-2"><i class="fa-solid ${ic} mt-0.5 w-3.5 text-center shrink-0 text-[10px]"></i><span>${txt}</span></li>`).join('');
-            }
-
             function renderDecision(out) {
-                const { A, profile, levels, spot, result, freshness, session, sourceLabel, source, candleAgeMs } = out;
-                const P = result.plan;
-                state.lastSpotPrice = spot;
+                const { A, profile, spot, result, freshness, session, sourceLabel, candleAgeMs, marketClosed, pattern } = out;
                 state.lastResult = result;
+                state.lastSpotPrice = spot;
 
                 setFreshnessBadge(freshness);
-                renderTfBadge('tfH4Status', A.h4.bias);
-                renderTfBadge('tfH1Status', A.h1.bias);
-                renderTfBadge('tfM15Status', A.m15.trend === 1 ? 'BULL' : A.m15.trend === -1 ? 'BEAR' : 'NEUTRAL');
+                if ($('spotPriceDisplay')) $('spotPriceDisplay').textContent = `$${formatPrice(spot)}`;
+                if ($('lastScanTime')) $('lastScanTime').textContent = `Scan: ${formatTime()}`;
+
+                const ageMin = Math.max(1, Math.round(candleAgeMs / 60000));
+                if ($('candleAgeText')) {
+                    $('candleAgeText').textContent = freshness === 'LIVE' ? `Live • ${sourceLabel}` : `Candle: ${ageMin}m lalu`;
+                }
 
                 if ($('regimeBadge')) $('regimeBadge').textContent = `REGIME: ${profile.regime}`;
                 if ($('sessionBadge')) $('sessionBadge').textContent = `SESSION: ${session.label}`;
-                if ($('aiEdgeBadge')) $('aiEdgeBadge').textContent = `Edge: ${Math.round(result.edge * 100)}%`;
 
-                const elAction = $('signalAction');
-                if (elAction) {
-                    elAction.textContent = result.action;
-                    elAction.className = 'text-2xl font-extrabold tracking-tight ' + (result.direction === 'BUY' ? 'text-emerald-400' : result.direction === 'SELL' ? 'text-rose-400' : 'text-slate-300');
+                const actEl = $('signalAction');
+                if (actEl) {
+                    actEl.textContent = result.action;
+                    actEl.className = 'text-2xl font-extrabold tracking-tight ' +
+                        (result.direction === 'BUY' ? 'text-emerald-400' : result.direction === 'SELL' ? 'text-rose-400' : 'text-slate-300');
                 }
-                const elGrade = $('signalGradeBadge');
-                if (elGrade) {
-                    elGrade.textContent = result.grade;
-                    elGrade.className = 'px-2 py-0.5 rounded-lg text-[11px] font-extrabold font-mono border ' +
-                        (result.grade === 'A+' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : result.grade === 'B' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-slate-800 text-slate-300 border-slate-700');
-                }
-                if ($('signalReason')) $('signalReason').textContent = result.reason;
-                if ($('spotPriceDisplay')) $('spotPriceDisplay').textContent = `$${formatPrice(spot)}`;
-                if ($('candleAgeText')) {
-                    const mins = Math.max(0, Math.round(candleAgeMs / 60000));
-                    const lastBar = state.data?.m15 && last(state.data.m15);
-                    const barClock = lastBar ? new Date(lastBar.t).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
-                    $('candleAgeText').textContent = freshness === 'DEMO'
-                        ? 'Candle: demo'
-                        : `Bar ${barClock} • ${mins < 60 ? mins + 'm' : Math.floor(mins / 60) + 'h'} lalu`;
-                }
-                if ($('lastScanTime')) $('lastScanTime').textContent = `${formatTime()} • ${source} (${sourceLabel})`;
 
-                renderPlanBlock(P, result);
-                renderAtrCheck(A.m15.atr, P ? P.slUsd : null);
-                renderMarketRead(out);
+                const gradeEl = $('signalGradeBadge');
+                if (gradeEl) {
+                    gradeEl.textContent = result.grade || '—';
+                    gradeEl.className = 'px-2 py-0.5 rounded-lg text-[11px] font-extrabold font-mono border ' +
+                        (result.grade === 'A+' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                        : result.grade === 'B' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                        : 'bg-slate-800 text-slate-300 border-slate-700');
+                }
+
+                if ($('aiEdgeBadge')) $('aiEdgeBadge').textContent = `Edge: ${Math.round((result.edge || 0.5) * 100)}%`;
+                if ($('mlProbBadge')) {
+                    const pct = typeof result.mlProb === 'number' ? `${Math.round(result.mlProb * 100)}%` : '—';
+                    $('mlProbBadge').textContent = `ML Prob: ${pct}`;
+                }
+                if ($('mlPatternBadge')) {
+                    const patTxt = pattern && pattern.label ? pattern.label : 'Tiada';
+                    $('mlPatternBadge').innerHTML = `<i class="fa-solid fa-shapes text-fuchsia-400 mr-1"></i>Pattern: ${patTxt}`;
+                }
+
+                if ($('signalReason')) {
+                    $('signalReason').textContent = marketClosed
+                        ? `${result.reason} (Nota: Candle bukan LIVE / pasaran rehat).`
+                        : result.reason;
+                }
+
+                renderTfBadge('tfH4Status', A.h4.bias);
+                renderTfBadge('tfH1Status', A.h1.bias);
+                renderTfBadge('tfM15Status', A.m15.bias);
+
+                renderPlanBlock(result.plan, result);
                 updateLotCalculatorUi();
-                renderJournal();
+
+                const atrPct = spot > 0 ? ((A.m15.atr / spot) * 100).toFixed(2) : '0.00';
+                const adxTxt = profile.adx != null ? profile.adx.toFixed(1) : 'N/A';
+                if ($('atrCheckText')) {
+                    $('atrCheckText').textContent = `ATR(14) M15: $${formatPrice(A.m15.atr)} (${atrPct}%) • ADX H1: ${adxTxt} • Vol: ${profile.volState}`;
+                }
+
+                const mp = $('marketProfile');
+                if (mp) {
+                    const pdPct = Math.round((profile.pdPos || 0.5) * 100);
+                    const followTxt = profile.follow ? `${Math.round(profile.follow.rate * 100)}% (${profile.follow.n})` : 'N/A';
+                    mp.innerHTML = [
+                        `<div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-300">P/D H1: <span class="text-amber-300 font-bold">${pdPct}%</span></div>`,
+                        `<div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-300">Follow: <span class="text-cyan-300 font-bold">${followTxt}</span></div>`,
+                        `<div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-300">Watak: <span class="text-emerald-300 font-bold">${profile.character}</span></div>`,
+                        `<div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-300">Gate: <span class="text-fuchsia-300 font-bold">${state.apPullbackGate ? 'A+ STRICT' : 'RELAXED'}</span></div>`
+                    ].join('');
+                }
+
+                const list = $('aiReadList');
+                if (list) {
+                    const bullets = [];
+                    bullets.push(`H4 ${A.h4.bias} • H1 ${A.h1.bias} • M15 ${A.m15.bias} (${profile.regime}).`);
+                    if (pattern && pattern.label) bullets.push(`Corak candle M15: ${pattern.label}.`);
+                    if (result.plan && Array.isArray(result.plan.notes)) {
+                        for (const n of result.plan.notes) bullets.push(n);
+                    }
+                    if (!bullets.length) bullets.push('Struktur seimbang, tunggu pullback ke zon berhampiran.');
+                    list.innerHTML = bullets.map(b => `<li class="flex items-start gap-1.5"><span class="text-amber-400 mt-0.5">•</span><span>${b}</span></li>`).join('');
+                }
             }
 
-            function renderAtrCheck(atrM15, slUsd) {
-                const box = $('atrCheckBox'), text = $('atrCheckText');
-                if (!box || !text) return;
-                if (!atrM15) { text.textContent = 'ATR(14) M15: Tiada data volatiliti.'; return; }
-                if (!slUsd) { text.textContent = `ATR(14) M15: $${formatPrice(atrM15)}. Menunggu zon untuk bandingkan SL.`; return; }
-                const tight = slUsd < atrM15 * 0.8, wide = slUsd > atrM15 * 5;
-                text.textContent = `ATR(14) M15: $${formatPrice(atrM15)} vs SL zon $${formatPrice(slUsd)} ${tight ? '(AMARAN: SL rapat)' : wide ? '(SL lebar)' : '(ruang SL munasabah)'}`;
-                box.className = (tight || wide)
-                    ? 'px-2.5 py-2 rounded-xl bg-amber-950/40 border border-amber-500/35 text-amber-200 flex items-center gap-2'
-                    : 'px-2.5 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-slate-300 flex items-center gap-2';
+            async function runAutoScan(trigger = 'Manual', notify = true) {
+                if (scanAbortController) scanAbortController.abort();
+                scanAbortController = new AbortController();
+
+                const btnIcon = $('scanBtnIcon'), btnText = $('scanBtnText'), btnScan = $('btnAutoScan');
+                const dot = $('headerStatusDot'), stText = $('headerStatusText');
+                if (btnScan) btnScan.disabled = true;
+                if (btnIcon) btnIcon.className = 'fa-solid fa-spinner fa-spin';
+                if (btnText) btnText.textContent = 'Scanning...';
+                if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping';
+                if (stText) stText.textContent = 'Scanning';
+
+                try {
+                    const forceLive = trigger === 'Force Live';
+                    const loaded = await loadMarketData(scanAbortController.signal, forceLive);
+                    const { raw, freshness, source, sourceLabel } = loaded;
+                    state.lastSource = freshness;
+
+                    // Trim open/incomplete candles before analysis
+                    const c15 = raw.m15.slice(0, -1);
+                    const c1 = raw.h1.slice(0, -1);
+                    const c4 = raw.h4.slice(0, -1);
+                    state.data = { m15: c15, h1: c1, h4: c4 };
+
+                    const A = {
+                        h4: analyzeTf(c4, 'h4', 3),
+                        h1: analyzeTf(c1, 'h1', 3),
+                        m15: analyzeTf(c15, 'm15', 3)
+                    };
+                    state.analysis = A;
+
+                    const spot = last(c15).c;
+                    const adx = adxLast(c1, 14);
+                    const session = getSessionInfo(new Date());
+                    const pattern = detectM15Pattern(c15);
+                    const profile = buildProfile(A, c15, c1, adx, session, pattern);
+                    const levels = buildKeyLevels(c1, c15, A, spot);
+                    const stats = computeContextStats();
+                    const result = evaluateSignal(A, c15, c1, c4, levels, profile, stats, session, pattern);
+
+                    const lastBar = last(c15);
+                    const candleAgeMs = lastBar ? Math.max(0, Date.now() - lastBar.t) : 0;
+                    const marketClosed = freshness !== 'LIVE' && candleAgeMs > 45 * 60 * 1000;
+
+                    const out = { A, profile, levels, spot, result, freshness, session, source, sourceLabel, candleAgeMs, marketClosed, pattern };
+                    resolveJournal(raw.m15, freshness);
+                    renderDecision(out);
+                    maybeRecordJournal(out, freshness, session, raw);
+                    if (state.chartMode === 'ai') drawAiChart();
+
+                    if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                    if (stText) stText.textContent = freshness;
+                    if (notify) showToast(`${trigger}: ${result.action} (${result.grade}) • ${freshness}`, 'success');
+                } catch (err) {
+                    if (err?.name === 'AbortError') return;
+                    if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+                    if (stText) stText.textContent = 'Error';
+                    if ($('signalReason')) $('signalReason').textContent = `Ralat scan: ${err?.message || 'Gagal memuatkan data'}`;
+                    if (notify) showToast(`Scan gagal: ${err?.message || 'Ralat tidak diketahui'}`, 'error');
+                } finally {
+                    if (btnScan) btnScan.disabled = false;
+                    if (btnIcon) btnIcon.className = 'fa-solid fa-magnifying-glass-chart';
+                    if (btnText) btnText.textContent = 'Auto-Scan Now';
+                }
             }
 
+            // =========================================================================
+            // 14. BTC POSITION SIZING CALCULATOR
+            // =========================================================================
             function computeBtcSize(riskScale = 1, slUsdOverride = null) {
                 const balance = Math.max(0, Number(state.balance) || 0);
                 const riskPct = Math.max(0, Number(state.riskPct) || 0);
@@ -1737,10 +1648,14 @@
                 if ($('riskScaleBadge')) $('riskScaleBadge').textContent = `Risk Scale: ${Math.round(scale * 100)}%`;
             }
 
+            // =========================================================================
+            // 15. JOURNAL & AUTO-RESOLUTION (STRICT LIVE ONLY FOR ML/BAYESIAN)
+            // =========================================================================
             function maybeRecordJournal(out, freshness, session, raw) {
                 const r = out.result;
                 if (r.direction !== 'BUY' && r.direction !== 'SELL') return;
                 if (r.phase === 'INVALID') return;
+                // Preserve exact freshness honesty (LIVE / DEMO; skip CACHED so weights stay clean)
                 if (freshness !== 'LIVE' && freshness !== 'DEMO') return;
                 const P = r.plan;
                 const atr = out.A.m15.atr;
@@ -1756,9 +1671,14 @@
                     ts: new Date().toLocaleString('ms-MY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }),
                     action: r.action, grade: r.grade, direction: r.direction,
                     regime: out.profile.regime, session: session.name, freshness,
+                    setupType: P.setupType || (P.h4aligned ? 'CONTINUATION' : 'REVERSAL'),
                     score: P.score, zoneKey: P.zoneKey, zoneLabel: P.zone.labels.join('+'),
                     entry: P.entry, sl: P.sl, tp1: P.tp1.price, tp2: P.tp2.price,
-                    btc, status: triggered ? 'OPEN' : 'PENDING', fillT: triggered ? fromT : null
+                    btc, status: triggered ? 'OPEN' : 'PENDING', fillT: triggered ? fromT : null,
+                    patternLabel: P.pattern ? P.pattern.label : 'Tiada',
+                    mlProb: P.mlProb,
+                    mlFeatures: P.mlFeatures || null,
+                    mlTrained: false
                 };
                 state.journal.unshift(entry);
                 if (state.journal.length > MAX_JOURNAL_ITEMS) state.journal = state.journal.slice(0, MAX_JOURNAL_ITEMS);
@@ -1792,6 +1712,17 @@
                 }
             }
 
+            function maybeTrainMlFromEntry(e) {
+                if (!e || e.freshness !== 'LIVE' || e.mlTrained || !e.mlFeatures) return;
+                if (isWin(e.status)) {
+                    updateMlModelSgd(e.mlFeatures, true);
+                    e.mlTrained = true;
+                } else if (e.status === 'LOSS') {
+                    updateMlModelSgd(e.mlFeatures, false);
+                    e.mlTrained = true;
+                }
+            }
+
             function resolveJournal(m15, freshness) {
                 if (freshness !== 'LIVE' || !Array.isArray(m15)) return;
                 let changed = false;
@@ -1803,7 +1734,10 @@
                         stepEntry(e, c);
                         if (!ACTIVE_STATUSES.includes(e.status)) break;
                     }
-                    if (e.status !== before) changed = true;
+                    if (e.status !== before) {
+                        changed = true;
+                        maybeTrainMlFromEntry(e);
+                    }
                 }
                 if (changed) safeSet(STORAGE_KEYS.journal, JSON.stringify(state.journal));
             }
@@ -1812,6 +1746,7 @@
                 const target = state.journal.find(x => x.id === id);
                 if (!target) return;
                 target.status = outcome;
+                maybeTrainMlFromEntry(target);
                 safeSet(STORAGE_KEYS.journal, JSON.stringify(state.journal));
                 renderJournal();
                 showToast(`Status dikemas kini: ${outcome}`, 'success');
@@ -1839,6 +1774,26 @@
                         }).join('');
                 }
 
+                // ML Online Logistic Weights Summary
+                const mlBadge = $('mlUpdatesBadge'), mlList = $('mlWeightsList');
+                if (mlBadge) mlBadge.textContent = `${state.mlModel.updates || 0} LIVE updates`;
+                if (mlList) {
+                    const labels = {
+                        scoreNorm: 'Struktur Score',
+                        h4Aligned: 'H4 Selari',
+                        trendRegime: 'Rejim TREND',
+                        primeSession: 'Sesi PRIME',
+                        sweep: 'Liq Sweep',
+                        patternMatch: 'ML Pattern',
+                        rrGood: 'R:R ≥ 2.0',
+                        volHealthy: 'Vol Normal'
+                    };
+                    mlList.innerHTML = Object.entries(state.mlModel.w).map(([k, v]) => {
+                        const cls = v >= 0 ? 'text-emerald-300' : 'text-rose-300';
+                        return `<div class="bg-slate-950/70 border border-slate-800 rounded-lg px-2 py-1 flex items-center justify-between"><span class="text-slate-400">${labels[k] || k}</span><span class="font-bold ${cls}">${v >= 0 ? '+' : ''}${v.toFixed(2)}</span></div>`;
+                    }).join('');
+                }
+
                 if (!list) return;
                 if (state.journal.length === 0) {
                     list.innerHTML = `<div class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center"><p class="text-xs font-semibold text-slate-400">Belum ada setup direkod</p><p class="text-[11px] text-slate-500 mt-1">Setiap signal BUY/SELL BTC direkod, dijejak automatik &amp; dipelajari di sini.</p></div>`;
@@ -1857,11 +1812,12 @@
                                 <span class="px-1.5 py-0.5 rounded text-[9px] font-mono border ${stCls(item.status)}">${item.status}</span>
                                 <span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-slate-800 text-slate-300">${item.freshness || 'LIVE'}</span>
                                 <span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-slate-800 text-amber-300">${item.grade || ''}${item.score ? ' ' + item.score : ''}</span>
+                                ${typeof item.mlProb === 'number' ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-fuchsia-500/15 text-fuchsia-300">ML ${Math.round(item.mlProb * 100)}%</span>` : ''}
                             </div>
                             <span class="text-[10px] font-mono text-slate-500">${item.ts}</span>
                         </div>
                         <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                            <span class="truncate">${item.regime || 'TREND'} • ${item.session || 'CRYPTO_24_7'} • ${item.zoneLabel || ''}</span>
+                            <span class="truncate">${item.regime || 'TREND'} • ${item.session || 'CRYPTO_24_7'} • ${item.setupType || 'CONTINUATION'} • ${item.zoneLabel || ''}</span>
                             <span class="text-amber-400 font-bold shrink-0 ml-2">${item.btc ? item.btc.toFixed(3) : '0.000'} BTC</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1.5 text-center bg-slate-950/70 rounded-xl p-2 font-mono text-[10px]">
@@ -1883,6 +1839,9 @@
                 });
             }
 
+            // =========================================================================
+            // 16. AI ZONES CANVAS CHART
+            // =========================================================================
             function drawAiChart() {
                 const cv = $('aiChartCanvas');
                 if (!cv || !cv.parentElement) return;
@@ -1990,6 +1949,9 @@
                 }
             }
 
+            // =========================================================================
+            // 17. SENTINEL, LIVE TICK & GUARDS UI
+            // =========================================================================
             function syncGuardsUi() {
                 const hasKey = Boolean(state.apiKey && state.apiKey.length >= 8);
                 if ($('apiKeyStateText')) $('apiKeyStateText').textContent = hasKey ? 'Binance + TD Key' : 'Binance Live';
@@ -2003,6 +1965,13 @@
                 };
                 setPill('newsGuardPill', state.newsGuard, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30');
                 setPill('strictGuardPill', state.strictGuard, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400');
+                const apEl = $('apPullbackPill');
+                if (apEl) {
+                    apEl.textContent = state.apPullbackGate ? 'STRICT' : 'RELAXED';
+                    apEl.className = state.apPullbackGate
+                        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                }
                 setPill('demoModePill', state.demoMode, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30');
                 updateLotCalculatorUi();
             }
@@ -2049,6 +2018,34 @@
                 sentinelTickTimer = setInterval(tickSentinel, 1000);
             }
 
+            function stopLiveTickSync() {
+                if (liveTickTimer) { clearInterval(liveTickTimer); liveTickTimer = null; }
+            }
+
+            function startLiveTickSync() {
+                stopLiveTickSync();
+                liveTickTimer = setInterval(async () => {
+                    if (document.visibilityState !== 'visible') return;
+                    if (state.demoMode || !state.data?.m15?.length) return;
+                    try {
+                        const ctrl = new AbortController();
+                        const price = await fetchBinanceTickerPrice(ctrl.signal);
+                        const lastBar = last(state.data.m15);
+                        lastBar.c = price;
+                        lastBar.h = Math.max(lastBar.h, price);
+                        lastBar.l = Math.min(lastBar.l, price);
+                        state.lastSpotPrice = price;
+                        if ($('spotPriceDisplay')) $('spotPriceDisplay').textContent = `$${formatPrice(price)}`;
+                        if (state.chartMode === 'ai') drawAiChart();
+                    } catch {
+                        // Auto-Scan / Sentinel handles offline errors cleanly
+                    }
+                }, LIVE_TICK_INTERVAL_MS);
+            }
+
+            // =========================================================================
+            // 18. EVENT BINDINGS & INIT
+            // =========================================================================
             function bindEvents() {
                 const tabOn = 'py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5';
                 const tabOff = 'py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5';
@@ -2095,6 +2092,7 @@
                 });
                 toggle('btnNewsGuard', 'newsGuard', 'newsGuard');
                 toggle('btnStrictGuard', 'strictGuard', 'strictGuard');
+                toggle('btnApPullbackGate', 'apPullbackGate', 'apPullbackGate');
                 toggle('btnDemoMode', 'demoMode', 'demoMode');
 
                 $('inputBalance')?.addEventListener('input', e => { state.balance = parseFloat(e.target.value) || 0; safeSet(STORAGE_KEYS.balance, String(state.balance)); updateLotCalculatorUi(); });
@@ -2150,7 +2148,12 @@
                     e.target.value = '';
                 });
                 $('btnClearJournal')?.addEventListener('click', () => {
-                    state.journal = []; safeSet(STORAGE_KEYS.journal, '[]'); renderJournal(); showToast('Journal di-reset', 'info');
+                    state.journal = [];
+                    state.mlModel = JSON.parse(JSON.stringify(DEFAULT_ML_MODEL));
+                    safeSet(STORAGE_KEYS.journal, '[]');
+                    safeSet(STORAGE_KEYS.mlModel, JSON.stringify(state.mlModel));
+                    renderJournal();
+                    showToast('Journal & ML weights di-reset', 'info');
                 });
 
                 window.addEventListener('resize', () => { if (state.chartMode === 'ai') drawAiChart(); });
@@ -2158,11 +2161,15 @@
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'visible') {
                         if (state.cooldownUntil > Date.now()) startCooldownTicker();
+                        startLiveTickSync();
                         if (state.sentinelActive) {
                             if (state.nextScanAt && Date.now() >= state.nextScanAt) { scheduleNextSentinelScan(); runAutoScan('Sentinel (Catch-up)', true); }
                             startSentinelTicker();
                         }
-                    } else stopSentinelTicker();
+                    } else {
+                        stopSentinelTicker();
+                        stopLiveTickSync();
+                    }
                 });
             }
 
@@ -2175,6 +2182,7 @@
                 setChartMode('ai');
                 if (state.cooldownUntil > Date.now()) startCooldownTicker();
                 if (state.sentinelActive) startSentinelTicker();
+                startLiveTickSync();
                 runAutoScan('Init', false);
             });
         })();

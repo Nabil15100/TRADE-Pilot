@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ms" class="dark">
 <head>
@@ -223,7 +222,7 @@
                     </div>
                     <div class="px-2.5 py-2 rounded-xl bg-emerald-950/30 border border-emerald-500/20 text-emerald-200 flex items-center gap-2">
                         <i class="fa-solid fa-shield-check text-emerald-400 shrink-0"></i>
-                        <span>TP1 Rule: Tutup 50% posisi &amp; anjak SL ke Breakeven (BE), kejar TP2.</span>
+                        <span id="tp1RuleSignalText">TP1 Rule: Tutup 55% posisi &amp; anjak SL ke Breakeven (BE), kejar TP2.</span>
                     </div>
                 </div>
 
@@ -341,7 +340,7 @@
                     </div>
                     <div class="mt-2 px-2.5 py-2 rounded-xl bg-emerald-950/30 border border-emerald-500/20 text-emerald-200 flex items-center gap-2">
                         <i class="fa-solid fa-shield-check text-emerald-400 shrink-0"></i>
-                        <span>TP1 Rule: Tutup 60% posisi &amp; anjak SL ke Breakeven (BE), kejar TP2.</span>
+                        <span id="tp1RuleLotText">TP1 Rule: Tutup 55% posisi &amp; anjak SL ke Breakeven (BE), kejar TP2.</span>
                     </div>
                 </div>
             </section>
@@ -529,6 +528,16 @@
             const COOLDOWN_429_MS = 90 * 1000;
             const MAX_JOURNAL_ITEMS = 60;
             const ACTIVE_STATUSES = ['PENDING', 'OPEN', 'RUNNING'];
+
+            // Strict A+ Baseline (no daily stop/target guard)
+            const BASELINE_CONFIG = {
+                mlThreshold: 0.58,
+                tp1Partial: 0.55,
+                tp1R: 1.5,
+                tp2R: 2.6,
+                slAtrMult: 1.25,
+                slMinUsd: 2.5
+            };
 
             const DEFAULT_ML_MODEL = {
                 bias: -0.15,
@@ -1590,13 +1599,34 @@
                 const phase = conf.invalid || past ? 'INVALID' : (touched && conf.confirmed) ? 'TRIGGERED' : 'WAITING_ZONE';
 
                 const entry = phase === 'TRIGGERED' ? spot : (dir === 1 ? Math.min(spot * 0.9995, zone.high) : Math.max(spot * 1.0005, zone.low));
-                const slPad = Math.max(atr15 * 0.9, (zone.high - zone.low) * 0.35);
+                const slPad = Math.max(atr15 * BASELINE_CONFIG.slAtrMult, BASELINE_CONFIG.slMinUsd, (zone.high - zone.low) * 0.35);
                 const sl = dir === 1 ? Math.min(zone.low, entry) - slPad : Math.max(zone.high, entry) + slPad;
-                const R = Math.max(atr15 * 0.8, Math.abs(entry - sl));
-                const slUsd = Math.abs(entry - sl);
+                const R = Math.max(BASELINE_CONFIG.slMinUsd, atr15 * 0.8, Math.abs(entry - sl));
+                const slUsd = Math.max(BASELINE_CONFIG.slMinUsd, Math.abs(entry - sl));
 
                 const targets = collectTargets(dir, entry, c1, c4, c15, A, levels);
                 const picked = pickTargets(dir, entry, R, targets, atr15);
+                const tp1MinDist = R * BASELINE_CONFIG.tp1R;
+                const tp2MinDist = R * BASELINE_CONFIG.tp2R;
+                const tp1Price = Math.abs(picked.tp1.price - entry) >= tp1MinDist
+                    ? picked.tp1.price
+                    : entry + dir * tp1MinDist;
+                const tp2Price = Math.max(
+                    Math.abs(picked.tp2.price - entry),
+                    tp2MinDist,
+                    Math.abs(tp1Price - entry) * 1.25
+                );
+                const finalTp2Price = entry + dir * tp2Price;
+                const tp1 = {
+                    ...picked.tp1,
+                    price: tp1Price,
+                    rr: Math.abs(tp1Price - entry) / R
+                };
+                const tp2 = {
+                    ...picked.tp2,
+                    price: finalTp2Price,
+                    rr: Math.max(BASELINE_CONFIG.tp2R, Math.abs(finalTp2Price - entry) / R)
+                };
 
                 const zoneKey = zone.kinds[0] || 'ZONE';
                 const edgeInfo = getAdaptiveEdge([
@@ -1606,7 +1636,7 @@
 
                 let score = clamp(Math.round(cands[0].raw * 0.72 + (h4aligned ? 14 : 0) + (h1aligned ? 10 : 0) + (conf.confirmed ? 10 : 0) + (sweep ? 8 : 0)), 25, 96);
                 const setupType = h4aligned ? 'CONTINUATION' : 'REVERSAL';
-                const mlFeatures = buildMlFeatures({ score, h4aligned, sweep: Boolean(sweep), dir, rr2: picked.tp2.rr }, profile, session, pattern);
+                const mlFeatures = buildMlFeatures({ score, h4aligned, sweep: Boolean(sweep), dir, rr2: tp2.rr }, profile, session, pattern);
                 const mlProb = predictMlProb(mlFeatures);
 
                 const notes = [];
@@ -1628,9 +1658,9 @@
                     entry,
                     sl,
                     slUsd,
-                    tp1: picked.tp1,
-                    tp2: picked.tp2,
-                    rr2: picked.tp2.rr,
+                    tp1,
+                    tp2,
+                    rr2: tp2.rr,
                     confirmed: conf.confirmed,
                     confirmNote: conf.note,
                     sweep,
@@ -1678,6 +1708,16 @@
 
                 if (chosen.phase === 'INVALID') {
                     return { ...baseResult, action: 'WAIT', grade: 'INV', riskScale: 0, reason: 'Zon entry sudah terbatal (price close melepasi invalidation).' };
+                }
+
+                if (typeof chosen.mlProb === 'number' && chosen.mlProb < BASELINE_CONFIG.mlThreshold) {
+                    return {
+                        ...baseResult,
+                        action: 'WAIT',
+                        grade: 'ML',
+                        riskScale: 0,
+                        reason: `ML Gate: Prob ${Math.round(chosen.mlProb * 100)}% < ambang ${Math.round(BASELINE_CONFIG.mlThreshold * 100)}%.`
+                    };
                 }
 
                 if (state.apPullbackGate) {
@@ -2293,6 +2333,10 @@
                         : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
                 }
                 setPill('demoModePill', state.demoMode, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30');
+                const tp1Pct = Math.round(BASELINE_CONFIG.tp1Partial * 100);
+                const tp1Copy = `TP1 Rule: Tutup ${tp1Pct}% posisi & anjak SL ke Breakeven (BE), kejar TP2.`;
+                if ($('tp1RuleSignalText')) $('tp1RuleSignalText').textContent = tp1Copy;
+                if ($('tp1RuleLotText')) $('tp1RuleLotText').textContent = tp1Copy;
                 updateLotCalculatorUi();
             }
 

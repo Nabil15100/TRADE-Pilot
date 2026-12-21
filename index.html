@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="AI Trade Pilot">
+    <meta name="apple-mobile-web-app-title" content="AI Trade Pilot XAU">
     <meta name="theme-color" content="#090d16">
-    <title>AI Trade Pilot v2 — Structure &amp; ML Analyst (BTC/USD)</title>
+    <title>AI Trade Pilot v2 — Structure &amp; ML Analyst (XAU/USD)</title>
 
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -24,6 +25,7 @@
         };
     </script>
 
+    <!-- Google Fonts & Font Awesome -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -52,12 +54,12 @@
         <!-- Header -->
         <header class="flex items-center justify-between pt-1 pb-0.5">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
-                    <i class="fa-brands fa-bitcoin text-slate-950 text-lg"></i>
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-coins text-slate-950 text-lg"></i>
                 </div>
                 <div>
                     <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">AI Trade Pilot <span class="text-amber-400 text-[10px] font-mono align-middle">v2</span></h1>
-                    <p class="text-[11px] text-slate-400 font-medium">BTC/USD • Binance Live • Structure + ML Analyst</p>
+                    <p class="text-[11px] text-slate-400 font-medium">XAU/USD • Gold Live • Structure + ML Analyst</p>
                 </div>
             </div>
             <div class="flex items-center gap-1.5">
@@ -147,10 +149,10 @@
                                 <i class="fa-solid fa-shapes text-fuchsia-400 mr-1"></i>Pattern: —
                             </span>
                         </div>
-                        <p id="signalReason" class="text-[11px] text-slate-400 mt-1.5">Tekan Auto-Scan: AI baca H4 + H1 + M15 BTC/USD, kesan corak candle &amp; skor ML, kemudian cari zon entry.</p>
+                        <p id="signalReason" class="text-[11px] text-slate-400 mt-1.5">Tekan Auto-Scan: AI baca H4 + H1 + M15 XAU/USD, kesan corak candle &amp; skor ML, kemudian cari zon entry.</p>
                     </div>
                     <div class="text-right shrink-0">
-                        <p class="text-[10px] text-slate-400 font-medium">Spot Price</p>
+                        <p class="text-[10px] text-slate-400 font-medium">Spot Gold</p>
                         <p id="spotPriceDisplay" class="text-base font-extrabold font-mono text-white">—</p>
                         <p id="candleAgeText" class="text-[10px] font-mono text-slate-500">Candle: —</p>
                         <p id="lastScanTime" class="text-[10px] font-mono text-slate-500">Belum scan</p>
@@ -257,11 +259,11 @@
                 </ul>
             </section>
 
-            <!-- Guards & BTC Position Sizing -->
+            <!-- Guards & XAU Lot Sizing -->
             <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
-                        <i class="fa-solid fa-sliders text-amber-400"></i> Guards &amp; BTC Position Sizing
+                        <i class="fa-solid fa-sliders text-amber-400"></i> Guards &amp; XAU/USD Lot Sizing
                     </h3>
                     <span id="riskScaleBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Risk Scale: 0%</span>
                 </div>
@@ -272,7 +274,7 @@
                             <i class="fa-solid fa-newspaper text-rose-400 w-4 text-center"></i>
                             <div>
                                 <p class="text-xs font-semibold text-white">News Guard</p>
-                                <p class="text-[10px] text-slate-400">Tahan entry semasa berita berimpak tinggi</p>
+                                <p class="text-[10px] text-slate-400">Tahan entry semasa CPI/NFP/FOMC USD</p>
                             </div>
                         </div>
                         <span id="newsGuardPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">OFF</span>
@@ -305,7 +307,7 @@
                             <i class="fa-solid fa-flask text-cyan-400 w-4 text-center"></i>
                             <div>
                                 <p class="text-xs font-semibold text-white">Simulated Demo Mode</p>
-                                <p class="text-[10px] text-slate-400">Data simulasi BTC/USD tanpa suapan live</p>
+                                <p class="text-[10px] text-slate-400">Data simulasi XAU/USD tanpa suapan live</p>
                             </div>
                         </div>
                         <span id="demoModePill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">OFF</span>
@@ -316,7 +318,7 @@
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <label for="inputBalance" class="block text-[10px] font-semibold text-slate-400 mb-1">Baki (USD)</label>
-                            <input id="inputBalance" type="number" step="100" min="0" value="1000" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                            <input id="inputBalance" type="number" step="50" min="0" value="500" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
                         </div>
                         <div>
                             <label for="inputRiskPct" class="block text-[10px] font-semibold text-slate-400 mb-1">Risk (%)</label>
@@ -324,15 +326,15 @@
                         </div>
                         <div>
                             <label for="inputSlUsd" class="block text-[10px] font-semibold text-slate-400 mb-1">SL manual ($)</label>
-                            <input id="inputSlUsd" type="number" step="50" min="50" max="10000" value="500" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                            <input id="inputSlUsd" type="number" step="0.5" min="0.5" max="100" value="5" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
                         </div>
                     </div>
-                    <p class="text-[10px] text-slate-500 mt-1.5">Bila ada signal, jarak SL ($) diambil automatik dari zon AI. Input ini hanya untuk simulasi bila WAIT.</p>
+                    <p class="text-[10px] text-slate-500 mt-1.5">1.00 Standard Lot = 100 oz ($1 move = $100). Bila ada signal, jarak SL ($) diambil automatik dari zon AI.</p>
                     <div class="mt-2 flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2.5">
                         <div>
-                            <p class="text-[10px] text-slate-400">Cadangan Saiz BTC</p>
-                            <p id="lotResultDisplay" class="text-sm font-extrabold font-mono text-amber-400">0.000 BTC</p>
-                            <p id="lotSubText" class="text-[10px] font-mono text-slate-500">Risiko: $0.00 • SL $500.0</p>
+                            <p class="text-[10px] text-slate-400">Cadangan Saiz Lot (Standard)</p>
+                            <p id="lotResultDisplay" class="text-sm font-extrabold font-mono text-amber-400">0.00 lot</p>
+                            <p id="lotSubText" class="text-[10px] font-mono text-slate-500">Risiko: $0.00 • SL $5.00</p>
                         </div>
                         <i class="fa-solid fa-calculator text-slate-600 text-lg"></i>
                     </div>
@@ -351,13 +353,13 @@
                         <span>Live Feed, Twelve Data &amp; Cache TTL</span>
                     </span>
                     <span id="apiKeyStateLabel" class="text-[10px] font-mono text-amber-400 flex items-center gap-1.5">
-                        <span id="apiKeyStateText">Binance Live</span>
+                        <span id="apiKeyStateText">PAXG Live</span>
                         <i id="apiChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
                     </span>
                 </button>
                 <div id="apiDrawerBody" class="hidden px-3.5 pb-3.5 pt-1 border-t border-slate-800/80 flex flex-col gap-2.5">
                     <p class="text-[11px] text-slate-400 leading-relaxed">
-                        AI mengutamakan suapan live <code class="font-mono text-emerald-300">BTCUSDT</code> (Binance) supaya selari dengan TradingView, dengan fallback ke <code class="font-mono text-amber-300">BTC/USD</code> Twelve Data &amp; cache tempatan.
+                        AI mengutamakan suapan live <code class="font-mono text-emerald-300">PAXGUSDT</code> (Binance proksi 1:1 Gold) tanpa perlukan API Key, dengan fallback ke <code class="font-mono text-amber-300">XAU/USD</code> Twelve Data (jika ada key), CoinGecko &amp; cache tempatan.
                     </p>
                     <div class="flex gap-2">
                         <input id="inputApiKey" type="password" placeholder="Pilihan: Twelve Data API Key..." autocomplete="off" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
@@ -436,11 +438,12 @@
 
         <footer class="mt-auto pt-2 pb-1 text-center">
             <p class="text-[10px] text-slate-500">
-                AI Trade Pilot v2 (BTC/USD) • Analisis berasaskan struktur &amp; ML ringan, bukan nasihat kewangan. Urus risiko &amp; leverage sendiri.
+                AI Trade Pilot v2 (XAU/USD) • Analisis berasaskan struktur &amp; ML ringan, bukan nasihat kewangan. Urus risiko &amp; leverage sendiri.
             </p>
         </footer>
     </div>
 
+    <!-- TradingView Widget Script -->
     <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
 
     <script>
@@ -451,20 +454,20 @@
             // 1. CONSTANTS & STORAGE KEYS
             // =========================================================================
             const STORAGE_KEYS = {
-                apiKey: 'atp_btc_twelvedata_key',
-                balance: 'atp_btc_balance_usd',
-                riskPct: 'atp_btc_risk_pct',
-                slUsd: 'atp_btc_sl_usd',
-                newsGuard: 'atp_btc_news_guard',
-                strictGuard: 'atp_btc_strict_guard',
-                apPullbackGate: 'atp_btc_ap_pullback_gate',
-                demoMode: 'atp_btc_demo_mode',
-                sentinelActive: 'atp_btc_sentinel_active',
-                nextScanAt: 'atp_btc_sentinel_next_at',
-                cooldownUntil: 'atp_btc_429_cooldown_until',
-                journal: 'atp_btc_journal_v2',
-                mlModel: 'atp_btc_ml_model_v1',
-                ohlcCache: 'atp_btc_ohlc_cache_v2'
+                apiKey: 'atp_xau_twelvedata_key',
+                balance: 'atp_xau_balance_usd',
+                riskPct: 'atp_xau_risk_pct',
+                slUsd: 'atp_xau_sl_usd',
+                newsGuard: 'atp_xau_news_guard',
+                strictGuard: 'atp_xau_strict_guard',
+                apPullbackGate: 'atp_xau_ap_pullback_gate',
+                demoMode: 'atp_xau_demo_mode',
+                sentinelActive: 'atp_xau_sentinel_active',
+                nextScanAt: 'atp_xau_sentinel_next_at',
+                cooldownUntil: 'atp_xau_429_cooldown_until',
+                journal: 'atp_xau_journal_v2',
+                mlModel: 'atp_xau_ml_model_v1',
+                ohlcCache: 'atp_xau_ohlc_cache_v2'
             };
 
             const TF_MS = { m15: 15 * 60e3, h1: 60 * 60e3, h4: 240 * 60e3 };
@@ -498,9 +501,9 @@
             // =========================================================================
             const state = {
                 apiKey: '',
-                balance: 1000,
+                balance: 500,
                 riskPct: 1,
-                slUsd: 500,
+                slUsd: 5,
                 newsGuard: false,
                 strictGuard: true,
                 apPullbackGate: true,
@@ -570,7 +573,7 @@
 
             function formatPrice(num) {
                 if (typeof num !== 'number' || Number.isNaN(num)) return '—';
-                return num.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+                return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             }
 
             function formatTime(date = new Date()) {
@@ -608,18 +611,17 @@
             // =========================================================================
             function loadState() {
                 state.apiKey = safeGet(STORAGE_KEYS.apiKey, '').trim();
-                state.balance = parseFloat(safeGet(STORAGE_KEYS.balance, '1000')) || 1000;
+                state.balance = parseFloat(safeGet(STORAGE_KEYS.balance, '500')) || 500;
                 state.riskPct = parseFloat(safeGet(STORAGE_KEYS.riskPct, '1')) || 1;
-                state.slUsd = parseFloat(safeGet(STORAGE_KEYS.slUsd, '500')) || 500;
+                state.slUsd = parseFloat(safeGet(STORAGE_KEYS.slUsd, '5')) || 5;
                 state.newsGuard = safeGet(STORAGE_KEYS.newsGuard, 'false') === 'true';
                 state.strictGuard = safeGet(STORAGE_KEYS.strictGuard, 'true') === 'true';
                 state.apPullbackGate = safeGet(STORAGE_KEYS.apPullbackGate, 'true') === 'true';
 
-                // Auto-enable Demo Mode on first visit if no prior preference exists
                 const savedDemo = safeGet(STORAGE_KEYS.demoMode, null);
                 if (savedDemo === null) {
-                    state.demoMode = true;
-                    safeSet(STORAGE_KEYS.demoMode, 'true');
+                    state.demoMode = false;
+                    safeSet(STORAGE_KEYS.demoMode, 'false');
                 } else {
                     state.demoMode = savedDemo === 'true';
                 }
@@ -681,7 +683,7 @@
                     const loss = item.status === 'LOSS';
                     if (!win && !loss) continue;
                     if (win) liveWins += 1; else liveLosses += 1;
-                    addWeight(`${item.regime || 'TREND'}|${item.session || 'CRYPTO'}|${item.direction}`, win);
+                    addWeight(`${item.regime || 'TREND'}|${item.session || 'GOLD'}|${item.direction}`, win);
                     if (item.zoneKey) addWeight(`ZON ${item.zoneKey}|${item.direction}`, win);
                 }
                 return { liveWins, liveLosses, openCount, weights };
@@ -767,7 +769,7 @@
             }
 
             function atrLast(candles, period = 14) {
-                if (candles.length < period + 1) return 250;
+                if (candles.length < period + 1) return 3.5;
                 const trs = [];
                 for (let i = 1; i < candles.length; i++) {
                     const c = candles[i], p = candles[i - 1];
@@ -775,7 +777,7 @@
                 }
                 let atr = sum(trs.slice(0, period)) / period;
                 for (let i = period; i < trs.length; i++) atr = (atr * (period - 1) + trs[i]) / period;
-                return atr || 250;
+                return atr || 3.5;
             }
 
             function adxLast(candles, period = 14) {
@@ -940,7 +942,7 @@
                 });
                 const asia = asiaBars.length ? { high: Math.max(...asiaBars.map(c => c.h)), low: Math.min(...asiaBars.map(c => c.l)) } : null;
                 const eqHighs = [], eqLows = [];
-                const tol = Math.max(40, A.m15.atr * 0.25);
+                const tol = Math.max(0.8, A.m15.atr * 0.25);
                 for (let i = 1; i < A.m15.highs.length; i++) {
                     if (Math.abs(A.m15.highs[i].price - A.m15.highs[i - 1].price) <= tol) eqHighs.push(A.m15.highs[i].price);
                 }
@@ -956,7 +958,7 @@
                     high: Math.max(...slice.map(c => c.h)),
                     low: Math.min(...slice.map(c => c.l))
                 };
-                const span = Math.max(1, pd.high - pd.low);
+                const span = Math.max(0.5, pd.high - pd.low);
                 const spot = last(c15).c;
                 const pdPos = clamp((spot - pd.low) / span, 0, 1);
 
@@ -1001,7 +1003,7 @@
                 try {
                     new TradingView.widget({
                         autosize: true,
-                        symbol: 'BINANCE:BTCUSDT',
+                        symbol: 'OANDA:XAUUSD',
                         interval: tf,
                         timezone: 'Asia/Kuala_Lumpur',
                         theme: 'dark',
@@ -1061,7 +1063,7 @@
             }
 
             function scoreCandidates(cands, { dir, spot, atr15, pd, levels }) {
-                const span = Math.max(1, pd.high - pd.low);
+                const span = Math.max(0.5, pd.high - pd.low);
                 for (const z of cands) {
                     const mid = (z.low + z.high) / 2;
                     const pos = clamp((mid - pd.low) / span, 0, 1);
@@ -1072,7 +1074,7 @@
                     if (levels.pdh != null && Math.abs(mid - levels.pdh) < atr15 * 1.5) { s += 8; z.labels.push('PDH'); }
                     if (levels.pdl != null && Math.abs(mid - levels.pdl) < atr15 * 1.5) { s += 8; z.labels.push('PDL'); }
                     if (levels.asia && mid >= levels.asia.low - atr15 && mid <= levels.asia.high + atr15) { s += 6; z.labels.push('Asia'); }
-                    s -= (z.dist / Math.max(1, atr15)) * 4;
+                    s -= (z.dist / Math.max(0.5, atr15)) * 4;
                     z.raw = clamp(s, 0, 100);
                 }
             }
@@ -1155,20 +1157,20 @@
                     const now = Date.now();
                     for (let i = 0; i < count; i++) {
                         const t = now - (count - i) * stepMs;
-                        const wave = Math.sin(i * 0.14) * 320 + Math.cos(i * 0.05) * 180;
-                        const drift = (i / count) * 1400;
+                        const wave = Math.sin(i * 0.14) * 8.5 + Math.cos(i * 0.05) * 4.5;
+                        const drift = (i / count) * 28.0;
                         const o = price;
-                        const c = Math.max(30000, baseStart + drift + wave + ((i % 5) - 2) * 85);
-                        const wick = 110 + (i % 4) * 55;
+                        const c = Math.max(1800, baseStart + drift + wave + ((i % 5) - 2) * 1.6);
+                        const wick = 1.4 + (i % 4) * 0.8;
                         out.push({ t, o, h: Math.max(o, c) + wick, l: Math.min(o, c) - wick, c });
                         price = c;
                     }
                     return out;
                 };
                 return {
-                    m15: makeSeries(OUTPUT_SIZE, TF_MS.m15, 86500),
-                    h1: makeSeries(OUTPUT_SIZE, TF_MS.h1, 85800),
-                    h4: makeSeries(OUTPUT_SIZE, TF_MS.h4, 84000)
+                    m15: makeSeries(OUTPUT_SIZE, TF_MS.m15, 3015),
+                    h1: makeSeries(OUTPUT_SIZE, TF_MS.h1, 2995),
+                    h4: makeSeries(OUTPUT_SIZE, TF_MS.h4, 2960)
                 };
             }
 
@@ -1205,7 +1207,7 @@
                 let lastErr = null;
                 for (const b of BINANCE_BASES) {
                     try {
-                        const res = await fetchWithTimeout(`${b.host}/api/v3/ticker/price?symbol=BTCUSDT`, { signal }, 12000);
+                        const res = await fetchWithTimeout(`${b.host}/api/v3/ticker/price?symbol=PAXGUSDT`, { signal }, 12000);
                         if (!res.ok) throw new Error(`${b.tag} ticker HTTP ${res.status}`);
                         const json = await res.json();
                         const price = parseFloat(json.price);
@@ -1216,10 +1218,10 @@
                     }
                 }
                 try {
-                    const res = await fetchWithTimeout('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd', { signal }, 13000);
+                    const res = await fetchWithTimeout('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd', { signal }, 13000);
                     if (!res.ok) throw new Error(`CoinGecko HTTP ${res.status}`);
                     const json = await res.json();
-                    const price = parseFloat(json?.bitcoin?.usd);
+                    const price = parseFloat(json?.['pax-gold']?.usd);
                     if (Number.isNaN(price)) throw new Error('Invalid CoinGecko price');
                     return { price, source: 'COINGECKO' };
                 } catch (cgErr) {
@@ -1231,7 +1233,7 @@
                 let lastErr = null;
                 for (const b of BINANCE_BASES) {
                     try {
-                        const url = `${b.host}/api/v3/klines?symbol=BTCUSDT&interval=${encodeURIComponent(interval)}&limit=${OUTPUT_SIZE}`;
+                        const url = `${b.host}/api/v3/klines?symbol=PAXGUSDT&interval=${encodeURIComponent(interval)}&limit=${OUTPUT_SIZE}`;
                         const res = await fetchWithTimeout(url, { signal }, 13500);
                         if (!res.ok) throw new Error(`${b.tag} klines HTTP ${res.status}`);
                         const rows = await res.json();
@@ -1263,7 +1265,7 @@
                     const [t, c] = sampled[i];
                     const prev = i > 0 ? sampled[i - 1][1] : c;
                     const o = prev;
-                    const spread = Math.max(c * 0.0012, Math.abs(c - o) * 0.45);
+                    const spread = Math.max(c * 0.0008, Math.abs(c - o) * 0.45);
                     out.push({ t: Number(t), o, h: Math.max(o, c) + spread, l: Math.min(o, c) - spread, c: Number(c) });
                 }
                 while (out.length < 65 && out.length > 0) {
@@ -1275,9 +1277,9 @@
 
             async function fetchCoinGeckoFallback(signal) {
                 const [r15, r1h, r4h] = await Promise.all([
-                    fetchWithTimeout('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=2', { signal }, 14000),
-                    fetchWithTimeout('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=14', { signal }, 14000),
-                    fetchWithTimeout('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=60', { signal }, 14000)
+                    fetchWithTimeout('https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=2', { signal }, 14000),
+                    fetchWithTimeout('https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=14', { signal }, 14000),
+                    fetchWithTimeout('https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=60', { signal }, 14000)
                 ]);
                 if (!r15.ok || !r1h.ok || !r4h.ok) throw new Error('CoinGecko market_chart unavailable');
                 const [j15, j1h, j4h] = await Promise.all([r15.json(), r1h.json(), r4h.json()]);
@@ -1290,7 +1292,7 @@
 
             async function fetchTwelveDataSeries(interval, signal) {
                 if (!state.apiKey) throw new Error('No Twelve Data API Key');
-                const url = `https://api.twelvedata.com/time_series?symbol=BTC/USD&interval=${encodeURIComponent(interval)}&outputsize=${OUTPUT_SIZE}&apikey=${encodeURIComponent(state.apiKey)}`;
+                const url = `https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${encodeURIComponent(interval)}&outputsize=${OUTPUT_SIZE}&apikey=${encodeURIComponent(state.apiKey)}`;
                 const res = await fetchWithTimeout(url, { signal }, 13500);
                 if (res.status === 429) throw new Error('HTTP 429 rate limit');
                 const json = await res.json();
@@ -1329,7 +1331,7 @@
 
             async function loadMarketData(signal, forceLive = false) {
                 if (state.demoMode) {
-                    const demoRaw = typeof generateDemoData === 'function' ? generateDemoData() : null;
+                    const demoRaw = generateDemoData();
                     if (demoRaw) {
                         return { raw: demoRaw, freshness: 'DEMO', source: 'DEMO', sourceLabel: 'Simulasi' };
                     }
@@ -1347,7 +1349,32 @@
                     };
                 }
 
-                // 1. Primary multi-endpoint Binance BTCUSDT live klines
+                // 1. Primary: Twelve Data XAU/USD if user saved an API Key
+                if (state.apiKey && Date.now() >= state.cooldownUntil) {
+                    try {
+                        const [m15, h1, h4] = await Promise.all([
+                            fetchTwelveDataSeries('15min', signal),
+                            fetchTwelveDataSeries('1h', signal),
+                            fetchTwelveDataSeries('4h', signal)
+                        ]);
+                        const nextCache = {
+                            m15: { savedAt: now, source: 'TD', candles: m15 },
+                            h1: { savedAt: now, source: 'TD', candles: h1 },
+                            h4: { savedAt: now, source: 'TD', candles: h4 }
+                        };
+                        writeCacheStore(nextCache);
+                        lastSyncAt = now;
+                        return { raw: { m15, h1, h4 }, freshness: 'LIVE', source: 'TD', sourceLabel: 'XAU/USD' };
+                    } catch (tdErr) {
+                        if (String(tdErr.message || '').includes('429')) {
+                            state.cooldownUntil = Date.now() + COOLDOWN_429_MS;
+                            safeSet(STORAGE_KEYS.cooldownUntil, String(state.cooldownUntil));
+                            startCooldownTicker();
+                        }
+                    }
+                }
+
+                // 2. Free Multi-endpoint Binance PAXGUSDT (1:1 Gold Proxy)
                 try {
                     const [k15, k1h, k4h] = await Promise.all([
                         fetchBinanceKlines('15m', signal),
@@ -1366,10 +1393,10 @@
                         raw: { m15: k15.candles, h1: k1h.candles, h4: k4h.candles },
                         freshness: 'LIVE',
                         source: src,
-                        sourceLabel: src === 'BINANCE' ? 'BTCUSDT' : src
+                        sourceLabel: src === 'BINANCE' ? 'PAXG/USDT' : src
                     };
                 } catch (_binanceErr) {
-                    // 2. CoinGecko public market_chart fallback
+                    // 3. CoinGecko pax-gold public market_chart fallback
                     try {
                         const cg = await fetchCoinGeckoFallback(signal);
                         const nextCache = {
@@ -1381,32 +1408,7 @@
                         lastSyncAt = now;
                         return { raw: cg, freshness: 'FALLBACK', source: 'COINGECKO', sourceLabel: 'CoinGecko' };
                     } catch (_cgErr) {
-                        // 3. Twelve Data BTC/USD if key exists
-                        if (state.apiKey && Date.now() >= state.cooldownUntil) {
-                            try {
-                                const [m15, h1, h4] = await Promise.all([
-                                    fetchTwelveDataSeries('15min', signal),
-                                    fetchTwelveDataSeries('1h', signal),
-                                    fetchTwelveDataSeries('4h', signal)
-                                ]);
-                                const nextCache = {
-                                    m15: { savedAt: now, source: 'TD', candles: m15 },
-                                    h1: { savedAt: now, source: 'TD', candles: h1 },
-                                    h4: { savedAt: now, source: 'TD', candles: h4 }
-                                };
-                                writeCacheStore(nextCache);
-                                lastSyncAt = now;
-                                return { raw: { m15, h1, h4 }, freshness: 'FALLBACK', source: 'TD', sourceLabel: 'Twelve Data' };
-                            } catch (tdErr) {
-                                if (String(tdErr.message || '').includes('429')) {
-                                    state.cooldownUntil = Date.now() + COOLDOWN_429_MS;
-                                    safeSet(STORAGE_KEYS.cooldownUntil, String(state.cooldownUntil));
-                                    startCooldownTicker();
-                                }
-                            }
-                        }
-
-                        // 4. Local cache fallback (never fatal abort)
+                        // 4. Local cache fallback
                         if (cache.m15?.candles?.length && cache.h1?.candles?.length && cache.h4?.candles?.length) {
                             return {
                                 raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles },
@@ -1416,8 +1418,8 @@
                             };
                         }
 
-                        // 5. Clean local DEMO fallback so scan never throws 'fetch aborted'
-                        const fallbackDemo = typeof generateDemoData === 'function' ? generateDemoData() : null;
+                        // 5. Clean local DEMO fallback
+                        const fallbackDemo = generateDemoData();
                         if (fallbackDemo) {
                             return { raw: fallbackDemo, freshness: 'DEMO', source: 'DEMO_FALLBACK', sourceLabel: 'Offline Demo' };
                         }
@@ -1443,12 +1445,11 @@
                 const conf = m15Confirm(dir, zone, c15, A);
                 const sweep = detectSweep(dir, c15, levels);
 
-                const mid = (zone.low + zone.high) / 2;
                 const touched = spot <= zone.high && spot >= zone.low;
                 const past = dir === 1 ? spot < zone.low - atr15 * 0.25 : spot > zone.high + atr15 * 0.25;
                 const phase = conf.invalid || past ? 'INVALID' : (touched && conf.confirmed) ? 'TRIGGERED' : 'WAITING_ZONE';
 
-                const entry = phase === 'TRIGGERED' ? spot : (dir === 1 ? Math.min(spot * 0.999, zone.high) : Math.max(spot * 1.001, zone.low));
+                const entry = phase === 'TRIGGERED' ? spot : (dir === 1 ? Math.min(spot * 0.9995, zone.high) : Math.max(spot * 1.0005, zone.low));
                 const slPad = Math.max(atr15 * 0.9, (zone.high - zone.low) * 0.35);
                 const sl = dir === 1 ? Math.min(zone.low, entry) - slPad : Math.max(zone.high, entry) + slPad;
                 const R = Math.max(atr15 * 0.8, Math.abs(entry - sl));
@@ -1471,7 +1472,7 @@
                 const notes = [];
                 if (!h4aligned) notes.push('H4 tidak selari dengan arah — dianggap REVERSAL berisiko lebih tinggi.');
                 if (!inDiscountOrPremium) notes.push('Harga berada di luar kawasan Discount/Premium H1 terbaik.');
-                if (session.quality === 'LOW') notes.push('Sesi Asia/Off-Peak: likuiditi lebih nipis.');
+                if (session.quality === 'LOW') notes.push('Sesi Asia/Off-Peak: likuiditi Gold lebih nipis.');
                 if (picked.obstacle) notes.push(`Halangan berdekatan: ${picked.obstacle.label} @ $${formatPrice(picked.obstacle.price)}.`);
 
                 return {
@@ -1629,7 +1630,7 @@
                 const ageMin = Math.max(1, Math.round(candleAgeMs / 60000));
                 const syncSec = lastSyncAt ? Math.max(0, Math.round((Date.now() - lastSyncAt) / 1000)) : null;
                 if ($('candleAgeText')) {
-                    if (freshness === 'LIVE') $('candleAgeText').textContent = `Time live: ${formatTime()}${syncSec !== null ? ` (${syncSec}s)` : ''}`;
+                    if (freshness === 'LIVE') $('candleAgeText').textContent = `Time live: ${formatTime()}${syncSec !== null ? ` (${syncSec}s)` : ''} • ${sourceLabel}`;
                     else if (freshness === 'FALLBACK') $('candleAgeText').textContent = `Time live: ${formatTime()} • ${sourceLabel}`;
                     else $('candleAgeText').textContent = `Time live: ${formatTime()} • ${ageMin}m`;
                 }
@@ -1733,7 +1734,6 @@
                     const { raw, freshness, source, sourceLabel } = loaded;
                     state.lastSource = freshness;
 
-                    // Trim open/incomplete candles before analysis
                     const c15 = raw.m15.slice(0, -1);
                     const c1 = raw.h1.slice(0, -1);
                     const c4 = raw.h4.slice(0, -1);
@@ -1786,42 +1786,42 @@
             }
 
             // =========================================================================
-            // 14. BTC POSITION SIZING CALCULATOR
+            // 14. XAU/USD LOT SIZING CALCULATOR (1.00 Standard Lot = 100 oz)
             // =========================================================================
-            function computeBtcSize(riskScale = 1, slUsdOverride = null) {
+            function computeXauLot(riskScale = 1, slUsdOverride = null) {
                 const balance = Math.max(0, Number(state.balance) || 0);
                 const riskPct = Math.max(0, Number(state.riskPct) || 0);
-                const slUsd = Math.max(10, Number(slUsdOverride || state.slUsd) || 500);
+                const slUsd = Math.max(0.5, Number(slUsdOverride || state.slUsd) || 5);
                 const riskUsd = balance * (riskPct / 100) * riskScale;
-                const rawBtc = riskUsd / slUsd;
-                return { btc: Math.max(0, Math.floor(rawBtc * 1000) / 1000), riskUsd, slUsd };
+                // On XAU/USD: 1.00 lot = 100 oz -> $1 move = $100 -> 0.01 lot = $1 per $1 move
+                const rawLot = riskUsd / (slUsd * 100);
+                return { lot: Math.max(0, Math.floor(rawLot * 100) / 100), riskUsd, slUsd };
             }
 
             function updateLotCalculatorUi() {
                 const r = state.lastResult;
                 const tradable = r && r.direction !== 'NONE' && r.plan;
                 const scale = tradable ? r.riskScale : 0;
-                const { btc, riskUsd, slUsd } = computeBtcSize(scale, tradable ? r.plan.slUsd : null);
-                if ($('lotResultDisplay')) $('lotResultDisplay').textContent = `${btc.toFixed(3)} BTC`;
+                const { lot, riskUsd, slUsd } = computeXauLot(scale, tradable ? r.plan.slUsd : null);
+                if ($('lotResultDisplay')) $('lotResultDisplay').textContent = `${lot.toFixed(2)} lot`;
                 if ($('lotSubText')) $('lotSubText').textContent = `Risiko: $${riskUsd.toFixed(2)} (${Math.round(scale * 100)}%) • SL $${formatPrice(slUsd)}${tradable ? ' (auto)' : ''}`;
                 if ($('riskScaleBadge')) $('riskScaleBadge').textContent = `Risk Scale: ${Math.round(scale * 100)}%`;
             }
 
             // =========================================================================
-            // 15. JOURNAL & AUTO-RESOLUTION (STRICT LIVE ONLY FOR ML/BAYESIAN)
+            // 15. JOURNAL & AUTO-RESOLUTION
             // =========================================================================
             function maybeRecordJournal(out, freshness, session, raw) {
                 const r = out.result;
                 if (r.direction !== 'BUY' && r.direction !== 'SELL') return;
                 if (r.phase === 'INVALID') return;
-                // Preserve exact freshness honesty (LIVE / DEMO; skip CACHED so weights stay clean)
                 if (freshness !== 'LIVE' && freshness !== 'DEMO') return;
                 const P = r.plan;
                 const atr = out.A.m15.atr;
                 const active = state.journal.filter(x => ACTIVE_STATUSES.includes(x.status));
                 if (active.length >= 3) return;
                 if (active.some(x => x.direction === r.direction && Math.abs(x.entry - P.entry) < 1.5 * atr)) return;
-                const { btc } = computeBtcSize(r.riskScale, P.slUsd);
+                const { lot } = computeXauLot(r.riskScale, P.slUsd);
                 const fromT = last(raw.m15).t;
                 const triggered = P.phase === 'TRIGGERED';
                 const entry = {
@@ -1833,7 +1833,7 @@
                     setupType: P.setupType || (P.h4aligned ? 'CONTINUATION' : 'REVERSAL'),
                     score: P.score, zoneKey: P.zoneKey, zoneLabel: P.zone.labels.join('+'),
                     entry: P.entry, sl: P.sl, tp1: P.tp1.price, tp2: P.tp2.price,
-                    btc, status: triggered ? 'OPEN' : 'PENDING', fillT: triggered ? fromT : null,
+                    lot, status: triggered ? 'OPEN' : 'PENDING', fillT: triggered ? fromT : null,
                     patternLabel: P.pattern ? P.pattern.label : 'Tiada',
                     mlProb: P.mlProb,
                     mlFeatures: P.mlFeatures || null,
@@ -1933,7 +1933,6 @@
                         }).join('');
                 }
 
-                // ML Online Logistic Weights Summary
                 const mlBadge = $('mlUpdatesBadge'), mlList = $('mlWeightsList');
                 if (mlBadge) mlBadge.textContent = `${state.mlModel.updates || 0} LIVE updates`;
                 if (mlList) {
@@ -1955,7 +1954,7 @@
 
                 if (!list) return;
                 if (state.journal.length === 0) {
-                    list.innerHTML = `<div class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center"><p class="text-xs font-semibold text-slate-400">Belum ada setup direkod</p><p class="text-[11px] text-slate-500 mt-1">Setiap signal BUY/SELL BTC direkod, dijejak automatik &amp; dipelajari di sini.</p></div>`;
+                    list.innerHTML = `<div class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center"><p class="text-xs font-semibold text-slate-400">Belum ada setup direkod</p><p class="text-[11px] text-slate-500 mt-1">Setiap signal BUY/SELL XAU/USD direkod, dijejak automatik &amp; dipelajari di sini.</p></div>`;
                     return;
                 }
                 const stCls = s => s.startsWith('WIN') ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
@@ -1976,8 +1975,8 @@
                             <span class="text-[10px] font-mono text-slate-500">${item.ts}</span>
                         </div>
                         <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                            <span class="truncate">${item.regime || 'TREND'} • ${item.session || 'CRYPTO_24_7'} • ${item.setupType || 'CONTINUATION'} • ${item.zoneLabel || ''}</span>
-                            <span class="text-amber-400 font-bold shrink-0 ml-2">${item.btc ? item.btc.toFixed(3) : '0.000'} BTC</span>
+                            <span class="truncate">${item.regime || 'TREND'} • ${item.session || 'LONDON'} • ${item.setupType || 'CONTINUATION'} • ${item.zoneLabel || ''}</span>
+                            <span class="text-amber-400 font-bold shrink-0 ml-2">${item.lot ? item.lot.toFixed(2) : '0.00'} lot</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1.5 text-center bg-slate-950/70 rounded-xl p-2 font-mono text-[10px]">
                             <div><p class="text-slate-500">Entry</p><p class="text-white font-bold">${formatPrice(item.entry)}</p></div>
@@ -2019,7 +2018,7 @@
                 const An = state.analysis && state.analysis[key];
                 if (!series || series.length < 20 || !An) {
                     g.fillStyle = '#64748b'; g.textAlign = 'center';
-                    g.fillText('Tekan Auto-Scan untuk lukis zon AI BTC/USD', W / 2, H / 2);
+                    g.fillText('Tekan Auto-Scan untuk lukis zon AI XAU/USD', W / 2, H / 2);
                     return;
                 }
                 const N = Math.min(series.length, key === 'h4' ? 60 : 90);
@@ -2046,7 +2045,7 @@
                 for (let i = 0; i <= 5; i++) {
                     const p = lo + (hi - lo) * i / 5, yy = y(p);
                     g.beginPath(); g.moveTo(0, yy); g.lineTo(plotW, yy); g.stroke();
-                    g.fillText(Math.round(p).toLocaleString('en-US'), plotW + 4, yy + 3);
+                    g.fillText(p.toFixed(1), plotW + 4, yy + 3);
                 }
 
                 for (const z of [...An.obs, ...An.fvgs]) {
@@ -2090,7 +2089,7 @@
                         if (!inRange(p)) return;
                         g.strokeStyle = color; g.setLineDash([5, 3]); g.lineWidth = 1;
                         g.beginPath(); g.moveTo(x0, y(p)); g.lineTo(plotW, y(p)); g.stroke(); g.setLineDash([]);
-                        g.fillStyle = color; g.textAlign = 'left'; g.fillText(`${label} ${Math.round(p)}`, plotW + 2, y(p) - 2);
+                        g.fillStyle = color; g.textAlign = 'left'; g.fillText(`${label} ${p.toFixed(1)}`, plotW + 2, y(p) - 2);
                     };
                     line(plan.entry, '#e2e8f0', 'E');
                     line(plan.sl, '#f43f5e', 'SL');
@@ -2104,7 +2103,7 @@
                     g.strokeStyle = 'rgba(251,191,36,0.7)'; g.setLineDash([2, 2]);
                     g.beginPath(); g.moveTo(0, y(spot)); g.lineTo(plotW, y(spot)); g.stroke(); g.setLineDash([]);
                     g.fillStyle = '#fbbf24'; g.fillRect(plotW, y(spot) - 7, padR, 14);
-                    g.fillStyle = '#0f172a'; g.textAlign = 'left'; g.fillText(Math.round(spot).toLocaleString('en-US'), plotW + 4, y(spot) + 3);
+                    g.fillStyle = '#0f172a'; g.textAlign = 'left'; g.fillText(spot.toFixed(1), plotW + 4, y(spot) + 3);
                 }
             }
 
@@ -2113,7 +2112,7 @@
             // =========================================================================
             function syncGuardsUi() {
                 const hasKey = Boolean(state.apiKey && state.apiKey.length >= 8);
-                if ($('apiKeyStateText')) $('apiKeyStateText').textContent = hasKey ? 'Binance + TD Key' : 'Binance Live';
+                if ($('apiKeyStateText')) $('apiKeyStateText').textContent = hasKey ? 'TD XAU/USD' : 'PAXG Live';
                 const keyLabel = $('apiKeyStateLabel');
                 if (keyLabel) { keyLabel.classList.toggle('text-emerald-400', hasKey); keyLabel.classList.toggle('text-amber-400', !hasKey); }
                 const setPill = (id, active, activeClass) => {
@@ -2185,7 +2184,6 @@
                 stopLiveTickSync();
                 liveTickTimer = setInterval(async () => {
                     if (document.visibilityState !== 'visible') return;
-                    // Update local 'Time live' indicator without calling external time APIs
                     const syncSec = lastSyncAt ? Math.max(0, Math.round((Date.now() - lastSyncAt) / 1000)) : null;
                     if ($('candleAgeText') && state.lastSpotPrice) {
                         if (state.lastSource === 'LIVE') $('candleAgeText').textContent = `Time live: ${formatTime()}${syncSec !== null ? ` (${syncSec}s)` : ''}`;
@@ -2204,7 +2202,7 @@
                         if ($('spotPriceDisplay')) $('spotPriceDisplay').textContent = `$${formatPrice(price)}`;
                         if (state.chartMode === 'ai') drawAiChart();
                     } catch {
-                        // Non-blocking: Auto-Scan / Sentinel handles fallback cleanly
+                        // Non-blocking
                     }
                 }, LIVE_TICK_INTERVAL_MS);
             }
@@ -2263,7 +2261,7 @@
 
                 $('inputBalance')?.addEventListener('input', e => { state.balance = parseFloat(e.target.value) || 0; safeSet(STORAGE_KEYS.balance, String(state.balance)); updateLotCalculatorUi(); });
                 $('inputRiskPct')?.addEventListener('input', e => { state.riskPct = parseFloat(e.target.value) || 0; safeSet(STORAGE_KEYS.riskPct, String(state.riskPct)); updateLotCalculatorUi(); });
-                $('inputSlUsd')?.addEventListener('input', e => { state.slUsd = parseFloat(e.target.value) || 500; safeSet(STORAGE_KEYS.slUsd, String(state.slUsd)); updateLotCalculatorUi(); });
+                $('inputSlUsd')?.addEventListener('input', e => { state.slUsd = parseFloat(e.target.value) || 5; safeSet(STORAGE_KEYS.slUsd, String(state.slUsd)); updateLotCalculatorUi(); });
 
                 $('toggleApiDrawer')?.addEventListener('click', () => {
                     $('apiDrawerBody')?.classList.toggle('hidden');
@@ -2290,7 +2288,7 @@
                         const blob = new Blob([JSON.stringify(state.journal, null, 2)], { type: 'application/json' });
                         const url = URL.createObjectURL(blob);
                         const a = document.createElement('a');
-                        a.href = url; a.download = `ai-trade-pilot-btc-journal-${Date.now()}.json`; a.click();
+                        a.href = url; a.download = `ai-trade-pilot-xau-journal-${Date.now()}.json`; a.click();
                         URL.revokeObjectURL(url);
                         showToast('Journal di-export (JSON)', 'success');
                     } catch { showToast('Gagal export JSON', 'error'); }

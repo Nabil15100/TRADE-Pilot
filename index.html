@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="AI Trade Pilot XAU">
+    <meta name="apple-mobile-web-app-title" content="AI Trade Pilot PAXG">
     <meta name="theme-color" content="#090d16">
-    <title>AI Trade Pilot v2 — Structure &amp; ML Analyst (XAU/USD)</title>
+    <title>AI Trade Pilot v2 — Structure &amp; ML Analyst (XAU/USD • PAXGUSDT)</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -53,16 +53,20 @@
 
         <!-- Header -->
         <header class="flex items-center justify-between pt-1 pb-0.5">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
                     <i class="fa-solid fa-coins text-slate-950 text-lg"></i>
                 </div>
-                <div>
-                    <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">AI Trade Pilot <span class="text-amber-400 text-[10px] font-mono align-middle">v2</span></h1>
-                    <p class="text-[11px] text-slate-400 font-medium">XAU/USD • Gold Live • Structure + ML Analyst</p>
+                <div class="min-w-0">
+                    <h1 class="text-base font-extrabold tracking-tight text-white leading-tight truncate">
+                        AI Trade Pilot <span class="text-amber-400 text-[10px] font-mono align-middle">v2</span>
+                    </h1>
+                    <p id="headerSubtitle" class="text-[11px] text-slate-400 font-medium truncate">
+                        XAU/USD (PAXGUSDT) • Host Locked • Structure + ML
+                    </p>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 shrink-0">
                 <span id="freshnessBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">IDLE</span>
                 <span id="headerStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800/90 text-slate-300 border border-slate-700/80">
                     <span id="headerStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
@@ -71,7 +75,7 @@
             </div>
         </header>
 
-        <!-- Tabs -->
+        <!-- Navigation Tabs -->
         <nav class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900/90 rounded-2xl border border-slate-800">
             <button id="tabBtnScanner" type="button" class="py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-radar"></i>
@@ -84,22 +88,10 @@
             </button>
         </nav>
 
-        <!-- Toast -->
+        <!-- Non-blocking Toast Banner -->
         <div id="toastBox" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm px-3.5 py-2.5 rounded-xl text-xs font-semibold shadow-2xl border transition-all flex items-center gap-2">
             <i id="toastIcon" class="fa-solid fa-circle-info"></i>
             <span id="toastText" class="flex-1">Status dikemas kini</span>
-        </div>
-
-        <!-- Cooldown Banner -->
-        <div id="cooldownBanner" class="hidden bg-rose-950/80 border border-rose-500/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs text-rose-200">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-hourglass-half text-rose-400 animate-pulse"></i>
-                <div>
-                    <p class="font-bold text-rose-200">HTTP 429 Cooldown Aktif</p>
-                    <p class="text-[10px] text-rose-300/80">Panggilan API dijeda; data cache/stale dipaparkan.</p>
-                </div>
-            </div>
-            <span id="cooldownTimer" class="font-mono font-extrabold text-sm text-rose-300">00:00</span>
         </div>
 
         <!-- TAB 1: AI ANALYST & CHART -->
@@ -126,6 +118,7 @@
                     <span><span class="inline-block w-2 h-2 rounded-sm bg-emerald-500/50 mr-1"></span>OB/FVG bullish</span>
                     <span><span class="inline-block w-2 h-2 rounded-sm bg-rose-500/50 mr-1"></span>OB/FVG bearish</span>
                     <span><span class="inline-block w-2 h-2 rounded-sm bg-amber-400/70 mr-1"></span>Zon entry AI</span>
+                    <span id="hostLegend" class="ml-auto text-amber-400/80">BINANCE:PAXGUSDT</span>
                 </div>
             </section>
 
@@ -149,17 +142,17 @@
                                 <i class="fa-solid fa-shapes text-fuchsia-400 mr-1"></i>Pattern: —
                             </span>
                         </div>
-                        <p id="signalReason" class="text-[11px] text-slate-400 mt-1.5">Tekan Auto-Scan: AI baca H4 + H1 + M15 XAU/USD, kesan corak candle &amp; skor ML, kemudian cari zon entry.</p>
+                        <p id="signalReason" class="text-[11px] text-slate-400 mt-1.5">Tekan Auto-Scan: AI baca H4 + H1 + M15 PAXGUSDT (proksi XAU/USD), kesan corak candle &amp; skor ML.</p>
                     </div>
                     <div class="text-right shrink-0">
-                        <p class="text-[10px] text-slate-400 font-medium">Spot Gold</p>
+                        <p class="text-[10px] text-slate-400 font-medium">Spot (PAXG)</p>
                         <p id="spotPriceDisplay" class="text-base font-extrabold font-mono text-white">—</p>
-                        <p id="candleAgeText" class="text-[10px] font-mono text-slate-500">Candle: —</p>
+                        <p id="candleAgeText" class="text-[10px] font-mono text-slate-500">Sync: —</p>
                         <p id="lastScanTime" class="text-[10px] font-mono text-slate-500">Belum scan</p>
                     </div>
                 </div>
 
-                <!-- 3-TF Status -->
+                <!-- 3-TF Bias Status -->
                 <div class="grid grid-cols-3 gap-2">
                     <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 text-center">
                         <p class="text-[10px] font-bold text-slate-400">H4 (Macro)</p>
@@ -175,7 +168,7 @@
                     </div>
                 </div>
 
-                <!-- Entry Zone -->
+                <!-- AI Entry Zone -->
                 <div class="bg-slate-950/90 border border-amber-500/25 rounded-xl p-2.5 flex flex-col gap-1.5">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">
@@ -222,26 +215,20 @@
                     </div>
                     <div class="px-2.5 py-2 rounded-xl bg-emerald-950/30 border border-emerald-500/20 text-emerald-200 flex items-center gap-2">
                         <i class="fa-solid fa-shield-check text-emerald-400 shrink-0"></i>
-                        <span>TP1 Rule: Tutup 50% posisi &amp; anjak SL ke Breakeven (BE), kejar TP2.</span>
+                        <span>TP1 Rule: Tutup 60% posisi &amp; anjak SL ke Breakeven (BE), kejar TP2.</span>
                     </div>
                 </div>
 
+                <!-- Scan & Force Live Sync Controls -->
                 <div class="grid grid-cols-2 gap-2 pt-0.5">
                     <button id="btnAutoScan" type="button" class="py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition">
                         <i id="scanBtnIcon" class="fa-solid fa-magnifying-glass-chart"></i>
                         <span id="scanBtnText">Auto-Scan Now</span>
                     </button>
-                    <button id="btnSentinelToggle" type="button" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-200 font-bold text-xs border border-slate-700 flex items-center justify-center gap-2 transition">
-                        <i id="sentinelIcon" class="fa-solid fa-shield-halved text-slate-400"></i>
-                        <span id="sentinelText">Sentinel: OFF</span>
+                    <button id="btnForceSync" type="button" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-amber-300 font-bold text-xs border border-slate-700 flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>Force Live Sync</span>
                     </button>
-                </div>
-
-                <div id="sentinelBar" class="hidden flex items-center justify-between text-[11px] bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2 text-amber-300">
-                    <span class="flex items-center gap-1.5 font-medium">
-                        <i class="fa-regular fa-clock"></i> Auto-scan seterusnya (5m):
-                    </span>
-                    <span id="sentinelCountdown" class="font-mono font-extrabold">05:00</span>
                 </div>
             </section>
 
@@ -259,7 +246,7 @@
                 </ul>
             </section>
 
-            <!-- Guards & XAU Lot Sizing -->
+            <!-- Guards & XAU/USD Lot Sizing -->
             <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -307,7 +294,7 @@
                             <i class="fa-solid fa-flask text-cyan-400 w-4 text-center"></i>
                             <div>
                                 <p class="text-xs font-semibold text-white">Simulated Demo Mode</p>
-                                <p class="text-[10px] text-slate-400">Data simulasi XAU/USD tanpa suapan live</p>
+                                <p class="text-[10px] text-slate-400">Data simulasi PAXG/XAU tanpa suapan live</p>
                             </div>
                         </div>
                         <span id="demoModePill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">OFF</span>
@@ -329,7 +316,7 @@
                             <input id="inputSlUsd" type="number" step="0.5" min="0.5" max="100" value="5" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
                         </div>
                     </div>
-                    <p class="text-[10px] text-slate-500 mt-1.5">1.00 Standard Lot = 100 oz ($1 move = $100). Bila ada signal, jarak SL ($) diambil automatik dari zon AI.</p>
+                    <p class="text-[10px] text-slate-500 mt-1.5">1.00 Standard Lot = 100 oz ($1 move = $100). Rujuk chart broker MT4/MT5 sebelum entry sebenar.</p>
                     <div class="mt-2 flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2.5">
                         <div>
                             <p class="text-[10px] text-slate-400">Cadangan Saiz Lot (Standard)</p>
@@ -338,38 +325,19 @@
                         </div>
                         <i class="fa-solid fa-calculator text-slate-600 text-lg"></i>
                     </div>
-                    <div class="mt-2 px-2.5 py-2 rounded-xl bg-emerald-950/30 border border-emerald-500/20 text-emerald-200 flex items-center gap-2">
-                        <i class="fa-solid fa-shield-check text-emerald-400 shrink-0"></i>
-                        <span>TP1 Rule: Tutup 60% posisi &amp; anjak SL ke Breakeven (BE), kejar TP2.</span>
-                    </div>
                 </div>
             </section>
 
-            <!-- API & Cache TTL Drawer -->
-            <section class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
-                <button id="toggleApiDrawer" type="button" class="w-full flex items-center justify-between px-3.5 py-3 text-left hover:bg-slate-800/40 transition">
-                    <span class="flex items-center gap-2 text-xs font-bold text-white">
-                        <i class="fa-solid fa-key text-amber-400"></i>
-                        <span>Live Feed, Twelve Data &amp; Cache TTL</span>
-                    </span>
-                    <span id="apiKeyStateLabel" class="text-[10px] font-mono text-amber-400 flex items-center gap-1.5">
-                        <span id="apiKeyStateText">PAXG Live</span>
-                        <i id="apiChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
-                    </span>
-                </button>
-                <div id="apiDrawerBody" class="hidden px-3.5 pb-3.5 pt-1 border-t border-slate-800/80 flex flex-col gap-2.5">
-                    <p class="text-[11px] text-slate-400 leading-relaxed">
-                        AI mengutamakan suapan live <code class="font-mono text-emerald-300">PAXGUSDT</code> (Binance proksi 1:1 Gold) tanpa perlukan API Key, dengan fallback ke <code class="font-mono text-amber-300">XAU/USD</code> Twelve Data (jika ada key), CoinGecko &amp; cache tempatan.
-                    </p>
-                    <div class="flex gap-2">
-                        <input id="inputApiKey" type="password" placeholder="Pilihan: Twelve Data API Key..." autocomplete="off" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
-                        <button id="btnSaveApiKey" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Simpan</button>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <button id="btnClearApiKey" type="button" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Padam API Key</button>
-                        <button id="btnClearCache" type="button" class="text-[11px] text-sky-400 hover:text-sky-300 font-medium">Kosongkan Cache</button>
-                    </div>
+            <!-- Host & Cache Controls -->
+            <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex items-center justify-between gap-2">
+                <div class="text-[11px] text-slate-400 min-w-0">
+                    <span class="font-bold text-emerald-300">Host Locked:</span>
+                    <code id="activeHostCode" class="font-mono text-amber-300">api.binance.com</code>
+                    <code class="font-mono text-slate-400">(PAXGUSDT)</code>
                 </div>
+                <button id="btnClearCache" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold transition shrink-0">
+                    Kosongkan Cache
+                </button>
             </section>
         </main>
 
@@ -394,7 +362,7 @@
                 </div>
             </div>
 
-            <!-- Adaptive Bayesian Context Weights -->
+            <!-- Bayesian Context Weights -->
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -407,7 +375,7 @@
                 </div>
             </div>
 
-            <!-- ML Online Logistic Scorer Weights Summary -->
+            <!-- ML Online Logistic Scorer SGD Weights -->
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between">
                     <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -418,6 +386,7 @@
                 <div id="mlWeightsList" class="grid grid-cols-2 gap-1.5 text-[10px] font-mono"></div>
             </div>
 
+            <!-- Export / Import / Reset -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
                 <div class="flex items-center gap-1.5">
                     <button id="btnExportJournal" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] font-bold transition">
@@ -438,7 +407,7 @@
 
         <footer class="mt-auto pt-2 pb-1 text-center">
             <p class="text-[10px] text-slate-500">
-                AI Trade Pilot v2 (XAU/USD) • Analisis berasaskan struktur &amp; ML ringan, bukan nasihat kewangan. Urus risiko &amp; leverage sendiri.
+                AI Trade Pilot v2 (PAXGUSDT proksi XAU/USD) • Bukan nasihat kewangan. Urus risiko &amp; leverage sendiri.
             </p>
         </footer>
     </div>
@@ -451,31 +420,28 @@
             'use strict';
 
             // =========================================================================
-            // 1. CONSTANTS & STORAGE KEYS
+            // 1. CONSTANTS & STORAGE KEYS (LOCKED TO PAXGUSDT)
             // =========================================================================
+            const SYMBOL = 'PAXGUSDT';
+            const TV_SYMBOL = 'BINANCE:PAXGUSDT';
+
             const STORAGE_KEYS = {
-                apiKey: 'atp_xau_twelvedata_key',
-                balance: 'atp_xau_balance_usd',
-                riskPct: 'atp_xau_risk_pct',
-                slUsd: 'atp_xau_sl_usd',
-                newsGuard: 'atp_xau_news_guard',
-                strictGuard: 'atp_xau_strict_guard',
-                apPullbackGate: 'atp_xau_ap_pullback_gate',
-                demoMode: 'atp_xau_demo_mode',
-                sentinelActive: 'atp_xau_sentinel_active',
-                nextScanAt: 'atp_xau_sentinel_next_at',
-                cooldownUntil: 'atp_xau_429_cooldown_until',
-                journal: 'atp_xau_journal_v2',
-                mlModel: 'atp_xau_ml_model_v1',
-                ohlcCache: 'atp_xau_ohlc_cache_v2'
+                balance: 'atp_paxg_balance_usd',
+                riskPct: 'atp_paxg_risk_pct',
+                slUsd: 'atp_paxg_sl_usd',
+                newsGuard: 'atp_paxg_news_guard',
+                strictGuard: 'atp_paxg_strict_guard',
+                apPullbackGate: 'atp_paxg_ap_pullback_gate',
+                demoMode: 'atp_paxg_demo_mode',
+                journal: 'atp_paxg_journal_v2',
+                mlModel: 'atp_paxg_ml_model_v1',
+                ohlcCache: 'atp_paxg_ohlc_cache_v3'
             };
 
             const TF_MS = { m15: 15 * 60e3, h1: 60 * 60e3, h4: 240 * 60e3 };
-            const CACHE_TTL = { m15: 4 * 60e3, h1: 10 * 60e3, h4: 30 * 60e3 };
+            const CACHE_TTL = { m15: 60e3, h1: 3 * 60e3, h4: 10 * 60e3 };
             const OUTPUT_SIZE = 200;
-            const SENTINEL_INTERVAL_MS = 5 * 60e3;
             const LIVE_TICK_INTERVAL_MS = 10 * 1000;
-            const COOLDOWN_429_MS = 90 * 1000;
             const MAX_JOURNAL_ITEMS = 60;
             const ACTIVE_STATUSES = ['PENDING', 'OPEN', 'RUNNING'];
 
@@ -496,11 +462,16 @@
                 }
             };
 
+            const BINANCE_BASES = [
+                { host: 'https://api.binance.com', tag: 'BINANCE' },
+                { host: 'https://data-api.binance.vision', tag: 'VISION' },
+                { host: 'https://api.binance.us', tag: 'US' }
+            ];
+
             // =========================================================================
             // 2. APPLICATION STATE
             // =========================================================================
             const state = {
-                apiKey: '',
                 balance: 500,
                 riskPct: 1,
                 slUsd: 5,
@@ -508,15 +479,13 @@
                 strictGuard: true,
                 apPullbackGate: true,
                 demoMode: false,
-                sentinelActive: false,
-                nextScanAt: 0,
-                cooldownUntil: 0,
                 currentTf: '15',
                 chartMode: 'ai',
-                userPickedChart: false,
+                activeHost: BINANCE_BASES[0],
                 lastSpotPrice: null,
                 lastResult: null,
                 lastSource: 'IDLE',
+                lastDelta: 0,
                 data: null,
                 analysis: null,
                 journal: [],
@@ -525,38 +494,26 @@
 
             let scanAbortController = null;
             let scanInFlight = false;
-            let sentinelTickTimer = null;
-            let cooldownTickTimer = null;
             let liveTickTimer = null;
             let toastTimeout = null;
             let lastSyncAt = 0;
 
-            function reportRuntimeError(label, err) {
-                const msg = err?.message || String(err || 'Ralat tidak diketahui');
-                const dot = $('headerStatusDot'), stText = $('headerStatusText');
-                if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
-                if (stText) stText.textContent = 'Error';
-                if ($('signalReason')) $('signalReason').textContent = `${label}: ${msg}`;
-                showToast(`${label}: ${msg}`, 'error');
-            }
-
-            window.addEventListener('error', e => {
-                if (e?.message && e.message.includes('Script error')) return;
-                reportRuntimeError('Ralat JS', e?.error || e?.message);
-            });
-
-            window.addEventListener('unhandledrejection', e => {
-                reportRuntimeError('Ralat Async', e?.reason);
-            });
-
             // =========================================================================
-            // 3. HELPERS
+            // 3. UTILITIES & STORAGE
             // =========================================================================
             const $ = id => document.getElementById(id);
             const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
             const sigmoid = z => 1 / (1 + Math.exp(-clamp(z, -12, 12)));
             const last = arr => (arr && arr.length ? arr[arr.length - 1] : undefined);
             const sum = arr => arr.reduce((a, b) => a + b, 0);
+
+            const formatPrice = n => (typeof n !== 'number' || Number.isNaN(n))
+                ? '—'
+                : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const formatTime = (d = new Date()) => d.toLocaleTimeString('ms-MY', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+            });
 
             function median(arr) {
                 if (!arr || !arr.length) return null;
@@ -565,75 +522,42 @@
                 return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
             }
 
-            function safeGet(key, fallback = null) {
-                try { const v = localStorage.getItem(key); return v !== null ? v : fallback; } catch { return fallback; }
+            function safeGet(k, fallback = null) {
+                try { const v = localStorage.getItem(k); return v !== null ? v : fallback; } catch { return fallback; }
             }
-            function safeSet(key, value) { try { localStorage.setItem(key, value); } catch { /* ignore */ } }
-            function safeRemove(key) { try { localStorage.removeItem(key); } catch { /* ignore */ } }
+            function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+            function safeRemove(k) { try { localStorage.removeItem(k); } catch {} }
 
-            function formatPrice(num) {
-                if (typeof num !== 'number' || Number.isNaN(num)) return '—';
-                return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-
-            function formatTime(date = new Date()) {
-                return date.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-            }
-
-            function showToast(message, type = 'info') {
+            function showToast(msg, type = 'info') {
                 const box = $('toastBox'), icon = $('toastIcon'), text = $('toastText');
                 if (!box || !text) return;
                 if (toastTimeout) clearTimeout(toastTimeout);
-                text.textContent = message;
-                box.classList.remove('hidden',
-                    'bg-emerald-950/95', 'border-emerald-500/40', 'text-emerald-200',
-                    'bg-rose-950/95', 'border-rose-500/40', 'text-rose-200',
-                    'bg-amber-950/95', 'border-amber-500/40', 'text-amber-200',
-                    'bg-slate-900/95', 'border-slate-700', 'text-slate-100');
-                if (type === 'success') {
-                    box.classList.add('bg-emerald-950/95', 'border-emerald-500/40', 'text-emerald-200');
-                    if (icon) icon.className = 'fa-solid fa-circle-check text-emerald-400';
-                } else if (type === 'error') {
-                    box.classList.add('bg-rose-950/95', 'border-rose-500/40', 'text-rose-200');
-                    if (icon) icon.className = 'fa-solid fa-triangle-exclamation text-rose-400';
-                } else if (type === 'warn') {
-                    box.classList.add('bg-amber-950/95', 'border-amber-500/40', 'text-amber-200');
-                    if (icon) icon.className = 'fa-solid fa-shield-halved text-amber-400';
-                } else {
-                    box.classList.add('bg-slate-900/95', 'border-slate-700', 'text-slate-100');
-                    if (icon) icon.className = 'fa-solid fa-circle-info text-sky-400';
+                text.textContent = msg;
+                box.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm px-3.5 py-2.5 rounded-xl text-xs font-semibold shadow-2xl border transition-all flex items-center gap-2 ' + (
+                    type === 'success' ? 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200' :
+                    type === 'error' ? 'bg-rose-950/95 border-rose-500/40 text-rose-200' :
+                    'bg-slate-900/95 border-slate-700 text-slate-100'
+                );
+                if (icon) {
+                    icon.className = type === 'success' ? 'fa-solid fa-circle-check text-emerald-400'
+                        : type === 'error' ? 'fa-solid fa-triangle-exclamation text-rose-400'
+                        : 'fa-solid fa-circle-info text-sky-400';
                 }
                 toastTimeout = setTimeout(() => box.classList.add('hidden'), 3000);
             }
 
-            // =========================================================================
-            // 4. LOAD STATE & ML MODEL
-            // =========================================================================
             function loadState() {
-                state.apiKey = safeGet(STORAGE_KEYS.apiKey, '').trim();
                 state.balance = parseFloat(safeGet(STORAGE_KEYS.balance, '500')) || 500;
                 state.riskPct = parseFloat(safeGet(STORAGE_KEYS.riskPct, '1')) || 1;
                 state.slUsd = parseFloat(safeGet(STORAGE_KEYS.slUsd, '5')) || 5;
                 state.newsGuard = safeGet(STORAGE_KEYS.newsGuard, 'false') === 'true';
                 state.strictGuard = safeGet(STORAGE_KEYS.strictGuard, 'true') === 'true';
                 state.apPullbackGate = safeGet(STORAGE_KEYS.apPullbackGate, 'true') === 'true';
-
-                const savedDemo = safeGet(STORAGE_KEYS.demoMode, null);
-                if (savedDemo === null) {
-                    state.demoMode = false;
-                    safeSet(STORAGE_KEYS.demoMode, 'false');
-                } else {
-                    state.demoMode = savedDemo === 'true';
-                }
-
-                state.sentinelActive = safeGet(STORAGE_KEYS.sentinelActive, 'false') === 'true';
-                state.nextScanAt = parseInt(safeGet(STORAGE_KEYS.nextScanAt, '0'), 10) || 0;
-                state.cooldownUntil = parseInt(safeGet(STORAGE_KEYS.cooldownUntil, '0'), 10) || 0;
+                state.demoMode = safeGet(STORAGE_KEYS.demoMode, 'false') === 'true';
 
                 if ($('inputBalance')) $('inputBalance').value = String(state.balance);
                 if ($('inputRiskPct')) $('inputRiskPct').value = String(state.riskPct);
                 if ($('inputSlUsd')) $('inputSlUsd').value = String(state.slUsd);
-                if ($('inputApiKey')) $('inputApiKey').value = state.apiKey;
 
                 try {
                     const j = JSON.parse(safeGet(STORAGE_KEYS.journal, '[]'));
@@ -643,17 +567,13 @@
                 try {
                     const m = JSON.parse(safeGet(STORAGE_KEYS.mlModel, 'null'));
                     if (m && m.w) {
-                        state.mlModel = {
-                            ...JSON.parse(JSON.stringify(DEFAULT_ML_MODEL)),
-                            ...m,
-                            w: { ...DEFAULT_ML_MODEL.w, ...m.w }
-                        };
+                        state.mlModel = { ...JSON.parse(JSON.stringify(DEFAULT_ML_MODEL)), ...m, w: { ...DEFAULT_ML_MODEL.w, ...m.w } };
                     }
                 } catch { state.mlModel = JSON.parse(JSON.stringify(DEFAULT_ML_MODEL)); }
             }
 
             // =========================================================================
-            // 5. SESSION, STATS & ML SCORER
+            // 4. SESSION, BAYESIAN STATS & ONLINE ML SCORER
             // =========================================================================
             function getSessionInfo(now = new Date()) {
                 const h = now.getUTCHours();
@@ -663,103 +583,67 @@
                 return { name: 'ASIA_DEAD', label: 'Asia / Off-Peak', quality: 'LOW' };
             }
 
-            function isWin(status) {
-                return status === 'WIN_TP1' || status === 'WIN_TP2' || status === 'WIN_BE';
-            }
+            const isWin = s => s === 'WIN_TP1' || s === 'WIN_TP2' || s === 'WIN_BE';
 
             function computeContextStats() {
                 let liveWins = 0, liveLosses = 0, openCount = 0;
                 const weights = {};
-                const addWeight = (key, win) => {
-                    if (!weights[key]) weights[key] = { wins: 0, losses: 0, posterior: 0.5 };
-                    if (win) weights[key].wins += 1; else weights[key].losses += 1;
-                    const w = weights[key];
-                    w.posterior = (w.wins + 2) / (w.wins + w.losses + 4);
+                const add = (k, win) => {
+                    if (!weights[k]) weights[k] = { wins: 0, losses: 0, posterior: 0.5 };
+                    if (win) weights[k].wins += 1; else weights[k].losses += 1;
+                    weights[k].posterior = (weights[k].wins + 2) / (weights[k].wins + weights[k].losses + 4);
                 };
                 for (const item of state.journal) {
                     if (ACTIVE_STATUSES.includes(item.status)) { openCount += 1; continue; }
                     if (item.freshness !== 'LIVE') continue;
-                    const win = isWin(item.status);
-                    const loss = item.status === 'LOSS';
+                    const win = isWin(item.status), loss = item.status === 'LOSS';
                     if (!win && !loss) continue;
                     if (win) liveWins += 1; else liveLosses += 1;
-                    addWeight(`${item.regime || 'TREND'}|${item.session || 'GOLD'}|${item.direction}`, win);
-                    if (item.zoneKey) addWeight(`ZON ${item.zoneKey}|${item.direction}`, win);
+                    add(`${item.regime || 'TREND'}|${item.session || 'LONDON'}|${item.direction}`, win);
+                    if (item.zoneKey) add(`ZON ${item.zoneKey}|${item.direction}`, win);
                 }
                 return { liveWins, liveLosses, openCount, weights };
             }
 
             function getAdaptiveEdge(keys, stats) {
-                let totalSamples = 0, weightedSum = 0;
+                let nSum = 0, wSum = 0;
                 for (const k of keys) {
                     const w = stats.weights[k];
                     if (!w) continue;
                     const n = w.wins + w.losses;
-                    totalSamples += n;
-                    weightedSum += w.posterior * n;
+                    nSum += n;
+                    wSum += w.posterior * n;
                 }
-                if (totalSamples === 0) return { posterior: 0.5, samples: 0, multiplier: 1 };
-                const posterior = weightedSum / totalSamples;
-                const multiplier = clamp(0.75 + (posterior - 0.5) * 0.8, 0.65, 1.25);
-                return { posterior, samples: totalSamples, multiplier };
+                if (!nSum) return { posterior: 0.5, multiplier: 1 };
+                const posterior = wSum / nSum;
+                return { posterior, multiplier: clamp(0.75 + (posterior - 0.5) * 0.8, 0.65, 1.25) };
             }
 
-            function buildMlFeatures(planCtx, profile, session, pattern) {
-                return {
-                    scoreNorm: clamp((planCtx.score || 50) / 100, 0, 1),
-                    h4Aligned: planCtx.h4aligned ? 1 : 0,
-                    trendRegime: profile.regime === 'TREND' ? 1 : 0,
-                    primeSession: session.quality === 'PRIME' ? 1 : 0,
-                    sweep: planCtx.sweep ? 1 : 0,
-                    patternMatch: (pattern && pattern.dir === planCtx.dir) ? 1 : 0,
-                    rrGood: (planCtx.rr2 || 0) >= 2 ? 1 : 0,
-                    volHealthy: profile.volState === 'NORMAL' ? 1 : 0
-                };
-            }
-
-            function predictMlProb(features) {
+            function predictMlProb(f) {
                 const m = state.mlModel || DEFAULT_ML_MODEL;
                 let z = m.bias || 0;
-                for (const [k, w] of Object.entries(m.w || {})) {
-                    z += (w || 0) * (features[k] || 0);
-                }
+                for (const [k, w] of Object.entries(m.w || {})) z += (w || 0) * (f[k] || 0);
                 return sigmoid(z);
             }
 
-            function updateMlModelSgd(features, won) {
+            function updateMlModelSgd(f, won) {
                 const m = state.mlModel;
-                if (!m || !features) return;
-                const y = won ? 1 : 0;
-                const p = predictMlProb(features);
-                const err = y - p;
-                const lr = m.lr || 0.08;
-                const l2 = m.l2 || 0.002;
-                m.bias = clamp((m.bias || 0) + lr * err, -3, 3);
+                if (!m || !f) return;
+                const err = (won ? 1 : 0) - predictMlProb(f);
+                m.bias = clamp((m.bias || 0) + (m.lr || 0.08) * err, -3, 3);
                 for (const k of Object.keys(DEFAULT_ML_MODEL.w)) {
-                    const x = features[k] || 0;
                     const cur = m.w[k] || 0;
-                    m.w[k] = clamp(cur + lr * (err * x - l2 * cur), -3, 3);
+                    m.w[k] = clamp(cur + (m.lr || 0.08) * (err * (f[k] || 0) - (m.l2 || 0.002) * cur), -3, 3);
                 }
                 m.updates = (m.updates || 0) + 1;
                 safeSet(STORAGE_KEYS.mlModel, JSON.stringify(m));
             }
 
             // =========================================================================
-            // 6. TECHNICAL INDICATORS & NORMALIZATION
+            // 5. INDICATORS, STRUCTURE & PATTERN ENGINE
             // =========================================================================
-            function normalizeSeries(values) {
-                return values
-                    .map(v => ({
-                        t: Date.parse(String(v.datetime).replace(' ', 'T') + 'Z'),
-                        o: parseFloat(v.open), h: parseFloat(v.high), l: parseFloat(v.low), c: parseFloat(v.close)
-                    }))
-                    .filter(x => !Number.isNaN(x.t) && ![x.o, x.h, x.l, x.c].some(Number.isNaN))
-                    .sort((a, b) => a.t - b.t);
-            }
-
-            function emaArray(vals, period) {
-                const k = 2 / (period + 1);
-                const out = [];
+            function emaArray(vals, p) {
+                const k = 2 / (p + 1), out = [];
                 let prev = vals[0];
                 for (let i = 0; i < vals.length; i++) {
                     prev = i === 0 ? vals[0] : vals[i] * k + prev * (1 - k);
@@ -768,90 +652,56 @@
                 return out;
             }
 
-            function atrLast(candles, period = 14) {
-                if (candles.length < period + 1) return 3.5;
+            function atrLast(candles, p = 14) {
+                if (candles.length < p + 1) return 3.5;
                 const trs = [];
                 for (let i = 1; i < candles.length; i++) {
-                    const c = candles[i], p = candles[i - 1];
-                    trs.push(Math.max(c.h - c.l, Math.abs(c.h - p.c), Math.abs(c.l - p.c)));
+                    trs.push(Math.max(candles[i].h - candles[i].l, Math.abs(candles[i].h - candles[i - 1].c), Math.abs(candles[i].l - candles[i - 1].c)));
                 }
-                let atr = sum(trs.slice(0, period)) / period;
-                for (let i = period; i < trs.length; i++) atr = (atr * (period - 1) + trs[i]) / period;
+                let atr = sum(trs.slice(0, p)) / p;
+                for (let i = p; i < trs.length; i++) atr = (atr * (p - 1) + trs[i]) / p;
                 return atr || 3.5;
             }
 
-            function adxLast(candles, period = 14) {
-                if (candles.length < period * 2 + 2) return null;
+            function adxLast(candles, p = 14) {
+                if (candles.length < p * 2 + 2) return null;
                 const dx = [];
                 for (let i = 1; i < candles.length; i++) {
                     const cur = candles[i], prev = candles[i - 1];
                     const up = cur.h - prev.h, dn = prev.l - cur.l;
-                    const dmP = up > dn && up > 0 ? up : 0;
-                    const dmM = dn > up && dn > 0 ? dn : 0;
                     const tr = Math.max(cur.h - cur.l, Math.abs(cur.h - prev.c), Math.abs(cur.l - prev.c)) || 1e-6;
-                    dx.push({ dmP, dmM, tr });
+                    dx.push({ dmP: up > dn && up > 0 ? up : 0, dmM: dn > up && dn > 0 ? dn : 0, tr });
                 }
-                let trS = sum(dx.slice(0, period).map(x => x.tr));
-                let pS = sum(dx.slice(0, period).map(x => x.dmP));
-                let mS = sum(dx.slice(0, period).map(x => x.dmM));
+                let trS = sum(dx.slice(0, p).map(x => x.tr)), pS = sum(dx.slice(0, p).map(x => x.dmP)), mS = sum(dx.slice(0, p).map(x => x.dmM));
                 const dxs = [];
-                for (let i = period; i < dx.length; i++) {
-                    trS = trS - trS / period + dx[i].tr;
-                    pS = pS - pS / period + dx[i].dmP;
-                    mS = mS - mS / period + dx[i].dmM;
-                    const diP = (pS / (trS || 1)) * 100, diM = (mS / (trS || 1)) * 100;
-                    const denom = diP + diM;
+                for (let i = p; i < dx.length; i++) {
+                    trS = trS - trS / p + dx[i].tr; pS = pS - pS / p + dx[i].dmP; mS = mS - mS / p + dx[i].dmM;
+                    const diP = (pS / (trS || 1)) * 100, diM = (mS / (trS || 1)) * 100, denom = diP + diM;
                     if (denom > 0) dxs.push((Math.abs(diP - diM) / denom) * 100);
                 }
-                if (dxs.length < period) return null;
-                let adx = sum(dxs.slice(0, period)) / period;
-                for (let i = period; i < dxs.length; i++) adx = (adx * (period - 1) + dxs[i]) / period;
+                if (dxs.length < p) return null;
+                let adx = sum(dxs.slice(0, p)) / p;
+                for (let i = p; i < dxs.length; i++) adx = (adx * (p - 1) + dxs[i]) / p;
                 return adx;
             }
 
-            // =========================================================================
-            // 7. M15 PATTERN RECOGNITION
-            // =========================================================================
             function detectM15Pattern(c15) {
                 if (!c15 || c15.length < 4) return { label: 'Tiada', dir: 0 };
-                const c = c15[c15.length - 1];
-                const p = c15[c15.length - 2];
-                const pp = c15[c15.length - 3];
-                const body = Math.abs(c.c - c.o);
-                const range = Math.max(1e-6, c.h - c.l);
-                const upperWick = c.h - Math.max(c.o, c.c);
-                const lowerWick = Math.min(c.o, c.c) - c.l;
-
-                if (c.c > c.o && p.c < p.o && c.c >= p.o && c.o <= p.c && body > Math.abs(p.c - p.o) * 1.05) {
-                    return { label: 'Bullish Engulfing', dir: 1 };
-                }
-                if (c.c < c.o && p.c > p.o && c.c <= p.o && c.o >= p.c && body > Math.abs(p.c - p.o) * 1.05) {
-                    return { label: 'Bearish Engulfing', dir: -1 };
-                }
-                if (lowerWick > body * 2.2 && lowerWick > upperWick * 2.5 && c.c >= c.o) {
-                    return { label: 'Bull Pin Bar', dir: 1 };
-                }
-                if (upperWick > body * 2.2 && upperWick > lowerWick * 2.5 && c.c <= c.o) {
-                    return { label: 'Bear Pin Bar', dir: -1 };
-                }
-                if (p.h <= pp.h && p.l >= pp.l && c.c > pp.h) {
-                    return { label: 'Inside Breakout ↑', dir: 1 };
-                }
-                if (p.h <= pp.h && p.l >= pp.l && c.c < pp.l) {
-                    return { label: 'Inside Breakout ↓', dir: -1 };
-                }
-                if (range > 0 && body / range < 0.25) {
-                    return { label: 'Doji / Pause', dir: 0 };
-                }
+                const c = c15[c15.length - 1], p = c15[c15.length - 2], pp = c15[c15.length - 3];
+                const body = Math.abs(c.c - c.o), range = Math.max(1e-6, c.h - c.l);
+                const uw = c.h - Math.max(c.o, c.c), lw = Math.min(c.o, c.c) - c.l;
+                if (c.c > c.o && p.c < p.o && c.c >= p.o && c.o <= p.c && body > Math.abs(p.c - p.o) * 1.05) return { label: 'Bullish Engulfing', dir: 1 };
+                if (c.c < c.o && p.c > p.o && c.c <= p.o && c.o >= p.c && body > Math.abs(p.c - p.o) * 1.05) return { label: 'Bearish Engulfing', dir: -1 };
+                if (lw > body * 2.2 && lw > uw * 2.5 && c.c >= c.o) return { label: 'Bull Pin Bar', dir: 1 };
+                if (uw > body * 2.2 && uw > lw * 2.5 && c.c <= c.o) return { label: 'Bear Pin Bar', dir: -1 };
+                if (p.h <= pp.h && p.l >= pp.l && c.c > pp.h) return { label: 'Inside Breakout ↑', dir: 1 };
+                if (p.h <= pp.h && p.l >= pp.l && c.c < pp.l) return { label: 'Inside Breakout ↓', dir: -1 };
+                if (body / range < 0.25) return { label: 'Doji / Pause', dir: 0 };
                 return { label: c.c >= c.o ? 'Bull Flow' : 'Bear Flow', dir: c.c >= c.o ? 1 : -1 };
             }
 
-            // =========================================================================
-            // 8. STRUCTURE, OB, FVG & KEY LEVELS ENGINE
-            // =========================================================================
             function analyzeTf(candles, tfKey, span = 3) {
-                const n = candles.length;
-                const swings = [];
+                const n = candles.length, swings = [];
                 for (let i = span; i < n - span; i++) {
                     const c = candles[i];
                     let isHi = true, isLo = true;
@@ -863,147 +713,90 @@
                     if (isHi) swings.push({ i, t: c.t, kind: 'H', price: c.h });
                     if (isLo) swings.push({ i, t: c.t, kind: 'L', price: c.l });
                 }
-
                 let lastH = null, lastL = null, trend = 0;
                 const events = [];
                 for (let i = span * 2; i < n; i++) {
                     const c = candles[i];
-                    const recentH = [...swings].reverse().find(s => s.kind === 'H' && s.i < i - 1);
-                    const recentL = [...swings].reverse().find(s => s.kind === 'L' && s.i < i - 1);
-                    if (recentH && (!lastH || recentH.i !== lastH.i) && c.c > recentH.price) {
-                        const kind = trend === -1 ? 'CHOCH' : 'BOS';
-                        events.push({ kind, dir: 1, level: recentH.price, pi: recentH.i, k: i });
-                        lastH = recentH; trend = 1;
+                    const rH = [...swings].reverse().find(s => s.kind === 'H' && s.i < i - 1);
+                    const rL = [...swings].reverse().find(s => s.kind === 'L' && s.i < i - 1);
+                    if (rH && (!lastH || rH.i !== lastH.i) && c.c > rH.price) {
+                        events.push({ kind: trend === -1 ? 'CHOCH' : 'BOS', dir: 1, level: rH.price, pi: rH.i, k: i });
+                        lastH = rH; trend = 1;
                     }
-                    if (recentL && (!lastL || recentL.i !== lastL.i) && c.c < recentL.price) {
-                        const kind = trend === 1 ? 'CHOCH' : 'BOS';
-                        events.push({ kind, dir: -1, level: recentL.price, pi: recentL.i, k: i });
-                        lastL = recentL; trend = -1;
+                    if (rL && (!lastL || rL.i !== lastL.i) && c.c < rL.price) {
+                        events.push({ kind: trend === 1 ? 'CHOCH' : 'BOS', dir: -1, level: rL.price, pi: rL.i, k: i });
+                        lastL = rL; trend = -1;
                     }
                 }
-
-                const closes = candles.map(c => c.c);
-                const ema20 = emaArray(closes, 20), ema50 = emaArray(closes, 50);
-                const spot = last(closes);
+                const closes = candles.map(c => c.c), ema20 = emaArray(closes, 20), ema50 = emaArray(closes, 50), spot = last(closes);
                 const emaBias = spot > last(ema20) && last(ema20) > last(ema50) ? 1 : spot < last(ema20) && last(ema20) < last(ema50) ? -1 : 0;
                 const bias = (trend === 1 && emaBias >= 0) || (emaBias === 1 && trend >= 0) ? 'BULL'
                     : (trend === -1 && emaBias <= 0) || (emaBias === -1 && trend <= 0) ? 'BEAR' : 'NEUTRAL';
-
-                const atr = atrLast(candles, 14);
-                const obs = [], fvgs = [];
+                const atr = atrLast(candles, 14), obs = [], fvgs = [];
                 for (let i = 2; i < n - 1; i++) {
                     const prev = candles[i - 1], cur = candles[i], next = candles[i + 1];
-                    if (prev.l > next.h && prev.l - next.h > atr * 0.25) {
-                        const low = next.h, high = prev.l;
-                        const mitigated = candles.slice(i + 2).some(x => x.h >= low && x.l <= high);
-                        fvgs.push({ type: 'FVG', dir: -1, i0: i - 1, low, high, mitigated });
-                    }
-                    if (next.l > prev.h && next.l - prev.h > atr * 0.25) {
-                        const low = prev.h, high = next.l;
-                        const mitigated = candles.slice(i + 2).some(x => x.h >= low && x.l <= high);
-                        fvgs.push({ type: 'FVG', dir: 1, i0: i - 1, low, high, mitigated });
-                    }
-                    if (cur.c < cur.o && next.c > next.o && next.h - cur.l > atr * 0.8) {
-                        const low = cur.l, high = cur.h;
-                        const mitigated = candles.slice(i + 2).some(x => x.l <= high && x.h >= low);
-                        obs.push({ type: 'OB', dir: 1, i0: i, low, high, mitigated });
-                    }
-                    if (cur.c > cur.o && next.c < next.o && cur.h - next.l > atr * 0.8) {
-                        const low = cur.l, high = cur.h;
-                        const mitigated = candles.slice(i + 2).some(x => x.h >= low && x.l <= high);
-                        obs.push({ type: 'OB', dir: -1, i0: i, low, high, mitigated });
-                    }
+                    if (prev.l > next.h && prev.l - next.h > atr * 0.25) fvgs.push({ type: 'FVG', dir: -1, i0: i - 1, low: next.h, high: prev.l, mitigated: candles.slice(i + 2).some(x => x.h >= next.h && x.l <= prev.l) });
+                    if (next.l > prev.h && next.l - prev.h > atr * 0.25) fvgs.push({ type: 'FVG', dir: 1, i0: i - 1, low: prev.h, high: next.l, mitigated: candles.slice(i + 2).some(x => x.h >= prev.h && x.l <= next.l) });
+                    if (cur.c < cur.o && next.c > next.o && next.h - cur.l > atr * 0.8) obs.push({ type: 'OB', dir: 1, i0: i, low: cur.l, high: cur.h, mitigated: candles.slice(i + 2).some(x => x.l <= cur.h && x.h >= cur.l) });
+                    if (cur.c > cur.o && next.c < next.o && cur.h - next.l > atr * 0.8) obs.push({ type: 'OB', dir: -1, i0: i, low: cur.l, high: cur.h, mitigated: candles.slice(i + 2).some(x => x.h >= cur.l && x.l <= cur.h) });
                 }
-
                 const highs = swings.filter(s => s.kind === 'H'), lows = swings.filter(s => s.kind === 'L');
                 let leg = null;
                 if (bias === 'BULL' && highs.length && lows.length) {
-                    const hi = last(highs);
-                    const lo = [...lows].reverse().find(l => l.i < hi.i);
+                    const hi = last(highs), lo = [...lows].reverse().find(l => l.i < hi.i);
                     if (lo && hi.price > lo.price) leg = { dir: 1, low: lo.price, high: hi.price };
                 } else if (bias === 'BEAR' && highs.length && lows.length) {
-                    const lo = last(lows);
-                    const hi = [...highs].reverse().find(h => h.i < lo.i);
+                    const lo = last(lows), hi = [...highs].reverse().find(h => h.i < lo.i);
                     if (hi && hi.price > lo.price) leg = { dir: -1, low: lo.price, high: hi.price };
                 }
-
                 return { tfKey, bias, trend, emaBias, atr, swings, highs, lows, events, obs: obs.slice(-12), fvgs: fvgs.slice(-12), leg };
             }
 
             function buildKeyLevels(c1, c15, A, spot) {
-                const dayMs = 24 * 3600e3;
-                const now = last(c1).t;
+                const dayMs = 24 * 3600e3, now = last(c1).t;
                 const prevDay = c1.filter(c => c.t >= now - 2 * dayMs && c.t < now - dayMs);
                 const pdh = prevDay.length ? Math.max(...prevDay.map(c => c.h)) : null;
                 const pdl = prevDay.length ? Math.min(...prevDay.map(c => c.l)) : null;
-                const asiaBars = c15.filter(c => {
-                    const h = new Date(c.t).getUTCHours();
-                    return h >= 0 && h < 6 && now - c.t < dayMs;
-                });
-                const asia = asiaBars.length ? { high: Math.max(...asiaBars.map(c => c.h)), low: Math.min(...asiaBars.map(c => c.l)) } : null;
-                const eqHighs = [], eqLows = [];
-                const tol = Math.max(0.8, A.m15.atr * 0.25);
-                for (let i = 1; i < A.m15.highs.length; i++) {
-                    if (Math.abs(A.m15.highs[i].price - A.m15.highs[i - 1].price) <= tol) eqHighs.push(A.m15.highs[i].price);
-                }
-                for (let i = 1; i < A.m15.lows.length; i++) {
-                    if (Math.abs(A.m15.lows[i].price - A.m15.lows[i - 1].price) <= tol) eqLows.push(A.m15.lows[i].price);
-                }
-                return { pdh, pdl, asia, eqHighs, eqLows, spot };
+                return { pdh, pdl, spot };
             }
 
             function buildProfile(A, c15, c1, adx, session, pattern) {
                 const slice = c1.slice(-48);
-                const pd = {
-                    high: Math.max(...slice.map(c => c.h)),
-                    low: Math.min(...slice.map(c => c.l))
-                };
-                const span = Math.max(0.5, pd.high - pd.low);
-                const spot = last(c15).c;
-                const pdPos = clamp((spot - pd.low) / span, 0, 1);
-
+                const pd = { high: Math.max(...slice.map(c => c.h)), low: Math.min(...slice.map(c => c.l)) };
+                const pdPos = clamp((last(c15).c - pd.low) / Math.max(0.5, pd.high - pd.low), 0, 1);
                 const trs = [];
-                for (let i = 1; i < c15.length; i++) {
-                    trs.push(Math.max(c15[i].h - c15[i].l, Math.abs(c15[i].h - c15[i - 1].c), Math.abs(c15[i].l - c15[i - 1].c)));
-                }
-                const medTr = median(trs.slice(-80)) || 1;
-                const recentTr = median(trs.slice(-12)) || medTr;
-                const volRatio = recentTr / medTr;
+                for (let i = 1; i < c15.length; i++) trs.push(Math.max(c15[i].h - c15[i].l, Math.abs(c15[i].h - c15[i - 1].c), Math.abs(c15[i].l - c15[i - 1].c)));
+                const volRatio = (median(trs.slice(-12)) || 1) / (median(trs.slice(-80)) || 1);
                 const volState = volRatio > 1.45 ? 'TINGGI' : volRatio < 0.7 ? 'RENDAH' : 'NORMAL';
-
                 let followCount = 0, totalBrk = 0;
                 for (const ev of A.m15.events.slice(-12)) {
-                    const c = c15[ev.k];
-                    const nxt = c15[ev.k + 1];
-                    if (!c || !nxt) continue;
-                    totalBrk += 1;
+                    const c = c15[ev.k], nxt = c15[ev.k + 1];
+                    if (!c || !nxt) continue; totalBrk += 1;
                     if ((ev.dir === 1 && nxt.c > c.c) || (ev.dir === -1 && nxt.c < c.c)) followCount += 1;
                 }
                 const follow = totalBrk >= 3 ? { n: totalBrk, rate: followCount / totalBrk } : null;
                 const character = !follow ? 'MIXED' : follow.rate >= 0.62 ? 'MOMENTUM' : follow.rate <= 0.38 ? 'REVERSAL' : 'MIXED';
-
                 const regime = volState === 'TINGGI' && (adx == null || adx >= 25) ? 'EXPANSION'
                     : (A.h4.bias === A.h1.bias && A.h4.bias !== 'NEUTRAL' && (adx == null || adx >= 20)) ? 'TREND'
                     : (A.h4.bias === 'NEUTRAL' && A.h1.bias === 'NEUTRAL') ? 'CHOP' : 'RANGE';
-
-                return { regime, adx, volState, volRatio, pd, pdPos, depthH1: null, depthM15: null, follow, character, session, pattern };
+                return { regime, adx, volState, pd, pdPos, follow, character, session, pattern };
             }
 
             // =========================================================================
-            // 9. CHART SWITCHING (AI ZONES + TRADINGVIEW)
+            // 6. TRADINGVIEW WIDGET (LOCKED TO BINANCE:PAXGUSDT)
             // =========================================================================
             function initTradingViewChart(tf = '15') {
                 const container = $('tvChartContainer');
                 if (!container) return;
                 container.innerHTML = '';
                 if (typeof TradingView === 'undefined' || !TradingView.widget) {
-                    container.innerHTML = '<div class="w-full h-full flex items-center justify-center text-xs text-slate-400 px-4 text-center">Widget TradingView tidak dapat dimuatkan. Gunakan AI Zones.</div>';
+                    container.innerHTML = '<div class="w-full h-full flex items-center justify-center text-xs text-slate-400">Widget TradingView tidak dapat dimuatkan.</div>';
                     return;
                 }
                 try {
                     new TradingView.widget({
                         autosize: true,
-                        symbol: 'OANDA:XAUUSD',
+                        symbol: TV_SYMBOL,
                         interval: tf,
                         timezone: 'Asia/Kuala_Lumpur',
                         theme: 'dark',
@@ -1019,28 +812,124 @@
                 }
             }
 
-            function setChartMode(mode, userPicked = false) {
-                if (userPicked) state.userPickedChart = true;
+            function setChartMode(mode) {
                 state.chartMode = mode === 'tv' ? 'tv' : 'ai';
                 const aiWrap = $('aiChartWrap'), tvWrap = $('tvChartContainer');
-                const btnAi = $('chartModeAi'), btnTv = $('chartModeTv');
+                $('chartModeAi').className = state.chartMode === 'ai'
+                    ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition'
+                    : 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+                $('chartModeTv').className = state.chartMode === 'tv'
+                    ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition'
+                    : 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
                 if (state.chartMode === 'ai') {
-                    aiWrap?.classList.remove('hidden');
-                    tvWrap?.classList.add('hidden');
-                    if (btnAi) btnAi.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition';
-                    if (btnTv) btnTv.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+                    aiWrap.classList.remove('hidden');
+                    tvWrap.classList.add('hidden');
                     drawAiChart();
                 } else {
-                    aiWrap?.classList.add('hidden');
-                    tvWrap?.classList.remove('hidden');
-                    if (btnTv) btnTv.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition';
-                    if (btnAi) btnAi.className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+                    aiWrap.classList.add('hidden');
+                    tvWrap.classList.remove('hidden');
                     initTradingViewChart(state.currentTf);
                 }
             }
 
             // =========================================================================
-            // 10. CANDIDATE ZONES, TARGETS & PLAN BUILDER
+            // 7. HOST-LOCKED BINANCE PAXGUSDT DATA LAYER
+            // =========================================================================
+            function generateDemoData() {
+                const make = (count, stepMs, baseStart) => {
+                    const out = []; let price = baseStart; const now = Date.now();
+                    for (let i = 0; i < count; i++) {
+                        const o = price;
+                        const c = Math.max(1800, baseStart + (i / count) * 24 + Math.sin(i * 0.14) * 7.5 + ((i % 5) - 2) * 1.4);
+                        out.push({ t: now - (count - i) * stepMs, o, h: Math.max(o, c) + 1.5, l: Math.min(o, c) - 1.5, c });
+                        price = c;
+                    }
+                    return out;
+                };
+                return {
+                    m15: make(OUTPUT_SIZE, TF_MS.m15, 3640),
+                    h1: make(OUTPUT_SIZE, TF_MS.h1, 3625),
+                    h4: make(OUTPUT_SIZE, TF_MS.h4, 3595)
+                };
+            }
+
+            function syncHostLabels() {
+                const hostName = state.activeHost?.host?.replace('https://', '') || 'api.binance.com';
+                if ($('activeHostCode')) $('activeHostCode').textContent = hostName;
+                if ($('hostLegend')) $('hostLegend').textContent = `${state.activeHost?.tag || 'BINANCE'}:PAXGUSDT`;
+                if ($('headerSubtitle')) $('headerSubtitle').textContent = `XAU/USD (PAXGUSDT) • ${hostName} • Structure + ML`;
+            }
+
+            async function fetchBinanceTickerPrice(signal) {
+                const hosts = [state.activeHost, ...BINANCE_BASES.filter(b => b.host !== state.activeHost?.host)];
+                for (const b of hosts) {
+                    try {
+                        const res = await fetch(`${b.host}/api/v3/ticker/price?symbol=${SYMBOL}&_=${Date.now()}`, { signal, cache: 'no-store' });
+                        if (!res.ok) continue;
+                        const j = await res.json();
+                        const price = parseFloat(j.price);
+                        if (!Number.isNaN(price)) {
+                            state.activeHost = b;
+                            syncHostLabels();
+                            return { price, source: b.tag };
+                        }
+                    } catch { /* try next mirror */ }
+                }
+                throw new Error('PAXGUSDT ticker gagal');
+            }
+
+            async function fetchBinanceKlinesFromHost(b, interval, signal) {
+                const res = await fetch(`${b.host}/api/v3/klines?symbol=${SYMBOL}&interval=${interval}&limit=${OUTPUT_SIZE}&_=${Date.now()}`, { signal, cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const rows = await res.json();
+                const candles = rows
+                    .map(r => ({ t: Number(r[0]), o: parseFloat(r[1]), h: parseFloat(r[2]), l: parseFloat(r[3]), c: parseFloat(r[4]) }))
+                    .filter(x => !Number.isNaN(x.t) && ![x.o, x.h, x.l, x.c].some(Number.isNaN));
+                if (candles.length < 60) throw new Error('Data pendek');
+                return candles;
+            }
+
+            async function loadMarketData(signal, forceLive = false) {
+                if (state.demoMode) {
+                    return { raw: generateDemoData(), freshness: 'DEMO', source: 'DEMO', sourceLabel: 'Simulasi' };
+                }
+                let cache = {};
+                try { cache = JSON.parse(safeGet(STORAGE_KEYS.ohlcCache, '{}') || '{}'); } catch { cache = {}; }
+                const now = Date.now();
+                const allFresh = !forceLive && cache.host === state.activeHost?.host && ['m15', 'h1', 'h4'].every(k => cache[k] && (now - cache[k].savedAt) < CACHE_TTL[k] && cache[k].candles?.length >= 60);
+                if (allFresh) {
+                    return { raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles }, freshness: 'CACHED', source: 'CACHE', sourceLabel: 'Cache TTL' };
+                }
+
+                const hosts = [state.activeHost, ...BINANCE_BASES.filter(b => b.host !== state.activeHost?.host)];
+                for (const b of hosts) {
+                    try {
+                        const [m15, h1, h4] = await Promise.all([
+                            fetchBinanceKlinesFromHost(b, '15m', signal),
+                            fetchBinanceKlinesFromHost(b, '1h', signal),
+                            fetchBinanceKlinesFromHost(b, '4h', signal)
+                        ]);
+                        state.activeHost = b;
+                        syncHostLabels();
+                        safeSet(STORAGE_KEYS.ohlcCache, JSON.stringify({
+                            host: b.host,
+                            m15: { savedAt: now, candles: m15 },
+                            h1: { savedAt: now, candles: h1 },
+                            h4: { savedAt: now, candles: h4 }
+                        }));
+                        lastSyncAt = now;
+                        return { raw: { m15, h1, h4 }, freshness: 'LIVE', source: b.tag, sourceLabel: `${b.tag}:PAXG` };
+                    } catch { /* try next mirror */ }
+                }
+
+                if (cache.m15?.candles?.length && cache.h1?.candles?.length && cache.h4?.candles?.length) {
+                    return { raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles }, freshness: 'CACHED', source: 'CACHE', sourceLabel: 'Cache Fallback' };
+                }
+                return { raw: generateDemoData(), freshness: 'DEMO', source: 'DEMO_FALLBACK', sourceLabel: 'Offline Demo' };
+            }
+
+            // =========================================================================
+            // 8. CANDIDATE ZONES, PLAN & SIGNAL EVALUATION
             // =========================================================================
             function collectCandidates(dir, A, spot, atr15) {
                 const out = [];
@@ -1049,940 +938,180 @@
                     for (const z of [...tf.obs, ...tf.fvgs]) {
                         if (z.mitigated || z.dir !== dir) continue;
                         const dist = dir === 1 ? Math.max(0, spot - z.high) : Math.max(0, z.low - spot);
-                        out.push({ low: z.low, high: z.high, kinds: [z.type], labels: [`${tag} ${z.type}`], why: [tag], dist, raw: 60 });
+                        out.push({ low: z.low, high: z.high, kinds: [z.type], labels: [`${tag} ${z.type}`], dist, raw: 60 });
                     }
                     if (tf.leg && tf.leg.dir === dir) {
                         const span = tf.leg.high - tf.leg.low;
                         const low = dir === 1 ? tf.leg.low + span * 0.21 : tf.leg.high - span * 0.38;
                         const high = dir === 1 ? tf.leg.low + span * 0.38 : tf.leg.high - span * 0.21;
-                        const dist = dir === 1 ? Math.max(0, spot - high) : Math.max(0, low - spot);
-                        out.push({ low, high, kinds: ['OTE'], labels: [`${tag} OTE`], why: ['OTE'], dist, raw: 52 });
+                        out.push({ low, high, kinds: ['OTE'], labels: [`${tag} OTE`], dist: dir === 1 ? Math.max(0, spot - high) : Math.max(0, low - spot), raw: 52 });
                     }
                 }
                 return out;
             }
 
-            function scoreCandidates(cands, { dir, spot, atr15, pd, levels }) {
-                const span = Math.max(0.5, pd.high - pd.low);
-                for (const z of cands) {
-                    const mid = (z.low + z.high) / 2;
-                    const pos = clamp((mid - pd.low) / span, 0, 1);
-                    z.pos = pos;
-                    let s = z.raw;
-                    if (dir === 1 && pos <= 0.5) s += 14;
-                    if (dir === -1 && pos >= 0.5) s += 14;
-                    if (levels.pdh != null && Math.abs(mid - levels.pdh) < atr15 * 1.5) { s += 8; z.labels.push('PDH'); }
-                    if (levels.pdl != null && Math.abs(mid - levels.pdl) < atr15 * 1.5) { s += 8; z.labels.push('PDL'); }
-                    if (levels.asia && mid >= levels.asia.low - atr15 && mid <= levels.asia.high + atr15) { s += 6; z.labels.push('Asia'); }
-                    s -= (z.dist / Math.max(0.5, atr15)) * 4;
-                    z.raw = clamp(s, 0, 100);
-                }
-            }
-
-            function refineZone(best, cands, atr15) {
-                const lo = Math.min(best.low, ...cands.filter(c => c.high >= best.low - atr15 && c.low <= best.high + atr15).map(c => c.low));
-                const hi = Math.max(best.high, ...cands.filter(c => c.high >= best.low - atr15 && c.low <= best.high + atr15).map(c => c.high));
-                return {
-                    ...best,
-                    low: Math.min(best.low, Math.max(lo, best.high - atr15 * 2.2)),
-                    high: Math.max(best.high, Math.min(hi, best.low + atr15 * 2.2))
-                };
-            }
-
-            function m15Confirm(dir, zone, c15, A) {
-                const c = last(c15);
-                const p = c15[c15.length - 2] || c;
-                if (!c) return { confirmed: false, invalid: false, note: 'Menunggu candle M15' };
-                const invalid = dir === 1 ? c.c < zone.low - A.m15.atr * 0.65 : c.c > zone.high + A.m15.atr * 0.65;
-                if (invalid) return { confirmed: false, invalid: true, note: 'Close melepasi had zon' };
-                const bullRej = c.c > c.o && c.l <= zone.high + A.m15.atr * 0.25 && (c.c >= p.o || c.c > zone.low);
-                const bearRej = c.c < c.o && c.h >= zone.low - A.m15.atr * 0.25 && (c.c <= p.o || c.c < zone.high);
-                const recentEv = A.m15.events.slice(-2).some(e => e.dir === dir);
-                const confirmed = (dir === 1 ? bullRej : bearRej) || recentEv;
-                return {
-                    confirmed,
-                    invalid: false,
-                    note: confirmed ? (recentEv ? 'M15 BOS/CHoCH selari' : 'M15 rejection candle') : 'Tunggu tap & penolakan M15'
-                };
-            }
-
-            function detectSweep(dir, c15, levels) {
-                const slice = c15.slice(-8);
-                if (slice.length < 3) return null;
-                const lastC = last(slice);
-                if (dir === 1) {
-                    const ref = levels.pdl || levels.asia?.low || Math.min(...slice.slice(0, -1).map(x => x.l));
-                    if (ref && lastC.l < ref && lastC.c > ref) return { kind: 'LOW_SWEEP', level: ref };
-                } else {
-                    const ref = levels.pdh || levels.asia?.high || Math.max(...slice.slice(0, -1).map(x => x.h));
-                    if (ref && lastC.h > ref && lastC.c < ref) return { kind: 'HIGH_SWEEP', level: ref };
-                }
-                return null;
-            }
-
-            function collectTargets(dir, entry, c1, c4, c15, A, levels) {
-                const out = [];
-                const pushIf = (price, label) => {
-                    if (typeof price !== 'number' || Number.isNaN(price)) return;
-                    if (dir === 1 && price > entry) out.push({ price, label });
-                    if (dir === -1 && price < entry) out.push({ price, label });
-                };
-                if (levels.pdh) pushIf(levels.pdh, 'PDH');
-                if (levels.pdl) pushIf(levels.pdl, 'PDL');
-                if (levels.asia) { pushIf(levels.asia.high, 'Asia H'); pushIf(levels.asia.low, 'Asia L'); }
-                for (const s of A.h1.swings.slice(-6)) pushIf(s.price, s.kind === 'H' ? 'H1 High' : 'H1 Low');
-                for (const s of A.h4.swings.slice(-4)) pushIf(s.price, s.kind === 'H' ? 'H4 High' : 'H4 Low');
-                return out.sort((a, b) => dir === 1 ? a.price - b.price : b.price - a.price);
-            }
-
-            function pickTargets(dir, entry, R, targets, atr15) {
-                const minTp1Dist = Math.max(R * 1.25, atr15 * 1.1);
-                const minTp2Dist = Math.max(R * 2.1, atr15 * 2.0);
-                const tp1Cand = targets.find(t => Math.abs(t.price - entry) >= minTp1Dist);
-                const tp2Cand = targets.find(t => Math.abs(t.price - entry) >= minTp2Dist && (!tp1Cand || Math.abs(t.price - entry) > Math.abs(tp1Cand.price - entry) * 1.25));
-                const tp1Price = tp1Cand ? tp1Cand.price : entry + dir * minTp1Dist;
-                const tp2Price = tp2Cand ? tp2Cand.price : entry + dir * Math.max(minTp2Dist, Math.abs(tp1Price - entry) * 1.55);
-                const obstacle = targets.find(t => Math.abs(t.price - entry) < minTp1Dist * 0.85) || null;
-                return {
-                    tp1: { price: tp1Price, label: tp1Cand ? tp1Cand.label : '1.3R', rr: Math.abs(tp1Price - entry) / R },
-                    tp2: { price: tp2Price, label: tp2Cand ? tp2Cand.label : '2.2R', rr: Math.abs(tp2Price - entry) / R },
-                    obstacle
-                };
-            }
-
-            function generateDemoData() {
-                const makeSeries = (count, stepMs, baseStart) => {
-                    const out = [];
-                    let price = baseStart;
-                    const now = Date.now();
-                    for (let i = 0; i < count; i++) {
-                        const t = now - (count - i) * stepMs;
-                        const wave = Math.sin(i * 0.14) * 8.5 + Math.cos(i * 0.05) * 4.5;
-                        const drift = (i / count) * 28.0;
-                        const o = price;
-                        const c = Math.max(1800, baseStart + drift + wave + ((i % 5) - 2) * 1.6);
-                        const wick = 1.4 + (i % 4) * 0.8;
-                        out.push({ t, o, h: Math.max(o, c) + wick, l: Math.min(o, c) - wick, c });
-                        price = c;
-                    }
-                    return out;
-                };
-                return {
-                    m15: makeSeries(OUTPUT_SIZE, TF_MS.m15, 3015),
-                    h1: makeSeries(OUTPUT_SIZE, TF_MS.h1, 2995),
-                    h4: makeSeries(OUTPUT_SIZE, TF_MS.h4, 2960)
-                };
-            }
-
-            async function fetchWithTimeout(url, opts = {}, timeoutMs = 13500) {
-                const ctrl = new AbortController();
-                const externalSignal = opts.signal;
-                const onExternalAbort = () => ctrl.abort(externalSignal?.reason || new Error('Cancelled'));
-                if (externalSignal) {
-                    if (externalSignal.aborted) throw new Error('Cancelled');
-                    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
-                }
-                const timer = setTimeout(() => ctrl.abort(new Error(`Timeout (${Math.round(timeoutMs / 1000)}s)`)), timeoutMs);
-                try {
-                    const res = await fetch(url, { ...opts, signal: ctrl.signal, cache: 'no-store' });
-                    return res;
-                } catch (err) {
-                    if (err?.name === 'AbortError') {
-                        throw new Error(`Fetch timed out after ${Math.round(timeoutMs / 1000)}s`);
-                    }
-                    throw err;
-                } finally {
-                    clearTimeout(timer);
-                    if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
-                }
-            }
-
-            const BINANCE_BASES = [
-                { host: 'https://api.binance.com', tag: 'BINANCE' },
-                { host: 'https://data-api.binance.vision', tag: 'BINANCE_VISION' },
-                { host: 'https://api.binance.us', tag: 'BINANCE_US' }
-            ];
-
-            async function fetchBinanceTickerPrice(signal) {
-                let lastErr = null;
-                for (const b of BINANCE_BASES) {
-                    try {
-                        const res = await fetchWithTimeout(`${b.host}/api/v3/ticker/price?symbol=PAXGUSDT`, { signal }, 12000);
-                        if (!res.ok) throw new Error(`${b.tag} ticker HTTP ${res.status}`);
-                        const json = await res.json();
-                        const price = parseFloat(json.price);
-                        if (Number.isNaN(price)) throw new Error('Invalid ticker price');
-                        return { price, source: b.tag };
-                    } catch (err) {
-                        lastErr = err;
-                    }
-                }
-                try {
-                    const res = await fetchWithTimeout('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd', { signal }, 13000);
-                    if (!res.ok) throw new Error(`CoinGecko HTTP ${res.status}`);
-                    const json = await res.json();
-                    const price = parseFloat(json?.['pax-gold']?.usd);
-                    if (Number.isNaN(price)) throw new Error('Invalid CoinGecko price');
-                    return { price, source: 'COINGECKO' };
-                } catch (cgErr) {
-                    throw lastErr || cgErr;
-                }
-            }
-
-            async function fetchBinanceKlines(interval, signal) {
-                let lastErr = null;
-                for (const b of BINANCE_BASES) {
-                    try {
-                        const url = `${b.host}/api/v3/klines?symbol=PAXGUSDT&interval=${encodeURIComponent(interval)}&limit=${OUTPUT_SIZE}`;
-                        const res = await fetchWithTimeout(url, { signal }, 13500);
-                        if (!res.ok) throw new Error(`${b.tag} klines HTTP ${res.status}`);
-                        const rows = await res.json();
-                        if (!Array.isArray(rows) || rows.length < 60) throw new Error('Klines too short');
-                        const parsed = rows.map(r => ({
-                            t: Number(r[0]),
-                            o: parseFloat(r[1]),
-                            h: parseFloat(r[2]),
-                            l: parseFloat(r[3]),
-                            c: parseFloat(r[4])
-                        })).filter(x => !Number.isNaN(x.t) && ![x.o, x.h, x.l, x.c].some(Number.isNaN));
-                        if (parsed.length < 60) throw new Error('Parsed klines too short');
-                        return { candles: parsed, source: b.tag };
-                    } catch (err) {
-                        lastErr = err;
-                    }
-                }
-                throw lastErr || new Error('All Binance klines endpoints failed');
-            }
-
-            function synthesizeSeriesFromMarketChart(prices, stepMs, count) {
-                if (!Array.isArray(prices) || prices.length < 10) return null;
-                const step = Math.max(1, Math.floor(prices.length / count));
-                const sampled = [];
-                for (let i = 0; i < prices.length; i += step) sampled.push(prices[i]);
-                if (sampled.length < 10) return null;
-                const out = [];
-                for (let i = 0; i < sampled.length; i++) {
-                    const [t, c] = sampled[i];
-                    const prev = i > 0 ? sampled[i - 1][1] : c;
-                    const o = prev;
-                    const spread = Math.max(c * 0.0008, Math.abs(c - o) * 0.45);
-                    out.push({ t: Number(t), o, h: Math.max(o, c) + spread, l: Math.min(o, c) - spread, c: Number(c) });
-                }
-                while (out.length < 65 && out.length > 0) {
-                    const first = out[0];
-                    out.unshift({ ...first, t: first.t - stepMs });
-                }
-                return out.slice(-OUTPUT_SIZE);
-            }
-
-            async function fetchCoinGeckoFallback(signal) {
-                const [r15, r1h, r4h] = await Promise.all([
-                    fetchWithTimeout('https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=2', { signal }, 14000),
-                    fetchWithTimeout('https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=14', { signal }, 14000),
-                    fetchWithTimeout('https://api.coingecko.com/api/v3/coins/pax-gold/market_chart?vs_currency=usd&days=60', { signal }, 14000)
-                ]);
-                if (!r15.ok || !r1h.ok || !r4h.ok) throw new Error('CoinGecko market_chart unavailable');
-                const [j15, j1h, j4h] = await Promise.all([r15.json(), r1h.json(), r4h.json()]);
-                const m15 = synthesizeSeriesFromMarketChart(j15.prices, TF_MS.m15, OUTPUT_SIZE);
-                const h1 = synthesizeSeriesFromMarketChart(j1h.prices, TF_MS.h1, OUTPUT_SIZE);
-                const h4 = synthesizeSeriesFromMarketChart(j4h.prices, TF_MS.h4, OUTPUT_SIZE);
-                if (!m15 || !h1 || !h4) throw new Error('CoinGecko series synthesis failed');
-                return { m15, h1, h4 };
-            }
-
-            async function fetchTwelveDataSeries(interval, signal) {
-                if (!state.apiKey) throw new Error('No Twelve Data API Key');
-                const url = `https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${encodeURIComponent(interval)}&outputsize=${OUTPUT_SIZE}&apikey=${encodeURIComponent(state.apiKey)}`;
-                const res = await fetchWithTimeout(url, { signal }, 13500);
-                if (res.status === 429) throw new Error('HTTP 429 rate limit');
-                const json = await res.json();
-                if (json.status === 'error' || !Array.isArray(json.values)) {
-                    throw new Error(json.message || 'Twelve Data error');
-                }
-                const series = normalizeSeries(json.values);
-                if (series.length < 60) throw new Error('Twelve Data series too short');
-                return series;
-            }
-
-            function readCacheStore() {
-                try { return JSON.parse(safeGet(STORAGE_KEYS.ohlcCache, '{}')) || {}; } catch { return {}; }
-            }
-            function writeCacheStore(store) {
-                safeSet(STORAGE_KEYS.ohlcCache, JSON.stringify(store));
-            }
-
-            function startCooldownTicker() {
-                if (cooldownTickTimer) clearInterval(cooldownTickTimer);
-                const banner = $('cooldownBanner'), timer = $('cooldownTimer');
-                const tick = () => {
-                    const rem = state.cooldownUntil - Date.now();
-                    if (rem <= 0) {
-                        clearInterval(cooldownTickTimer); cooldownTickTimer = null;
-                        banner?.classList.add('hidden');
-                        return;
-                    }
-                    banner?.classList.remove('hidden');
-                    const s = Math.ceil(rem / 1000);
-                    if (timer) timer.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-                };
-                tick();
-                cooldownTickTimer = setInterval(tick, 1000);
-            }
-
-            async function loadMarketData(signal, forceLive = false) {
-                if (state.demoMode) {
-                    const demoRaw = generateDemoData();
-                    if (demoRaw) {
-                        return { raw: demoRaw, freshness: 'DEMO', source: 'DEMO', sourceLabel: 'Simulasi' };
-                    }
-                }
-
-                const cache = readCacheStore();
-                const now = Date.now();
-                const allFresh = !forceLive && ['m15', 'h1', 'h4'].every(k => cache[k] && (now - cache[k].savedAt) < CACHE_TTL[k] && Array.isArray(cache[k].candles) && cache[k].candles.length >= 60);
-                if (allFresh) {
-                    return {
-                        raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles },
-                        freshness: 'CACHED',
-                        source: cache.m15.source || 'CACHE',
-                        sourceLabel: 'Cache TTL'
-                    };
-                }
-
-                // 1. Primary: Twelve Data XAU/USD if user saved an API Key
-                if (state.apiKey && Date.now() >= state.cooldownUntil) {
-                    try {
-                        const [m15, h1, h4] = await Promise.all([
-                            fetchTwelveDataSeries('15min', signal),
-                            fetchTwelveDataSeries('1h', signal),
-                            fetchTwelveDataSeries('4h', signal)
-                        ]);
-                        const nextCache = {
-                            m15: { savedAt: now, source: 'TD', candles: m15 },
-                            h1: { savedAt: now, source: 'TD', candles: h1 },
-                            h4: { savedAt: now, source: 'TD', candles: h4 }
-                        };
-                        writeCacheStore(nextCache);
-                        lastSyncAt = now;
-                        return { raw: { m15, h1, h4 }, freshness: 'LIVE', source: 'TD', sourceLabel: 'XAU/USD' };
-                    } catch (tdErr) {
-                        if (String(tdErr.message || '').includes('429')) {
-                            state.cooldownUntil = Date.now() + COOLDOWN_429_MS;
-                            safeSet(STORAGE_KEYS.cooldownUntil, String(state.cooldownUntil));
-                            startCooldownTicker();
-                        }
-                    }
-                }
-
-                // 2. Free Multi-endpoint Binance PAXGUSDT (1:1 Gold Proxy)
-                try {
-                    const [k15, k1h, k4h] = await Promise.all([
-                        fetchBinanceKlines('15m', signal),
-                        fetchBinanceKlines('1h', signal),
-                        fetchBinanceKlines('4h', signal)
-                    ]);
-                    const src = k15.source || 'BINANCE';
-                    const nextCache = {
-                        m15: { savedAt: now, source: src, candles: k15.candles },
-                        h1: { savedAt: now, source: src, candles: k1h.candles },
-                        h4: { savedAt: now, source: src, candles: k4h.candles }
-                    };
-                    writeCacheStore(nextCache);
-                    lastSyncAt = now;
-                    return {
-                        raw: { m15: k15.candles, h1: k1h.candles, h4: k4h.candles },
-                        freshness: 'LIVE',
-                        source: src,
-                        sourceLabel: src === 'BINANCE' ? 'PAXG/USDT' : src
-                    };
-                } catch (_binanceErr) {
-                    // 3. CoinGecko pax-gold public market_chart fallback
-                    try {
-                        const cg = await fetchCoinGeckoFallback(signal);
-                        const nextCache = {
-                            m15: { savedAt: now, source: 'COINGECKO', candles: cg.m15 },
-                            h1: { savedAt: now, source: 'COINGECKO', candles: cg.h1 },
-                            h4: { savedAt: now, source: 'COINGECKO', candles: cg.h4 }
-                        };
-                        writeCacheStore(nextCache);
-                        lastSyncAt = now;
-                        return { raw: cg, freshness: 'FALLBACK', source: 'COINGECKO', sourceLabel: 'CoinGecko' };
-                    } catch (_cgErr) {
-                        // 4. Local cache fallback
-                        if (cache.m15?.candles?.length && cache.h1?.candles?.length && cache.h4?.candles?.length) {
-                            return {
-                                raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles },
-                                freshness: 'CACHED',
-                                source: cache.m15.source || 'CACHE',
-                                sourceLabel: 'Cache Fallback'
-                            };
-                        }
-
-                        // 5. Clean local DEMO fallback
-                        const fallbackDemo = generateDemoData();
-                        if (fallbackDemo) {
-                            return { raw: fallbackDemo, freshness: 'DEMO', source: 'DEMO_FALLBACK', sourceLabel: 'Offline Demo' };
-                        }
-                        throw new Error('Tiada data pasaran tersedia');
-                    }
-                }
-            }
-
-            // =========================================================================
-            // 12. SIGNAL & PLAN EVALUATION
-            // =========================================================================
             function buildPlan(dir, A, c15, c1, c4, levels, profile, stats, session, pattern) {
-                const spot = last(c15).c;
-                const atr15 = A.m15.atr;
+                const spot = last(c15).c, atr15 = A.m15.atr;
                 const cands = collectCandidates(dir, A, spot, atr15);
                 if (!cands.length) return null;
-                scoreCandidates(cands, { dir, spot, atr15, pd: profile.pd, levels });
+                const span = Math.max(0.5, profile.pd.high - profile.pd.low);
+                for (const z of cands) {
+                    const mid = (z.low + z.high) / 2, pos = clamp((mid - profile.pd.low) / span, 0, 1);
+                    let s = z.raw + ((dir === 1 && pos <= 0.5) || (dir === -1 && pos >= 0.5) ? 14 : 0) - (z.dist / Math.max(0.5, atr15)) * 4;
+                    if (levels.pdh && Math.abs(mid - levels.pdh) < atr15 * 1.5) { s += 8; z.labels.push('PDH'); }
+                    if (levels.pdl && Math.abs(mid - levels.pdl) < atr15 * 1.5) { s += 8; z.labels.push('PDL'); }
+                    z.raw = clamp(s, 0, 100);
+                }
                 cands.sort((a, b) => b.raw - a.raw);
-                const zone = refineZone(cands[0], cands, atr15);
+                const zone = cands[0];
                 const h4aligned = A.h4.bias === (dir === 1 ? 'BULL' : 'BEAR');
                 const h1aligned = A.h1.bias === (dir === 1 ? 'BULL' : 'BEAR');
                 const inDiscountOrPremium = dir === 1 ? profile.pdPos <= 0.55 : profile.pdPos >= 0.45;
-                const conf = m15Confirm(dir, zone, c15, A);
-                const sweep = detectSweep(dir, c15, levels);
-
+                const c = last(c15);
+                const invalid = dir === 1 ? c.c < zone.low - atr15 * 0.65 : c.c > zone.high + atr15 * 0.65;
                 const touched = spot <= zone.high && spot >= zone.low;
-                const past = dir === 1 ? spot < zone.low - atr15 * 0.25 : spot > zone.high + atr15 * 0.25;
-                const phase = conf.invalid || past ? 'INVALID' : (touched && conf.confirmed) ? 'TRIGGERED' : 'WAITING_ZONE';
-
+                const confirmed = A.m15.events.slice(-2).some(e => e.dir === dir) || (dir === 1 ? c.c > c.o && c.l <= zone.high : c.c < c.o && c.h >= zone.low);
+                const phase = invalid ? 'INVALID' : (touched && confirmed) ? 'TRIGGERED' : 'WAITING_ZONE';
                 const entry = phase === 'TRIGGERED' ? spot : (dir === 1 ? Math.min(spot * 0.9995, zone.high) : Math.max(spot * 1.0005, zone.low));
                 const slPad = Math.max(atr15 * 0.9, (zone.high - zone.low) * 0.35);
                 const sl = dir === 1 ? Math.min(zone.low, entry) - slPad : Math.max(zone.high, entry) + slPad;
                 const R = Math.max(atr15 * 0.8, Math.abs(entry - sl));
-                const slUsd = Math.abs(entry - sl);
-
-                const targets = collectTargets(dir, entry, c1, c4, c15, A, levels);
-                const picked = pickTargets(dir, entry, R, targets, atr15);
-
+                const tp1Price = entry + dir * Math.max(R * 1.3, atr15 * 1.2);
+                const tp2Price = entry + dir * Math.max(R * 2.2, atr15 * 2.1);
                 const zoneKey = zone.kinds[0] || 'ZONE';
-                const edgeInfo = getAdaptiveEdge([
-                    `${profile.regime}|${session.name}|${dir === 1 ? 'BUY' : 'SELL'}`,
-                    `ZON ${zoneKey}|${dir === 1 ? 'BUY' : 'SELL'}`
-                ], stats);
-
-                let score = clamp(Math.round(cands[0].raw * 0.72 + (h4aligned ? 14 : 0) + (h1aligned ? 10 : 0) + (conf.confirmed ? 10 : 0) + (sweep ? 8 : 0)), 25, 96);
-                const setupType = h4aligned ? 'CONTINUATION' : 'REVERSAL';
-                const mlFeatures = buildMlFeatures({ score, h4aligned, sweep: Boolean(sweep), dir, rr2: picked.tp2.rr }, profile, session, pattern);
-                const mlProb = predictMlProb(mlFeatures);
-
-                const notes = [];
-                if (!h4aligned) notes.push('H4 tidak selari dengan arah — dianggap REVERSAL berisiko lebih tinggi.');
-                if (!inDiscountOrPremium) notes.push('Harga berada di luar kawasan Discount/Premium H1 terbaik.');
-                if (session.quality === 'LOW') notes.push('Sesi Asia/Off-Peak: likuiditi Gold lebih nipis.');
-                if (picked.obstacle) notes.push(`Halangan berdekatan: ${picked.obstacle.label} @ $${formatPrice(picked.obstacle.price)}.`);
-
+                const edgeInfo = getAdaptiveEdge([`${profile.regime}|${session.name}|${dir === 1 ? 'BUY' : 'SELL'}`, `ZON ${zoneKey}|${dir === 1 ? 'BUY' : 'SELL'}`], stats);
+                const score = clamp(Math.round(zone.raw * 0.72 + (h4aligned ? 14 : 0) + (h1aligned ? 10 : 0) + (confirmed ? 10 : 0)), 25, 96);
+                const mlFeatures = {
+                    scoreNorm: score / 100, h4Aligned: h4aligned ? 1 : 0, trendRegime: profile.regime === 'TREND' ? 1 : 0,
+                    primeSession: session.quality === 'PRIME' ? 1 : 0, sweep: 0, patternMatch: pattern?.dir === dir ? 1 : 0,
+                    rrGood: 1, volHealthy: profile.volState === 'NORMAL' ? 1 : 0
+                };
                 return {
-                    dir,
-                    dirTxt: dir === 1 ? 'BUY' : 'SELL',
-                    setupType,
-                    h4aligned,
-                    h1aligned,
-                    inDiscountOrPremium,
-                    zone,
-                    zoneKey,
-                    phase,
-                    entry,
-                    sl,
-                    slUsd,
-                    tp1: picked.tp1,
-                    tp2: picked.tp2,
-                    rr2: picked.tp2.rr,
-                    confirmed: conf.confirmed,
-                    confirmNote: conf.note,
-                    sweep,
-                    score,
-                    edge: edgeInfo.posterior,
-                    edgeMult: edgeInfo.multiplier,
-                    mlProb,
-                    mlFeatures,
-                    pattern,
-                    notes
+                    dir, dirTxt: dir === 1 ? 'BUY' : 'SELL', setupType: h4aligned ? 'CONTINUATION' : 'REVERSAL',
+                    h4aligned, h1aligned, inDiscountOrPremium, zone, zoneKey, phase, entry, sl, slUsd: Math.abs(entry - sl),
+                    tp1: { price: tp1Price, label: '1.3R', rr: Math.abs(tp1Price - entry) / R },
+                    tp2: { price: tp2Price, label: '2.2R', rr: Math.abs(tp2Price - entry) / R },
+                    rr2: Math.abs(tp2Price - entry) / R, confirmed, confirmNote: confirmed ? 'Struktur/Candle selari' : 'Tunggu tap zon',
+                    score, edge: edgeInfo.posterior, edgeMult: edgeInfo.multiplier, mlProb: predictMlProb(mlFeatures), mlFeatures, pattern
                 };
             }
 
             function evaluateSignal(A, c15, c1, c4, levels, profile, stats, session, pattern) {
-                const buyPlan = buildPlan(1, A, c15, c1, c4, levels, profile, stats, session, pattern);
-                const sellPlan = buildPlan(-1, A, c15, c1, c4, levels, profile, stats, session, pattern);
-
-                let chosen = null;
-                if (buyPlan && sellPlan) {
-                    const bScore = buyPlan.score + (A.h1.bias === 'BULL' ? 8 : 0);
-                    const sScore = sellPlan.score + (A.h1.bias === 'BEAR' ? 8 : 0);
-                    chosen = bScore >= sScore ? buyPlan : sellPlan;
-                } else {
-                    chosen = buyPlan || sellPlan;
-                }
-
-                if (!chosen) {
-                    return { action: 'WAIT', direction: 'NONE', grade: '—', riskScale: 0, edge: 0.5, mlProb: null, plan: null, reason: 'Tiada zon OB/FVG/OTE yang sah ditemui.' };
-                }
-
-                const baseResult = {
-                    direction: chosen.dirTxt,
-                    edge: chosen.edge,
-                    mlProb: chosen.mlProb,
-                    plan: chosen
-                };
-
-                if (state.newsGuard) {
-                    return { ...baseResult, action: 'WAIT', grade: 'HOLD', riskScale: 0, reason: 'News Guard aktif — entry ditahan buat sementara.' };
-                }
-
-                if (profile.regime === 'CHOP') {
-                    return { ...baseResult, action: 'WAIT', grade: 'CHOP', riskScale: 0, reason: 'Rejim CHOP — struktur tidak jelas, tunggu arah baru.' };
-                }
-
-                if (chosen.phase === 'INVALID') {
-                    return { ...baseResult, action: 'WAIT', grade: 'INV', riskScale: 0, reason: 'Zon entry sudah terbatal (price close melepasi invalidation).' };
-                }
-
-                if (state.apPullbackGate) {
-                    if (!chosen.h4aligned || !chosen.h1aligned) {
-                        return { ...baseResult, action: 'WAIT', grade: 'GATE', riskScale: 0, reason: 'A+ Pullback Gate (STRICT): H4 & H1 mesti selari untuk setup pullback.' };
-                    }
-                    if (!chosen.inDiscountOrPremium) {
-                        return { ...baseResult, action: 'WAIT', grade: 'GATE', riskScale: 0, reason: 'A+ Pullback Gate (STRICT): Tunggu pullback ke Discount/Premium H1.' };
-                    }
-                    if (session.quality === 'LOW' && state.lastSource !== 'DEMO') {
-                        return { ...baseResult, action: 'WAIT', grade: 'SESI', riskScale: 0, reason: 'A+ Pullback Gate (STRICT): Sesi Asia/Off-Peak ditapis keluar.' };
-                    }
-                }
-
-                if (state.strictGuard && !chosen.h4aligned) {
-                    return { ...baseResult, action: 'WAIT', grade: 'B', riskScale: 0, reason: 'Strict Confluence Guard aktif: H4 tidak selari dengan arah signal.' };
-                }
-
+                const buy = buildPlan(1, A, c15, c1, c4, levels, profile, stats, session, pattern);
+                const sell = buildPlan(-1, A, c15, c1, c4, levels, profile, stats, session, pattern);
+                const chosen = (buy && sell) ? (buy.score >= sell.score ? buy : sell) : (buy || sell);
+                if (!chosen) return { action: 'WAIT', direction: 'NONE', grade: '—', riskScale: 0, edge: 0.5, mlProb: null, plan: null, reason: 'Tiada zon sah.' };
+                const base = { direction: chosen.dirTxt, edge: chosen.edge, mlProb: chosen.mlProb, plan: chosen };
+                if (state.newsGuard) return { ...base, action: 'WAIT', grade: 'HOLD', riskScale: 0, reason: 'News Guard aktif.' };
+                if (profile.regime === 'CHOP') return { ...base, action: 'WAIT', grade: 'CHOP', riskScale: 0, reason: 'Rejim CHOP.' };
+                if (chosen.phase === 'INVALID') return { ...base, action: 'WAIT', grade: 'INV', riskScale: 0, reason: 'Zon terbatal.' };
+                if (state.apPullbackGate && (!chosen.h4aligned || !chosen.h1aligned || !chosen.inDiscountOrPremium)) return { ...base, action: 'WAIT', grade: 'GATE', riskScale: 0, reason: 'A+ Pullback Gate (STRICT): tunggu confluence penuh.' };
+                if (state.strictGuard && !chosen.h4aligned) return { ...base, action: 'WAIT', grade: 'B', riskScale: 0, reason: 'Strict Guard: H4 berbeza.' };
                 const isAP = chosen.h4aligned && chosen.h1aligned && chosen.inDiscountOrPremium && chosen.score >= 65;
                 const grade = isAP ? 'A+' : 'B';
-                const riskScale = clamp((isAP ? 1.0 : 0.5) * chosen.edgeMult, 0.25, 1.25);
-                const action = chosen.phase === 'TRIGGERED' ? `${chosen.dirTxt} NOW` : `${chosen.dirTxt} LIMIT`;
-                const reason = `${grade} ${chosen.setupType} • ${chosen.zone.labels.join('+')} • Score ${chosen.score} • ML ${Math.round(chosen.mlProb * 100)}%.`;
-
-                return { ...baseResult, action, grade, riskScale, reason };
+                return {
+                    ...base,
+                    action: `${chosen.dirTxt} ${chosen.phase === 'TRIGGERED' ? 'NOW' : 'LIMIT'}`,
+                    grade,
+                    riskScale: clamp((isAP ? 1 : 0.5) * chosen.edgeMult, 0.25, 1.25),
+                    reason: `${grade} ${chosen.setupType} • ${chosen.zone.labels.join('+')} • Score ${chosen.score} • ML ${Math.round(chosen.mlProb * 100)}%.`
+                };
             }
 
             // =========================================================================
-            // 13. UI BADGES & PLAN RENDERERS
-            // =========================================================================
-            function setFreshnessBadge(freshness) {
-                const el = $('freshnessBadge');
-                if (!el) return;
-                el.textContent = freshness;
-                if (freshness === 'LIVE') el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-                else if (freshness === 'FALLBACK') el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40';
-                else if (freshness === 'DEMO') el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
-                else el.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
-            }
-
-            function renderTfBadge(id, bias) {
-                const el = $(id);
-                if (!el) return;
-                el.textContent = bias;
-                el.className = 'text-xs font-extrabold font-mono mt-0.5 ' +
-                    (bias === 'BULL' ? 'text-emerald-400' : bias === 'BEAR' ? 'text-rose-400' : 'text-slate-300');
-            }
-
-            function renderPlanBlock(P, result) {
-                const set = (id, v) => { if ($(id)) $(id).textContent = v; };
-                const chips = $('zoneChips');
-                if (!P) {
-                    set('zonePhaseBadge', 'TIADA');
-                    set('entryZoneRange', '—');
-                    set('confBadge', 'Conf: —');
-                    set('entryTriggerNote', result.reason || 'Menunggu zon yang sah.');
-                    if (chips) chips.innerHTML = '';
-                    set('levelEntry', '—'); set('levelEntrySub', '—');
-                    set('levelSL', '—'); set('levelSLSub', '—');
-                    set('levelTP1', '—'); set('levelTP1Sub', '—');
-                    set('levelTP2', '—'); set('levelTP2Sub', '—');
-                    return;
-                }
-                set('zonePhaseBadge', P.phase === 'TRIGGERED' ? 'TRIGGERED' : P.phase === 'INVALID' ? 'BATAL' : 'MENUNGGU');
-                set('entryZoneRange', `$${formatPrice(P.zone.low)} – $${formatPrice(P.zone.high)}`);
-                set('confBadge', `Conf: ${P.confirmed ? 'OK' : 'WAIT'}`);
-                set('entryTriggerNote', `Trigger: ${P.confirmNote} • ${P.setupType} • R:R TP2 1:${P.rr2.toFixed(1)}`);
-                if (chips) {
-                    chips.innerHTML = P.zone.labels.map(lbl => `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">${lbl}</span>`).join('');
-                }
-                set('levelEntry', `$${formatPrice(P.entry)}`);
-                set('levelEntrySub', P.phase === 'TRIGGERED' ? 'pasaran' : 'limit');
-                set('levelSL', `$${formatPrice(P.sl)}`);
-                set('levelSLSub', `$${formatPrice(P.slUsd)}`);
-                set('levelTP1', `$${formatPrice(P.tp1.price)}`);
-                set('levelTP1Sub', `${P.tp1.label} • 1:${P.tp1.rr.toFixed(1)}`);
-                set('levelTP2', `$${formatPrice(P.tp2.price)}`);
-                set('levelTP2Sub', `${P.tp2.label} • 1:${P.tp2.rr.toFixed(1)}`);
-            }
-
-            function renderDecision(out) {
-                const { A, profile, spot, result, freshness, session, sourceLabel, candleAgeMs, marketClosed, pattern } = out;
-                state.lastResult = result;
-                state.lastSpotPrice = spot;
-
-                setFreshnessBadge(freshness);
-                if ($('spotPriceDisplay')) $('spotPriceDisplay').textContent = `$${formatPrice(spot)}`;
-                if ($('lastScanTime')) $('lastScanTime').textContent = `Scan: ${formatTime()}`;
-
-                const ageMin = Math.max(1, Math.round(candleAgeMs / 60000));
-                const syncSec = lastSyncAt ? Math.max(0, Math.round((Date.now() - lastSyncAt) / 1000)) : null;
-                if ($('candleAgeText')) {
-                    if (freshness === 'LIVE') $('candleAgeText').textContent = `Time live: ${formatTime()}${syncSec !== null ? ` (${syncSec}s)` : ''} • ${sourceLabel}`;
-                    else if (freshness === 'FALLBACK') $('candleAgeText').textContent = `Time live: ${formatTime()} • ${sourceLabel}`;
-                    else $('candleAgeText').textContent = `Time live: ${formatTime()} • ${ageMin}m`;
-                }
-
-                if ($('regimeBadge')) $('regimeBadge').textContent = `REGIME: ${profile.regime}`;
-                if ($('sessionBadge')) $('sessionBadge').textContent = `SESSION: ${session.label}`;
-
-                const actEl = $('signalAction');
-                if (actEl) {
-                    actEl.textContent = result.action;
-                    actEl.className = 'text-2xl font-extrabold tracking-tight ' +
-                        (result.direction === 'BUY' ? 'text-emerald-400' : result.direction === 'SELL' ? 'text-rose-400' : 'text-slate-300');
-                }
-
-                const gradeEl = $('signalGradeBadge');
-                if (gradeEl) {
-                    gradeEl.textContent = result.grade || '—';
-                    gradeEl.className = 'px-2 py-0.5 rounded-lg text-[11px] font-extrabold font-mono border ' +
-                        (result.grade === 'A+' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                        : result.grade === 'B' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                        : 'bg-slate-800 text-slate-300 border-slate-700');
-                }
-
-                if ($('aiEdgeBadge')) $('aiEdgeBadge').textContent = `Edge: ${Math.round((result.edge || 0.5) * 100)}%`;
-                if ($('mlProbBadge')) {
-                    const pct = typeof result.mlProb === 'number' ? `${Math.round(result.mlProb * 100)}%` : '—';
-                    $('mlProbBadge').textContent = `ML Prob: ${pct}`;
-                }
-                if ($('mlPatternBadge')) {
-                    const patTxt = pattern && pattern.label ? pattern.label : 'Tiada';
-                    $('mlPatternBadge').innerHTML = `<i class="fa-solid fa-shapes text-fuchsia-400 mr-1"></i>Pattern: ${patTxt}`;
-                }
-
-                if ($('signalReason')) {
-                    $('signalReason').textContent = marketClosed
-                        ? `${result.reason} (Nota: Candle bukan LIVE / pasaran rehat).`
-                        : result.reason;
-                }
-
-                renderTfBadge('tfH4Status', A.h4.bias);
-                renderTfBadge('tfH1Status', A.h1.bias);
-                renderTfBadge('tfM15Status', A.m15.bias);
-
-                renderPlanBlock(result.plan, result);
-                updateLotCalculatorUi();
-
-                const atrPct = spot > 0 ? ((A.m15.atr / spot) * 100).toFixed(2) : '0.00';
-                const adxTxt = profile.adx != null ? profile.adx.toFixed(1) : 'N/A';
-                if ($('atrCheckText')) {
-                    $('atrCheckText').textContent = `ATR(14) M15: $${formatPrice(A.m15.atr)} (${atrPct}%) • ADX H1: ${adxTxt} • Vol: ${profile.volState}`;
-                }
-
-                const mp = $('marketProfile');
-                if (mp) {
-                    const pdPct = Math.round((profile.pdPos || 0.5) * 100);
-                    const followTxt = profile.follow ? `${Math.round(profile.follow.rate * 100)}% (${profile.follow.n})` : 'N/A';
-                    mp.innerHTML = [
-                        `<div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-300">P/D H1: <span class="text-amber-300 font-bold">${pdPct}%</span></div>`,
-                        `<div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-300">Follow: <span class="text-cyan-300 font-bold">${followTxt}</span></div>`,
-                        `<div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-300">Watak: <span class="text-emerald-300 font-bold">${profile.character}</span></div>`,
-                        `<div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-300">Gate: <span class="text-fuchsia-300 font-bold">${state.apPullbackGate ? 'A+ STRICT' : 'RELAXED'}</span></div>`
-                    ].join('');
-                }
-
-                const list = $('aiReadList');
-                if (list) {
-                    const bullets = [];
-                    bullets.push(`H4 ${A.h4.bias} • H1 ${A.h1.bias} • M15 ${A.m15.bias} (${profile.regime}).`);
-                    if (pattern && pattern.label) bullets.push(`Corak candle M15: ${pattern.label}.`);
-                    if (result.plan && Array.isArray(result.plan.notes)) {
-                        for (const n of result.plan.notes) bullets.push(n);
-                    }
-                    if (!bullets.length) bullets.push('Struktur seimbang, tunggu pullback ke zon berhampiran.');
-                    list.innerHTML = bullets.map(b => `<li class="flex items-start gap-1.5"><span class="text-amber-400 mt-0.5">•</span><span>${b}</span></li>`).join('');
-                }
-            }
-
-            async function runAutoScan(trigger = 'Manual', notify = true) {
-                if (scanInFlight) {
-                    if (notify) showToast('Scan sedang berjalan...', 'info');
-                    return;
-                }
-                scanInFlight = true;
-                if (scanAbortController) scanAbortController.abort();
-                scanAbortController = new AbortController();
-
-                const btnIcon = $('scanBtnIcon'), btnText = $('scanBtnText'), btnScan = $('btnAutoScan');
-                const dot = $('headerStatusDot'), stText = $('headerStatusText');
-                if (btnScan) btnScan.disabled = true;
-                if (btnIcon) btnIcon.className = 'fa-solid fa-spinner fa-spin';
-                if (btnText) btnText.textContent = 'Scanning...';
-                if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping';
-                if (stText) stText.textContent = 'Scanning';
-
-                try {
-                    const forceLive = trigger === 'Force Live';
-                    const loaded = await loadMarketData(scanAbortController.signal, forceLive);
-                    if (!loaded || !loaded.raw || !loaded.raw.m15?.length || !loaded.raw.h1?.length || !loaded.raw.h4?.length) {
-                        throw new Error('Data OHLC tidak lengkap');
-                    }
-                    const { raw, freshness, source, sourceLabel } = loaded;
-                    state.lastSource = freshness;
-
-                    const c15 = raw.m15.slice(0, -1);
-                    const c1 = raw.h1.slice(0, -1);
-                    const c4 = raw.h4.slice(0, -1);
-                    if (c15.length < 30 || c1.length < 30 || c4.length < 30) {
-                        throw new Error('Candle tidak mencukupi untuk analisis');
-                    }
-                    state.data = { m15: c15, h1: c1, h4: c4 };
-
-                    const A = {
-                        h4: analyzeTf(c4, 'h4', 3),
-                        h1: analyzeTf(c1, 'h1', 3),
-                        m15: analyzeTf(c15, 'm15', 3)
-                    };
-                    state.analysis = A;
-
-                    const spot = last(c15).c;
-                    const adx = adxLast(c1, 14);
-                    const session = getSessionInfo(new Date());
-                    const pattern = detectM15Pattern(c15);
-                    const profile = buildProfile(A, c15, c1, adx, session, pattern);
-                    const levels = buildKeyLevels(c1, c15, A, spot);
-                    const stats = computeContextStats();
-                    const result = evaluateSignal(A, c15, c1, c4, levels, profile, stats, session, pattern);
-
-                    const lastBar = last(c15);
-                    const candleAgeMs = lastBar ? Math.max(0, Date.now() - lastBar.t) : 0;
-                    const marketClosed = freshness !== 'LIVE' && candleAgeMs > 45 * 60 * 1000;
-
-                    const out = { A, profile, levels, spot, result, freshness, session, source, sourceLabel, candleAgeMs, marketClosed, pattern };
-                    resolveJournal(raw.m15, freshness);
-                    renderDecision(out);
-                    maybeRecordJournal(out, freshness, session, raw);
-                    if (state.chartMode === 'ai') drawAiChart();
-
-                    if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-                    if (stText) stText.textContent = freshness;
-                    if (notify) showToast(`${trigger}: ${result.action} (${result.grade}) • ${freshness}`, 'success');
-                } catch (err) {
-                    if (err?.name === 'AbortError') return;
-                    if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
-                    if (stText) stText.textContent = 'Error';
-                    if ($('signalReason')) $('signalReason').textContent = `Ralat scan: ${err?.message || 'Gagal memuatkan data'}`;
-                    if (notify) showToast(`Scan gagal: ${err?.message || 'Ralat tidak diketahui'}`, 'error');
-                } finally {
-                    scanInFlight = false;
-                    if (btnScan) btnScan.disabled = false;
-                    if (btnIcon) btnIcon.className = 'fa-solid fa-magnifying-glass-chart';
-                    if (btnText) btnText.textContent = 'Auto-Scan Now';
-                }
-            }
-
-            // =========================================================================
-            // 14. XAU/USD LOT SIZING CALCULATOR (1.00 Standard Lot = 100 oz)
+            // 9. XAU/USD LOT SIZING (1.00 LOT = 100 OZ) & JOURNAL
             // =========================================================================
             function computeXauLot(riskScale = 1, slUsdOverride = null) {
-                const balance = Math.max(0, Number(state.balance) || 0);
-                const riskPct = Math.max(0, Number(state.riskPct) || 0);
                 const slUsd = Math.max(0.5, Number(slUsdOverride || state.slUsd) || 5);
-                const riskUsd = balance * (riskPct / 100) * riskScale;
-                // On XAU/USD: 1.00 lot = 100 oz -> $1 move = $100 -> 0.01 lot = $1 per $1 move
-                const rawLot = riskUsd / (slUsd * 100);
-                return { lot: Math.max(0, Math.floor(rawLot * 100) / 100), riskUsd, slUsd };
+                const riskUsd = Math.max(0, state.balance) * (Math.max(0, state.riskPct) / 100) * riskScale;
+                return { lot: Math.max(0, Math.floor((riskUsd / (slUsd * 100)) * 100) / 100), riskUsd, slUsd };
             }
 
             function updateLotCalculatorUi() {
-                const r = state.lastResult;
-                const tradable = r && r.direction !== 'NONE' && r.plan;
+                const r = state.lastResult, tradable = r && r.direction !== 'NONE' && r.plan;
                 const scale = tradable ? r.riskScale : 0;
                 const { lot, riskUsd, slUsd } = computeXauLot(scale, tradable ? r.plan.slUsd : null);
-                if ($('lotResultDisplay')) $('lotResultDisplay').textContent = `${lot.toFixed(2)} lot`;
-                if ($('lotSubText')) $('lotSubText').textContent = `Risiko: $${riskUsd.toFixed(2)} (${Math.round(scale * 100)}%) • SL $${formatPrice(slUsd)}${tradable ? ' (auto)' : ''}`;
-                if ($('riskScaleBadge')) $('riskScaleBadge').textContent = `Risk Scale: ${Math.round(scale * 100)}%`;
+                $('lotResultDisplay').textContent = `${lot.toFixed(2)} lot`;
+                $('lotSubText').textContent = `Risiko: $${riskUsd.toFixed(2)} (${Math.round(scale * 100)}%) • SL $${formatPrice(slUsd)}`;
+                $('riskScaleBadge').textContent = `Risk Scale: ${Math.round(scale * 100)}%`;
             }
 
-            // =========================================================================
-            // 15. JOURNAL & AUTO-RESOLUTION
-            // =========================================================================
             function maybeRecordJournal(out, freshness, session, raw) {
                 const r = out.result;
                 if (r.direction !== 'BUY' && r.direction !== 'SELL') return;
-                if (r.phase === 'INVALID') return;
-                if (freshness !== 'LIVE' && freshness !== 'DEMO') return;
-                const P = r.plan;
-                const atr = out.A.m15.atr;
+                if (r.phase === 'INVALID' || (freshness !== 'LIVE' && freshness !== 'DEMO')) return;
+                const P = r.plan, atr = out.A.m15.atr;
                 const active = state.journal.filter(x => ACTIVE_STATUSES.includes(x.status));
-                if (active.length >= 3) return;
-                if (active.some(x => x.direction === r.direction && Math.abs(x.entry - P.entry) < 1.5 * atr)) return;
+                if (active.length >= 3 || active.some(x => x.direction === r.direction && Math.abs(x.entry - P.entry) < 1.5 * atr)) return;
                 const { lot } = computeXauLot(r.riskScale, P.slUsd);
-                const fromT = last(raw.m15).t;
-                const triggered = P.phase === 'TRIGGERED';
-                const entry = {
+                state.journal.unshift({
                     id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                    createdAt: Date.now(), fromT,
+                    createdAt: Date.now(), fromT: last(raw.m15).t,
                     ts: new Date().toLocaleString('ms-MY', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }),
                     action: r.action, grade: r.grade, direction: r.direction,
                     regime: out.profile.regime, session: session.name, freshness,
-                    setupType: P.setupType || (P.h4aligned ? 'CONTINUATION' : 'REVERSAL'),
-                    score: P.score, zoneKey: P.zoneKey, zoneLabel: P.zone.labels.join('+'),
+                    setupType: P.setupType, score: P.score, zoneKey: P.zoneKey, zoneLabel: P.zone.labels.join('+'),
                     entry: P.entry, sl: P.sl, tp1: P.tp1.price, tp2: P.tp2.price,
-                    lot, status: triggered ? 'OPEN' : 'PENDING', fillT: triggered ? fromT : null,
-                    patternLabel: P.pattern ? P.pattern.label : 'Tiada',
-                    mlProb: P.mlProb,
-                    mlFeatures: P.mlFeatures || null,
-                    mlTrained: false
-                };
-                state.journal.unshift(entry);
+                    lot, status: P.phase === 'TRIGGERED' ? 'OPEN' : 'PENDING',
+                    mlProb: P.mlProb, mlFeatures: P.mlFeatures || null, mlTrained: false
+                });
                 if (state.journal.length > MAX_JOURNAL_ITEMS) state.journal = state.journal.slice(0, MAX_JOURNAL_ITEMS);
                 safeSet(STORAGE_KEYS.journal, JSON.stringify(state.journal));
                 renderJournal();
-            }
-
-            function stepEntry(e, c) {
-                const buy = e.direction === 'BUY';
-                const hitSl = buy ? c.l <= e.sl : c.h >= e.sl;
-                const hitTp1 = buy ? c.h >= e.tp1 : c.l <= e.tp1;
-                const hitTp2 = buy ? c.h >= e.tp2 : c.l <= e.tp2;
-                const touchEntry = buy ? c.l <= e.entry : c.h >= e.entry;
-                if (e.status === 'PENDING') {
-                    if (c.t - e.createdAt > 10 * 3600e3) { e.status = 'EXPIRED'; return; }
-                    if (!touchEntry) { if (hitTp1) e.status = 'MISSED'; return; }
-                    e.status = 'OPEN'; e.fillT = c.t;
-                    if (hitSl) e.status = 'LOSS';
-                    return;
-                }
-                if (e.status === 'OPEN') {
-                    if (hitSl) { e.status = 'LOSS'; return; }
-                    if (c.t === e.fillT) return;
-                    if (hitTp2) { e.status = 'WIN_TP2'; return; }
-                    if (hitTp1) { e.status = 'RUNNING'; e.runT = c.t; }
-                    return;
-                }
-                if (e.status === 'RUNNING') {
-                    if (c.t !== e.runT && touchEntry) { e.status = 'WIN_BE'; return; }
-                    if (hitTp2) { e.status = 'WIN_TP2'; }
-                }
-            }
-
-            function maybeTrainMlFromEntry(e) {
-                if (!e || e.freshness !== 'LIVE' || e.mlTrained || !e.mlFeatures) return;
-                if (isWin(e.status)) {
-                    updateMlModelSgd(e.mlFeatures, true);
-                    e.mlTrained = true;
-                } else if (e.status === 'LOSS') {
-                    updateMlModelSgd(e.mlFeatures, false);
-                    e.mlTrained = true;
-                }
-            }
-
-            function resolveJournal(m15, freshness) {
-                if (freshness !== 'LIVE' || !Array.isArray(m15)) return;
-                let changed = false;
-                for (const e of state.journal) {
-                    if (!ACTIVE_STATUSES.includes(e.status) || e.freshness !== 'LIVE' || !e.fromT) continue;
-                    const before = e.status;
-                    for (const c of m15) {
-                        if (c.t <= e.fromT) continue;
-                        stepEntry(e, c);
-                        if (!ACTIVE_STATUSES.includes(e.status)) break;
-                    }
-                    if (e.status !== before) {
-                        changed = true;
-                        maybeTrainMlFromEntry(e);
-                    }
-                }
-                if (changed) safeSet(STORAGE_KEYS.journal, JSON.stringify(state.journal));
             }
 
             function setEntryOutcome(id, outcome) {
                 const target = state.journal.find(x => x.id === id);
                 if (!target) return;
                 target.status = outcome;
-                maybeTrainMlFromEntry(target);
+                if (target.freshness === 'LIVE' && !target.mlTrained && target.mlFeatures) {
+                    if (isWin(outcome)) { updateMlModelSgd(target.mlFeatures, true); target.mlTrained = true; }
+                    else if (outcome === 'LOSS') { updateMlModelSgd(target.mlFeatures, false); target.mlTrained = true; }
+                }
                 safeSet(STORAGE_KEYS.journal, JSON.stringify(state.journal));
                 renderJournal();
                 showToast(`Status dikemas kini: ${outcome}`, 'success');
             }
 
             function renderJournal() {
-                const list = $('journalList'), badge = $('journalCountBadge');
-                if (badge) badge.textContent = String(state.journal.length);
-                const stats = computeContextStats();
-                const total = stats.liveWins + stats.liveLosses;
-                const wr = total > 0 ? Math.round((stats.liveWins / total) * 100) : 0;
-                if ($('statLiveWinrate')) $('statLiveWinrate').textContent = `${wr}%`;
-                if ($('statWins')) $('statWins').textContent = String(stats.liveWins);
-                if ($('statLosses')) $('statLosses').textContent = String(stats.liveLosses);
-                if ($('statOpen')) $('statOpen').textContent = String(stats.openCount);
+                const stats = computeContextStats(), total = stats.liveWins + stats.liveLosses;
+                $('journalCountBadge').textContent = String(state.journal.length);
+                $('statLiveWinrate').textContent = `${total ? Math.round((stats.liveWins / total) * 100) : 0}%`;
+                $('statWins').textContent = String(stats.liveWins);
+                $('statLosses').textContent = String(stats.liveLosses);
+                $('statOpen').textContent = String(stats.openCount);
+                $('mlUpdatesBadge').textContent = `${state.mlModel.updates || 0} LIVE updates`;
 
-                const wl = $('weightsList');
-                if (wl) {
-                    const keys = Object.keys(stats.weights);
-                    wl.innerHTML = keys.length === 0
-                        ? '<p class="text-slate-500 text-xs font-sans">Belum ada rekod LIVE yang ditutup untuk pembelajaran.</p>'
-                        : keys.map(k => {
-                            const w = stats.weights[k];
-                            return `<div class="flex items-center justify-between bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-slate-800/80"><span class="text-slate-300 truncate">${k}</span><span class="text-cyan-300 font-bold shrink-0 ml-2">${Math.round(w.posterior * 100)}% (${w.wins}W/${w.losses}L)</span></div>`;
-                        }).join('');
-                }
+                const labels = {
+                    scoreNorm: 'Struktur', h4Aligned: 'H4 Selari', trendRegime: 'Rejim TREND',
+                    primeSession: 'Sesi PRIME', sweep: 'Sweep', patternMatch: 'Pattern',
+                    rrGood: 'R:R ≥ 2', volHealthy: 'Vol Normal'
+                };
+                $('mlWeightsList').innerHTML = Object.entries(state.mlModel.w).map(([k, v]) =>
+                    `<div class="bg-slate-950/70 border border-slate-800 rounded-lg px-2 py-1 flex items-center justify-between"><span class="text-slate-400">${labels[k] || k}</span><span class="font-bold ${v >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${v >= 0 ? '+' : ''}${v.toFixed(2)}</span></div>`
+                ).join('');
 
-                const mlBadge = $('mlUpdatesBadge'), mlList = $('mlWeightsList');
-                if (mlBadge) mlBadge.textContent = `${state.mlModel.updates || 0} LIVE updates`;
-                if (mlList) {
-                    const labels = {
-                        scoreNorm: 'Struktur Score',
-                        h4Aligned: 'H4 Selari',
-                        trendRegime: 'Rejim TREND',
-                        primeSession: 'Sesi PRIME',
-                        sweep: 'Liq Sweep',
-                        patternMatch: 'ML Pattern',
-                        rrGood: 'R:R ≥ 2.0',
-                        volHealthy: 'Vol Normal'
-                    };
-                    mlList.innerHTML = Object.entries(state.mlModel.w).map(([k, v]) => {
-                        const cls = v >= 0 ? 'text-emerald-300' : 'text-rose-300';
-                        return `<div class="bg-slate-950/70 border border-slate-800 rounded-lg px-2 py-1 flex items-center justify-between"><span class="text-slate-400">${labels[k] || k}</span><span class="font-bold ${cls}">${v >= 0 ? '+' : ''}${v.toFixed(2)}</span></div>`;
-                    }).join('');
-                }
+                const keys = Object.keys(stats.weights);
+                $('weightsList').innerHTML = keys.length
+                    ? keys.map(k => `<div class="flex items-center justify-between bg-slate-950/70 px-2.5 py-1.5 rounded-lg border border-slate-800/80"><span class="text-slate-300 truncate">${k}</span><span class="text-cyan-300 font-bold ml-2">${Math.round(stats.weights[k].posterior * 100)}% (${stats.weights[k].wins}W/${stats.weights[k].losses}L)</span></div>`).join('')
+                    : '<p class="text-slate-500 text-xs font-sans">Belum ada rekod LIVE yang ditutup untuk pembelajaran.</p>';
 
-                if (!list) return;
-                if (state.journal.length === 0) {
-                    list.innerHTML = `<div class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center"><p class="text-xs font-semibold text-slate-400">Belum ada setup direkod</p><p class="text-[11px] text-slate-500 mt-1">Setiap signal BUY/SELL XAU/USD direkod, dijejak automatik &amp; dipelajari di sini.</p></div>`;
+                const list = $('journalList');
+                if (!state.journal.length) {
+                    list.innerHTML = '<div class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">Belum ada setup direkod</div>';
                     return;
                 }
-                const stCls = s => s.startsWith('WIN') ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30'
-                    : s === 'LOSS' ? 'text-rose-400 bg-rose-500/15 border-rose-500/30'
-                    : s === 'RUNNING' ? 'text-cyan-300 bg-cyan-500/15 border-cyan-500/30'
-                    : (s === 'PENDING' || s === 'OPEN') ? 'text-amber-300 bg-amber-500/15 border-amber-500/30'
-                    : 'text-slate-400 bg-slate-800 border-slate-700';
                 list.innerHTML = state.journal.map(item => `
                     <article class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-xs font-extrabold ${item.direction === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}">${item.action}</span>
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono border ${stCls(item.status)}">${item.status}</span>
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-slate-800 text-slate-300">${item.freshness || 'LIVE'}</span>
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-slate-800 text-amber-300">${item.grade || ''}${item.score ? ' ' + item.score : ''}</span>
-                                ${typeof item.mlProb === 'number' ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-fuchsia-500/15 text-fuchsia-300">ML ${Math.round(item.mlProb * 100)}%</span>` : ''}
-                            </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold ${item.direction === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}">${item.action} • ${item.status}</span>
                             <span class="text-[10px] font-mono text-slate-500">${item.ts}</span>
                         </div>
-                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                            <span class="truncate">${item.regime || 'TREND'} • ${item.session || 'LONDON'} • ${item.setupType || 'CONTINUATION'} • ${item.zoneLabel || ''}</span>
-                            <span class="text-amber-400 font-bold shrink-0 ml-2">${item.lot ? item.lot.toFixed(2) : '0.00'} lot</span>
-                        </div>
                         <div class="grid grid-cols-4 gap-1.5 text-center bg-slate-950/70 rounded-xl p-2 font-mono text-[10px]">
-                            <div><p class="text-slate-500">Entry</p><p class="text-white font-bold">${formatPrice(item.entry)}</p></div>
-                            <div><p class="text-rose-400/80">SL</p><p class="text-rose-400 font-bold">${formatPrice(item.sl)}</p></div>
-                            <div><p class="text-emerald-400/80">TP1</p><p class="text-emerald-400 font-bold">${formatPrice(item.tp1)}</p></div>
-                            <div><p class="text-cyan-400/80">TP2</p><p class="text-cyan-400 font-bold">${formatPrice(item.tp2)}</p></div>
+                            <div>E: ${formatPrice(item.entry)}</div>
+                            <div>SL: ${formatPrice(item.sl)}</div>
+                            <div>TP1: ${formatPrice(item.tp1)}</div>
+                            <div>TP2: ${formatPrice(item.tp2)}</div>
                         </div>
                         <div class="grid grid-cols-5 gap-1.5 pt-0.5">
                             <button type="button" data-id="${item.id}" data-out="WIN_TP1" class="outcome-btn py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[10px] font-bold">TP1</button>
@@ -1998,257 +1127,200 @@
             }
 
             // =========================================================================
-            // 16. AI ZONES CANVAS CHART
+            // 10. AI ZONES CANVAS CHART, SCAN LOOP & DRIFT AUTO-RESYNC
             // =========================================================================
             function drawAiChart() {
                 const cv = $('aiChartCanvas');
                 if (!cv || !cv.parentElement) return;
-                const wrap = cv.parentElement;
-                const W = wrap.clientWidth, H = wrap.clientHeight;
+                const W = cv.parentElement.clientWidth, H = cv.parentElement.clientHeight;
                 if (!W || !H) return;
                 const dpr = window.devicePixelRatio || 1;
                 cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
                 const g = cv.getContext('2d');
-                g.setTransform(dpr, 0, 0, dpr, 0, 0);
-                g.clearRect(0, 0, W, H);
-                g.font = '9px ui-monospace, Menlo, monospace';
+                g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.font = '9px ui-monospace, Menlo, monospace';
 
                 const key = state.currentTf === '60' ? 'h1' : state.currentTf === '240' ? 'h4' : 'm15';
-                const series = state.data && state.data[key];
-                const An = state.analysis && state.analysis[key];
+                const series = state.data?.[key], An = state.analysis?.[key];
                 if (!series || series.length < 20 || !An) {
                     g.fillStyle = '#64748b'; g.textAlign = 'center';
-                    g.fillText('Tekan Auto-Scan untuk lukis zon AI XAU/USD', W / 2, H / 2);
+                    g.fillText('Tekan Auto-Scan untuk lukis zon PAXGUSDT', W / 2, H / 2);
                     return;
                 }
-                const N = Math.min(series.length, key === 'h4' ? 60 : 90);
-                const off = series.length - N;
-                const vis = series.slice(off);
-                const plan = state.lastResult && state.lastResult.plan;
+                const N = Math.min(series.length, key === 'h4' ? 60 : 90), off = series.length - N, vis = series.slice(off), plan = state.lastResult?.plan;
                 const padR = 58, padT = 10, padB = 16, plotW = W - padR, plotH = H - padT - padB;
-
                 let hi = Math.max(...vis.map(x => x.h)), lo = Math.min(...vis.map(x => x.l));
-                const span0 = hi - lo;
-                if (plan) {
-                    for (const v of [plan.zone.low, plan.zone.high, plan.sl, plan.tp1.price, plan.tp2.price]) {
-                        if (v > hi && v < hi + span0 * 0.6) hi = v;
-                        if (v < lo && v > lo - span0 * 0.6) lo = v;
-                    }
-                }
                 const pad = (hi - lo) * 0.04; hi += pad; lo -= pad;
-                const y = p => padT + (hi - p) / (hi - lo) * plotH;
-                const step = plotW / N, bw = Math.max(1.5, step * 0.62);
-                const x = i => (i - off) * step + step / 2;
-                const inRange = p => p >= lo && p <= hi;
+                const y = p => padT + (hi - p) / (hi - lo) * plotH, step = plotW / N, bw = Math.max(1.5, step * 0.62), x = i => (i - off) * step + step / 2;
 
-                g.strokeStyle = 'rgba(148,163,184,0.08)'; g.lineWidth = 1; g.fillStyle = '#64748b'; g.textAlign = 'left';
+                g.strokeStyle = 'rgba(148,163,184,0.08)'; g.fillStyle = '#64748b'; g.textAlign = 'left';
                 for (let i = 0; i <= 5; i++) {
                     const p = lo + (hi - lo) * i / 5, yy = y(p);
                     g.beginPath(); g.moveTo(0, yy); g.lineTo(plotW, yy); g.stroke();
                     g.fillText(p.toFixed(1), plotW + 4, yy + 3);
                 }
-
                 for (const z of [...An.obs, ...An.fvgs]) {
                     if (z.mitigated || z.high < lo || z.low > hi) continue;
-                    const x0 = Math.max(0, x(z.i0) - step / 2);
-                    const bull = z.dir === 1;
+                    const x0 = Math.max(0, x(z.i0) - step / 2), bull = z.dir === 1;
                     g.fillStyle = bull ? 'rgba(16,185,129,0.10)' : 'rgba(244,63,94,0.10)';
-                    g.strokeStyle = bull ? 'rgba(16,185,129,0.35)' : 'rgba(244,63,94,0.35)';
                     g.fillRect(x0, y(z.high), plotW - x0, Math.max(1, y(z.low) - y(z.high)));
-                    g.strokeRect(x0, y(z.high), plotW - x0, Math.max(1, y(z.low) - y(z.high)));
-                    g.fillStyle = bull ? 'rgba(16,185,129,0.8)' : 'rgba(244,63,94,0.8)';
-                    g.textAlign = 'left'; g.fillText(z.type, x0 + 3, y(z.high) + 9);
                 }
-
                 vis.forEach((c, idx) => {
                     const cx = x(off + idx), up = c.c >= c.o;
                     g.strokeStyle = g.fillStyle = up ? '#10b981' : '#f43f5e';
                     g.beginPath(); g.moveTo(cx, y(c.h)); g.lineTo(cx, y(c.l)); g.stroke();
-                    const top = y(Math.max(c.o, c.c)), hgt = Math.max(1, Math.abs(y(c.o) - y(c.c)));
-                    g.fillRect(cx - bw / 2, top, bw, hgt);
+                    g.fillRect(cx - bw / 2, y(Math.max(c.o, c.c)), bw, Math.max(1, Math.abs(y(c.o) - y(c.c))));
                 });
-
-                g.textAlign = 'left';
-                for (const e of An.events.slice(-4)) {
-                    if (e.k < off || !inRange(e.level)) continue;
-                    g.strokeStyle = 'rgba(148,163,184,0.55)'; g.setLineDash([3, 3]);
-                    g.beginPath(); g.moveTo(Math.max(0, x(Math.max(e.pi, off))), y(e.level)); g.lineTo(x(e.k), y(e.level)); g.stroke();
-                    g.setLineDash([]);
-                    g.fillStyle = e.kind === 'CHOCH' ? '#fbbf24' : '#94a3b8';
-                    g.fillText(e.kind === 'CHOCH' ? 'CHoCH' : 'BOS', x(e.k) - 14, y(e.level) + (e.dir === 1 ? -3 : 10));
-                }
-
                 if (plan) {
                     const x0 = plotW * 0.45;
-                    g.fillStyle = 'rgba(251,191,36,0.20)'; g.strokeStyle = 'rgba(251,191,36,0.9)'; g.lineWidth = 1.2;
-                    const zt = y(plan.zone.high), zh = Math.max(2, y(plan.zone.low) - y(plan.zone.high));
-                    g.fillRect(x0, zt, plotW - x0, zh); g.strokeRect(x0, zt, plotW - x0, zh);
-                    g.fillStyle = '#fbbf24'; g.textAlign = 'left';
-                    g.fillText(`ZON ${plan.dirTxt}`, x0 + 4, zt - 3);
+                    g.fillStyle = 'rgba(251,191,36,0.20)'; g.strokeStyle = 'rgba(251,191,36,0.9)';
+                    g.fillRect(x0, y(plan.zone.high), plotW - x0, Math.max(2, y(plan.zone.low) - y(plan.zone.high)));
                     const line = (p, color, label) => {
-                        if (!inRange(p)) return;
-                        g.strokeStyle = color; g.setLineDash([5, 3]); g.lineWidth = 1;
-                        g.beginPath(); g.moveTo(x0, y(p)); g.lineTo(plotW, y(p)); g.stroke(); g.setLineDash([]);
-                        g.fillStyle = color; g.textAlign = 'left'; g.fillText(`${label} ${p.toFixed(1)}`, plotW + 2, y(p) - 2);
+                        if (p < lo || p > hi) return;
+                        g.strokeStyle = color; g.setLineDash([5, 3]); g.beginPath(); g.moveTo(x0, y(p)); g.lineTo(plotW, y(p)); g.stroke(); g.setLineDash([]);
+                        g.fillStyle = color; g.fillText(`${label} ${p.toFixed(1)}`, plotW + 2, y(p) - 2);
                     };
-                    line(plan.entry, '#e2e8f0', 'E');
-                    line(plan.sl, '#f43f5e', 'SL');
-                    line(plan.tp1.price, '#10b981', 'TP1');
-                    line(plan.tp2.price, '#22d3ee', 'TP2');
-                    g.lineWidth = 1;
+                    line(plan.entry, '#e2e8f0', 'E'); line(plan.sl, '#f43f5e', 'SL'); line(plan.tp1.price, '#10b981', 'TP1'); line(plan.tp2.price, '#22d3ee', 'TP2');
                 }
-
                 const spot = last(series).c;
-                if (inRange(spot)) {
-                    g.strokeStyle = 'rgba(251,191,36,0.7)'; g.setLineDash([2, 2]);
-                    g.beginPath(); g.moveTo(0, y(spot)); g.lineTo(plotW, y(spot)); g.stroke(); g.setLineDash([]);
+                if (spot >= lo && spot <= hi) {
                     g.fillStyle = '#fbbf24'; g.fillRect(plotW, y(spot) - 7, padR, 14);
-                    g.fillStyle = '#0f172a'; g.textAlign = 'left'; g.fillText(spot.toFixed(1), plotW + 4, y(spot) + 3);
+                    g.fillStyle = '#0f172a'; g.fillText(spot.toFixed(1), plotW + 4, y(spot) + 3);
                 }
             }
 
-            // =========================================================================
-            // 17. SENTINEL, LIVE TICK & GUARDS UI
-            // =========================================================================
-            function syncGuardsUi() {
-                const hasKey = Boolean(state.apiKey && state.apiKey.length >= 8);
-                if ($('apiKeyStateText')) $('apiKeyStateText').textContent = hasKey ? 'TD XAU/USD' : 'PAXG Live';
-                const keyLabel = $('apiKeyStateLabel');
-                if (keyLabel) { keyLabel.classList.toggle('text-emerald-400', hasKey); keyLabel.classList.toggle('text-amber-400', !hasKey); }
-                const setPill = (id, active, activeClass) => {
-                    const el = $(id);
-                    if (!el) return;
-                    el.textContent = active ? 'ON' : 'OFF';
-                    el.className = active ? activeClass : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400';
-                };
-                setPill('newsGuardPill', state.newsGuard, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30');
-                setPill('strictGuardPill', state.strictGuard, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400');
-                const apEl = $('apPullbackPill');
-                if (apEl) {
-                    apEl.textContent = state.apPullbackGate ? 'STRICT' : 'RELAXED';
-                    apEl.className = state.apPullbackGate
-                        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+            async function runAutoScan(trigger = 'Manual', notify = true) {
+                if (scanInFlight) return;
+                scanInFlight = true;
+                if (scanAbortController) scanAbortController.abort();
+                scanAbortController = new AbortController();
+                $('btnAutoScan').disabled = true;
+                $('scanBtnIcon').className = 'fa-solid fa-spinner fa-spin';
+                $('scanBtnText').textContent = 'Scanning...';
+                try {
+                    const loaded = await loadMarketData(scanAbortController.signal, trigger === 'Force Live');
+                    const { raw, freshness, sourceLabel } = loaded;
+                    state.lastSource = freshness;
+                    const c15 = raw.m15.slice(0, -1), c1 = raw.h1.slice(0, -1), c4 = raw.h4.slice(0, -1);
+                    state.data = { m15: c15, h1: c1, h4: c4 };
+                    const A = { h4: analyzeTf(c4, 'h4', 3), h1: analyzeTf(c1, 'h1', 3), m15: analyzeTf(c15, 'm15', 3) };
+                    state.analysis = A;
+                    const spot = last(c15).c, session = getSessionInfo(), pattern = detectM15Pattern(c15);
+                    const profile = buildProfile(A, c15, c1, adxLast(c1, 14), session, pattern);
+                    const levels = buildKeyLevels(c1, c15, A, spot);
+                    const result = evaluateSignal(A, c15, c1, c4, levels, profile, computeContextStats(), session, pattern);
+                    state.lastResult = result; state.lastSpotPrice = spot; state.lastDelta = 0;
+
+                    $('freshnessBadge').textContent = freshness;
+                    $('headerStatusDot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                    $('headerStatusText').textContent = sourceLabel;
+                    $('spotPriceDisplay').textContent = `$${formatPrice(spot)}`;
+                    $('lastScanTime').textContent = `Scan: ${formatTime()}`;
+                    $('candleAgeText').textContent = `Sync: ${formatTime()} • ${sourceLabel}`;
+                    $('regimeBadge').textContent = `REGIME: ${profile.regime}`;
+                    $('sessionBadge').textContent = `SESSION: ${session.label}`;
+                    $('signalAction').textContent = result.action;
+                    $('signalAction').className = 'text-2xl font-extrabold tracking-tight ' + (result.direction === 'BUY' ? 'text-emerald-400' : result.direction === 'SELL' ? 'text-rose-400' : 'text-slate-300');
+                    $('signalGradeBadge').textContent = result.grade;
+                    $('aiEdgeBadge').textContent = `Edge: ${Math.round(result.edge * 100)}%`;
+                    $('mlProbBadge').textContent = `ML Prob: ${typeof result.mlProb === 'number' ? Math.round(result.mlProb * 100) + '%' : '—'}`;
+                    $('mlPatternBadge').innerHTML = `<i class="fa-solid fa-shapes text-fuchsia-400 mr-1"></i>Pattern: ${pattern.label}`;
+                    $('signalReason').textContent = result.reason;
+                    $('tfH4Status').textContent = A.h4.bias; $('tfH1Status').textContent = A.h1.bias; $('tfM15Status').textContent = A.m15.bias;
+                    $('atrCheckText').textContent = `ATR(14) M15: $${formatPrice(A.m15.atr)} • Vol: ${profile.volState}`;
+                    $('marketProfile').innerHTML = `<div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-300">P/D H1: <span class="text-amber-300 font-bold">${Math.round(profile.pdPos * 100)}%</span></div><div class="bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-300">Watak: <span class="text-emerald-300 font-bold">${profile.character}</span></div>`;
+                    $('aiReadList').innerHTML = `<li class="flex items-start gap-1.5"><span class="text-amber-400 mt-0.5">•</span><span>H4 ${A.h4.bias} • H1 ${A.h1.bias} • M15 ${A.m15.bias} (${profile.regime}) • ${pattern.label}.</span></li>`;
+
+                    const P = result.plan;
+                    if (P) {
+                        $('zonePhaseBadge').textContent = P.phase;
+                        $('entryZoneRange').textContent = `$${formatPrice(P.zone.low)} – $${formatPrice(P.zone.high)}`;
+                        $('confBadge').textContent = `Conf: ${P.confirmed ? 'OK' : 'WAIT'}`;
+                        $('entryTriggerNote').textContent = `Trigger: ${P.confirmNote} • R:R TP2 1:${P.rr2.toFixed(1)}`;
+                        $('zoneChips').innerHTML = P.zone.labels.map(l => `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">${l}</span>`).join('');
+                        $('levelEntry').textContent = `$${formatPrice(P.entry)}`; $('levelEntrySub').textContent = P.phase === 'TRIGGERED' ? 'pasaran' : 'limit';
+                        $('levelSL').textContent = `$${formatPrice(P.sl)}`; $('levelSLSub').textContent = `$${formatPrice(P.slUsd)}`;
+                        $('levelTP1').textContent = `$${formatPrice(P.tp1.price)}`; $('levelTP1Sub').textContent = `${P.tp1.label} • 1:${P.tp1.rr.toFixed(1)}`;
+                        $('levelTP2').textContent = `$${formatPrice(P.tp2.price)}`; $('levelTP2Sub').textContent = `${P.tp2.label} • 1:${P.tp2.rr.toFixed(1)}`;
+                    }
+
+                    updateLotCalculatorUi();
+                    maybeRecordJournal({ A, profile, result }, freshness, session, raw);
+                    if (state.chartMode === 'ai') drawAiChart();
+                    if (notify) showToast(`${trigger}: ${result.action} (${result.grade}) • ${sourceLabel}`, 'success');
+                } catch (err) {
+                    if (notify) showToast(`Scan gagal: ${err.message}`, 'error');
+                } finally {
+                    scanInFlight = false;
+                    $('btnAutoScan').disabled = false;
+                    $('scanBtnIcon').className = 'fa-solid fa-magnifying-glass-chart';
+                    $('scanBtnText').textContent = 'Auto-Scan Now';
                 }
-                setPill('demoModePill', state.demoMode, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30');
-                updateLotCalculatorUi();
-            }
-
-            function updateSentinelUi() {
-                const text = $('sentinelText'), icon = $('sentinelIcon'), btn = $('btnSentinelToggle'), bar = $('sentinelBar');
-                if (state.sentinelActive) {
-                    if (text) text.textContent = 'Sentinel: ON';
-                    if (icon) icon.className = 'fa-solid fa-shield-halved text-amber-400';
-                    if (btn) btn.className = 'py-3 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-bold text-xs border border-amber-500/40 flex items-center justify-center gap-2 transition';
-                    if (bar) bar.classList.remove('hidden');
-                } else {
-                    if (text) text.textContent = 'Sentinel: OFF';
-                    if (icon) icon.className = 'fa-solid fa-shield-halved text-slate-400';
-                    if (btn) btn.className = 'py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 flex items-center justify-center gap-2 transition';
-                    if (bar) bar.classList.add('hidden');
-                }
-            }
-
-            function scheduleNextSentinelScan() {
-                state.nextScanAt = Date.now() + SENTINEL_INTERVAL_MS;
-                safeSet(STORAGE_KEYS.nextScanAt, String(state.nextScanAt));
-            }
-            function stopSentinelTicker() { if (sentinelTickTimer) { clearInterval(sentinelTickTimer); sentinelTickTimer = null; } }
-
-            function tickSentinel() {
-                if (!state.sentinelActive) return;
-                const rem = state.nextScanAt - Date.now();
-                const cd = $('sentinelCountdown');
-                if (rem <= 0) {
-                    if (cd) cd.textContent = '00:00';
-                    scheduleNextSentinelScan();
-                    runAutoScan('Sentinel', true);
-                    return;
-                }
-                const sec = Math.ceil(rem / 1000);
-                if (cd) cd.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-            }
-
-            function startSentinelTicker() {
-                stopSentinelTicker();
-                if (!state.nextScanAt || state.nextScanAt < Date.now() - 60000) scheduleNextSentinelScan();
-                tickSentinel();
-                sentinelTickTimer = setInterval(tickSentinel, 1000);
-            }
-
-            function stopLiveTickSync() {
-                if (liveTickTimer) { clearInterval(liveTickTimer); liveTickTimer = null; }
             }
 
             function startLiveTickSync() {
-                stopLiveTickSync();
+                if (liveTickTimer) clearInterval(liveTickTimer);
                 liveTickTimer = setInterval(async () => {
-                    if (document.visibilityState !== 'visible') return;
-                    const syncSec = lastSyncAt ? Math.max(0, Math.round((Date.now() - lastSyncAt) / 1000)) : null;
-                    if ($('candleAgeText') && state.lastSpotPrice) {
-                        if (state.lastSource === 'LIVE') $('candleAgeText').textContent = `Time live: ${formatTime()}${syncSec !== null ? ` (${syncSec}s)` : ''}`;
-                        else $('candleAgeText').textContent = `Time live: ${formatTime()} • ${state.lastSource}`;
-                    }
-                    if (state.demoMode || !state.data?.m15?.length) return;
+                    if (document.visibilityState !== 'visible' || state.demoMode || !state.data?.m15?.length) return;
                     try {
-                        const tick = await fetchBinanceTickerPrice(null);
-                        const price = tick.price;
-                        const lastBar = last(state.data.m15);
-                        lastBar.c = price;
-                        lastBar.h = Math.max(lastBar.h, price);
-                        lastBar.l = Math.min(lastBar.l, price);
-                        state.lastSpotPrice = price;
-                        lastSyncAt = Date.now();
-                        if ($('spotPriceDisplay')) $('spotPriceDisplay').textContent = `$${formatPrice(price)}`;
+                        const { price, source } = await fetchBinanceTickerPrice(null);
+                        const bar = last(state.data.m15);
+                        const atr15 = state.analysis?.m15?.atr || 3.5;
+                        const drift = Math.abs(price - bar.c);
+                        state.lastDelta = drift;
+                        if (drift > Math.max(5, atr15 * 1.2) && !scanInFlight) {
+                            runAutoScan('Auto-Resync', false);
+                            return;
+                        }
+                        bar.c = price; bar.h = Math.max(bar.h, price); bar.l = Math.min(bar.l, price);
+                        state.lastSpotPrice = price; lastSyncAt = Date.now();
+                        $('spotPriceDisplay').textContent = `$${formatPrice(price)}`;
+                        $('candleAgeText').textContent = `Tick: ${formatTime()} • ${source} (Δ${drift.toFixed(2)})`;
                         if (state.chartMode === 'ai') drawAiChart();
-                    } catch {
-                        // Non-blocking
-                    }
+                    } catch { /* non-blocking */ }
                 }, LIVE_TICK_INTERVAL_MS);
             }
 
             // =========================================================================
-            // 18. EVENT BINDINGS & INIT
+            // 11. GUARDS & EVENT BINDINGS
             // =========================================================================
+            function syncGuardsUi() {
+                const pill = (id, on, cls) => {
+                    const el = $(id);
+                    el.textContent = on ? 'ON' : 'OFF';
+                    el.className = on ? cls : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400';
+                };
+                pill('newsGuardPill', state.newsGuard, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30');
+                pill('strictGuardPill', state.strictGuard, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400');
+                $('apPullbackPill').textContent = state.apPullbackGate ? 'STRICT' : 'RELAXED';
+                pill('demoModePill', state.demoMode, 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30');
+                syncHostLabels();
+                updateLotCalculatorUi();
+            }
+
             function bindEvents() {
                 const tabOn = 'py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5';
                 const tabOff = 'py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5';
-                $('tabBtnScanner')?.addEventListener('click', () => {
-                    $('panelScanner')?.classList.remove('hidden'); $('panelJournal')?.classList.add('hidden');
+                $('tabBtnScanner').addEventListener('click', () => {
+                    $('panelScanner').classList.remove('hidden'); $('panelJournal').classList.add('hidden');
                     $('tabBtnScanner').className = tabOn; $('tabBtnJournal').className = tabOff;
                     if (state.chartMode === 'ai') drawAiChart();
                 });
-                $('tabBtnJournal')?.addEventListener('click', () => {
-                    $('panelScanner')?.classList.add('hidden'); $('panelJournal')?.classList.remove('hidden');
+                $('tabBtnJournal').addEventListener('click', () => {
+                    $('panelScanner').classList.add('hidden'); $('panelJournal').classList.remove('hidden');
                     $('tabBtnJournal').className = tabOn; $('tabBtnScanner').className = tabOff;
                     renderJournal();
                 });
-
-                $('chartModeAi')?.addEventListener('click', () => setChartMode('ai', true));
-                $('chartModeTv')?.addEventListener('click', () => setChartMode('tv', true));
-
-                document.querySelectorAll('.tv-tf-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        state.currentTf = btn.getAttribute('data-tf') || '15';
-                        document.querySelectorAll('.tv-tf-btn').forEach(b => {
-                            b.className = 'tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
-                        });
-                        btn.className = 'tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition';
-                        if (state.chartMode === 'ai') drawAiChart(); else initTradingViewChart(state.currentTf);
-                    });
-                });
-
-                $('btnAutoScan')?.addEventListener('click', () => runAutoScan('Manual', true));
-
-                $('btnSentinelToggle')?.addEventListener('click', () => {
-                    state.sentinelActive = !state.sentinelActive;
-                    safeSet(STORAGE_KEYS.sentinelActive, String(state.sentinelActive));
-                    if (state.sentinelActive) { scheduleNextSentinelScan(); startSentinelTicker(); showToast('Sentinel 5m aktif', 'success'); }
-                    else { stopSentinelTicker(); safeRemove(STORAGE_KEYS.nextScanAt); state.nextScanAt = 0; showToast('Sentinel dimatikan', 'info'); }
-                    updateSentinelUi();
-                });
-
-                const toggle = (id, prop, key) => $(id)?.addEventListener('click', () => {
+                $('chartModeAi').addEventListener('click', () => setChartMode('ai'));
+                $('chartModeTv').addEventListener('click', () => setChartMode('tv'));
+                document.querySelectorAll('.tv-tf-btn').forEach(btn => btn.addEventListener('click', () => {
+                    state.currentTf = btn.getAttribute('data-tf') || '15';
+                    document.querySelectorAll('.tv-tf-btn').forEach(b => b.className = 'tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition');
+                    btn.className = 'tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950 transition';
+                    if (state.chartMode === 'ai') drawAiChart(); else initTradingViewChart(state.currentTf);
+                }));
+                $('btnAutoScan').addEventListener('click', () => runAutoScan('Manual', true));
+                $('btnForceSync').addEventListener('click', () => { safeRemove(STORAGE_KEYS.ohlcCache); runAutoScan('Force Live', true); });
+                const toggle = (id, prop, key) => $(id).addEventListener('click', () => {
                     state[prop] = !state[prop];
                     safeSet(STORAGE_KEYS[key], String(state[prop]));
                     syncGuardsUi();
@@ -2258,109 +1330,42 @@
                 toggle('btnStrictGuard', 'strictGuard', 'strictGuard');
                 toggle('btnApPullbackGate', 'apPullbackGate', 'apPullbackGate');
                 toggle('btnDemoMode', 'demoMode', 'demoMode');
-
-                $('inputBalance')?.addEventListener('input', e => { state.balance = parseFloat(e.target.value) || 0; safeSet(STORAGE_KEYS.balance, String(state.balance)); updateLotCalculatorUi(); });
-                $('inputRiskPct')?.addEventListener('input', e => { state.riskPct = parseFloat(e.target.value) || 0; safeSet(STORAGE_KEYS.riskPct, String(state.riskPct)); updateLotCalculatorUi(); });
-                $('inputSlUsd')?.addEventListener('input', e => { state.slUsd = parseFloat(e.target.value) || 5; safeSet(STORAGE_KEYS.slUsd, String(state.slUsd)); updateLotCalculatorUi(); });
-
-                $('toggleApiDrawer')?.addEventListener('click', () => {
-                    $('apiDrawerBody')?.classList.toggle('hidden');
-                    $('apiChevron')?.classList.toggle('rotate-180');
+                $('inputBalance').addEventListener('input', e => { state.balance = parseFloat(e.target.value) || 0; safeSet(STORAGE_KEYS.balance, String(state.balance)); updateLotCalculatorUi(); });
+                $('inputRiskPct').addEventListener('input', e => { state.riskPct = parseFloat(e.target.value) || 0; safeSet(STORAGE_KEYS.riskPct, String(state.riskPct)); updateLotCalculatorUi(); });
+                $('inputSlUsd').addEventListener('input', e => { state.slUsd = parseFloat(e.target.value) || 5; safeSet(STORAGE_KEYS.slUsd, String(state.slUsd)); updateLotCalculatorUi(); });
+                $('btnClearCache').addEventListener('click', () => { safeRemove(STORAGE_KEYS.ohlcCache); showToast('Cache PAXGUSDT dikosongkan', 'info'); runAutoScan('Force Live', true); });
+                $('btnClearJournal').addEventListener('click', () => {
+                    state.journal = []; state.mlModel = JSON.parse(JSON.stringify(DEFAULT_ML_MODEL));
+                    safeSet(STORAGE_KEYS.journal, '[]'); safeSet(STORAGE_KEYS.mlModel, JSON.stringify(state.mlModel));
+                    renderJournal(); showToast('Journal & ML weights di-reset', 'info');
                 });
-                $('btnSaveApiKey')?.addEventListener('click', () => {
-                    const val = $('inputApiKey')?.value?.trim() || '';
-                    state.apiKey = val; safeSet(STORAGE_KEYS.apiKey, val); syncGuardsUi();
-                    showToast(val ? 'API Key disimpan' : 'API Key kosong', val ? 'success' : 'warn');
-                });
-                $('btnClearApiKey')?.addEventListener('click', () => {
-                    state.apiKey = ''; if ($('inputApiKey')) $('inputApiKey').value = '';
-                    safeRemove(STORAGE_KEYS.apiKey); syncGuardsUi(); showToast('API Key dipadam', 'info');
-                });
-                $('btnClearCache')?.addEventListener('click', () => {
-                    safeRemove(STORAGE_KEYS.ohlcCache); safeRemove(STORAGE_KEYS.cooldownUntil);
-                    state.cooldownUntil = 0; $('cooldownBanner')?.classList.add('hidden');
-                    showToast('Cache dikosongkan — menarik data live...', 'info');
-                    runAutoScan('Force Live', true);
-                });
-
-                $('btnExportJournal')?.addEventListener('click', () => {
-                    try {
-                        const blob = new Blob([JSON.stringify(state.journal, null, 2)], { type: 'application/json' });
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url; a.download = `ai-trade-pilot-xau-journal-${Date.now()}.json`; a.click();
-                        URL.revokeObjectURL(url);
-                        showToast('Journal di-export (JSON)', 'success');
-                    } catch { showToast('Gagal export JSON', 'error'); }
+                $('btnExportJournal').addEventListener('click', () => {
+                    const url = URL.createObjectURL(new Blob([JSON.stringify(state.journal, null, 2)], { type: 'application/json' }));
+                    const a = document.createElement('a'); a.href = url; a.download = `paxg-journal-${Date.now()}.json`; a.click();
+                    URL.revokeObjectURL(url);
                 });
                 const fileInput = $('fileImportJournal');
-                $('btnImportJournal')?.addEventListener('click', () => fileInput?.click());
-                fileInput?.addEventListener('change', e => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = () => {
+                $('btnImportJournal').addEventListener('click', () => fileInput.click());
+                fileInput.addEventListener('change', e => {
+                    const f = e.target.files?.[0]; if (!f) return;
+                    const r = new FileReader();
+                    r.onload = () => {
                         try {
-                            const parsed = JSON.parse(String(reader.result || '[]'));
-                            if (!Array.isArray(parsed)) throw new Error('Invalid format');
-                            state.journal = parsed.slice(0, MAX_JOURNAL_ITEMS);
-                            safeSet(STORAGE_KEYS.journal, JSON.stringify(state.journal));
-                            renderJournal(); showToast('Journal berjaya di-import', 'success');
+                            const p = JSON.parse(String(r.result || '[]'));
+                            if (Array.isArray(p)) { state.journal = p.slice(0, MAX_JOURNAL_ITEMS); safeSet(STORAGE_KEYS.journal, JSON.stringify(state.journal)); renderJournal(); showToast('Journal di-import', 'success'); }
                         } catch { showToast('Fail JSON tidak sah', 'error'); }
                     };
-                    reader.readAsText(file);
-                    e.target.value = '';
+                    r.readAsText(f); e.target.value = '';
                 });
-                $('btnClearJournal')?.addEventListener('click', () => {
-                    state.journal = [];
-                    state.mlModel = JSON.parse(JSON.stringify(DEFAULT_ML_MODEL));
-                    safeSet(STORAGE_KEYS.journal, '[]');
-                    safeSet(STORAGE_KEYS.mlModel, JSON.stringify(state.mlModel));
-                    renderJournal();
-                    showToast('Journal & ML weights di-reset', 'info');
-                });
-
                 window.addEventListener('resize', () => { if (state.chartMode === 'ai') drawAiChart(); });
-
-                document.addEventListener('visibilitychange', () => {
-                    if (document.visibilityState === 'visible') {
-                        if (state.cooldownUntil > Date.now()) startCooldownTicker();
-                        startLiveTickSync();
-                        if (state.sentinelActive) {
-                            if (state.nextScanAt && Date.now() >= state.nextScanAt) { scheduleNextSentinelScan(); runAutoScan('Sentinel (Catch-up)', true); }
-                            startSentinelTicker();
-                        }
-                    } else {
-                        stopSentinelTicker();
-                        stopLiveTickSync();
-                    }
-                });
             }
 
             window.addEventListener('DOMContentLoaded', () => {
-                try {
-                    loadState();
-                    syncGuardsUi();
-                    updateSentinelUi();
-                    renderJournal();
-                    bindEvents();
-                    setChartMode('ai');
-                    if (state.cooldownUntil > Date.now()) startCooldownTicker();
-                    if (state.sentinelActive) startSentinelTicker();
-                    startLiveTickSync();
-                    runAutoScan('Init', false).catch(err => reportRuntimeError('Init Scan', err));
-                } catch (err) {
-                    reportRuntimeError('Ralat boot', err);
-                }
+                loadState(); syncGuardsUi(); renderJournal(); bindEvents();
+                setChartMode('ai');
+                startLiveTickSync();
+                runAutoScan('Init', false);
             });
-
-            if (document.readyState !== 'loading') {
-                setTimeout(() => {
-                    if (!scanInFlight && !state.data) {
-                        runAutoScan('BootCheck', false).catch(err => reportRuntimeError('BootCheck', err));
-                    }
-                }, 150);
-            }
         })();
     </script>
 </body>

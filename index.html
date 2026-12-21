@@ -125,7 +125,7 @@
                 <div id="chartLegend" class="px-3 py-1.5 border-t border-slate-800/80 flex flex-wrap gap-x-3 gap-y-0.5 text-[9px] font-mono text-slate-500">
                     <span><span class="inline-block w-2 h-2 rounded-sm bg-emerald-500/50 mr-1"></span>Discount / BUY zone</span>
                     <span><span class="inline-block w-2 h-2 rounded-sm bg-rose-500/50 mr-1"></span>Premium / SELL zone</span>
-                    <span><span class="inline-block w-2 h-2 rounded-sm bg-amber-400/70 mr-1"></span>Spot & Entry AI</span>
+                    <span><span class="inline-block w-2 h-2 rounded-sm bg-amber-400/70 mr-1"></span>Spot & Zon entry AI</span>
                 </div>
             </section>
 
@@ -512,7 +512,7 @@
             quota: 'atp_v2_td_quota',
             ohlcCache: 'atp_v2_xau_cache',
             cooldownUntil: 'atp_v2_td_cooldown',
-            state: 'atp_v2_xau_state_fixed_v2',
+            state: 'atp_v2_xau_state_fixed_v3',
             journal: 'atp_v2_xau_journal',
             mlWeights: 'atp_v2_xau_ml',
             bayesStats: 'atp_v2_xau_bayes'
@@ -818,8 +818,12 @@
             const inPremium  = spot >= eq;
             const regime = Math.abs(hi - lo) > atr * 5.5 ? 'TREND' : 'RANGE';
 
+            const candidateDir = (h4Bias === 'BEAR' || h1Bias === 'BEAR') ? 'SELL' : 'BUY';
+            const candidateZoneLow = candidateDir === 'BUY' ? +(spot - atr * STRATEGY_CFG.zoneLowMult).toFixed(2) : +(spot - atr * STRATEGY_CFG.zoneHighMult).toFixed(2);
+            const candidateZoneHigh = candidateDir === 'BUY' ? +(spot + atr * STRATEGY_CFG.zoneHighMult).toFixed(2) : +(spot + atr * STRATEGY_CFG.zoneLowMult).toFixed(2);
+
             let action = 'WAIT', grade = '—', riskScale = 0;
-            let zoneLow = spot - atr * 0.6, zoneHigh = spot + atr * 0.6;
+            let zoneLow = candidateZoneLow, zoneHigh = candidateZoneHigh;
             let entry = spot, sl = spot - atr * 1.4, tp1 = spot + atr * 1.8, tp2 = spot + atr * 3.0;
             let reason = 'Tiada penjajaran H4/H1/M15 yang cukup kuat.';
 
@@ -880,6 +884,7 @@
             return {
                 spot, mtSpot, delta, lastTs: last.t, atr, h4Bias, h1Bias, m15Bias, regime, session, pattern, ctxKey,
                 action, grade, riskScale, reason, zoneLow, zoneHigh, entry, sl, tp1, tp2,
+                candidateDir, candidateZoneLow, candidateZoneHigh,
                 mlProb, bayesProb, edgePct, inDiscount, inPremium, eq, hi, lo, m15,
                 feats: { t: tFeat, z: zFeat, s: session.score, a: atrNorm }
             };
@@ -916,9 +921,16 @@
             ctx.clearRect(0, 0, w, h);
 
             if (!analysis?.m15?.length) {
-                ctx.fillStyle = '#94a3b8';
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = '#1e293b';
+                ctx.strokeRect(10, 10, w - 20, h - 20);
+                ctx.fillStyle = '#cbd5e1';
                 ctx.font = '600 12px Inter, sans-serif';
-                ctx.fillText('AI Zones: Tiada data candle — aktifkan Demo atau simpan API Key', 14, h / 2);
+                ctx.fillText('AI Zones: Tiada data candle — tekan Auto-Scan atau Demo', 20, h / 2 - 6);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '500 10px ui-monospace, monospace';
+                ctx.fillText('Paksi harga & zon akan muncul selepas data dimuatkan.', 20, h / 2 + 14);
                 return;
             }
 
@@ -928,25 +940,33 @@
             if (Number.isFinite(analysis.eq)) prices.push(analysis.eq + delta);
             if (analysis.action !== 'WAIT') {
                 prices.push(analysis.sl + delta, analysis.tp1 + delta, analysis.tp2 + delta, analysis.zoneLow + delta, analysis.zoneHigh + delta);
+            } else if (Number.isFinite(analysis.candidateZoneLow) && Number.isFinite(analysis.candidateZoneHigh)) {
+                prices.push(analysis.candidateZoneLow + delta, analysis.candidateZoneHigh + delta);
             }
 
             const maxP = Math.max(...prices);
             const minP = Math.min(...prices);
             const span = Math.max(0.5, maxP - minP);
-            const padRight = 66;
+            const padRight = 72;
             const plotW = Math.max(40, w - padRight);
-            const yOf = (p) => 22 + (h - 38) * (1 - (p - minP) / span);
+            const yOf = (p) => 24 + (h - 40) * (1 - (p - minP) / span);
 
-            // Paksi harga kanan (min / eq / max)
+            // Paksi harga kanan + ticks
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(plotW, 0, padRight, h);
             ctx.strokeStyle = '#1e293b';
             ctx.beginPath(); ctx.moveTo(plotW, 0); ctx.lineTo(plotW, h); ctx.stroke();
 
             ctx.font = '600 9px ui-monospace, monospace';
-            ctx.fillStyle = '#94a3b8';
-            ctx.fillText(maxP.toFixed(2), plotW + 4, 25);
-            ctx.fillText(minP.toFixed(2), plotW + 4, h - 14);
+            for (let t = 0; t <= 4; t++) {
+                const frac = t / 4;
+                const priceVal = maxP - span * frac;
+                const yTick = 24 + (h - 40) * frac;
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
+                ctx.beginPath(); ctx.moveTo(0, yTick); ctx.lineTo(plotW, yTick); ctx.stroke();
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(priceVal.toFixed(1), plotW + 5, yTick + 3);
+            }
 
             // Zon Discount / Premium + EQ
             if (Number.isFinite(analysis.eq)) {
@@ -954,19 +974,19 @@
                 ctx.fillStyle = 'rgba(16, 185, 129, 0.04)';
                 ctx.fillRect(0, yEq, plotW, Math.max(0, h - 16 - yEq));
                 ctx.fillStyle = 'rgba(244, 63, 94, 0.04)';
-                ctx.fillRect(0, 20, plotW, Math.max(0, yEq - 20));
+                ctx.fillRect(0, 22, plotW, Math.max(0, yEq - 22));
 
                 ctx.save();
                 ctx.setLineDash([4, 4]);
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
                 ctx.beginPath(); ctx.moveTo(0, yEq); ctx.lineTo(plotW, yEq); ctx.stroke();
                 ctx.restore();
 
                 ctx.fillStyle = '#cbd5e1';
-                ctx.fillText(`EQ ${(analysis.eq + delta).toFixed(1)}`, plotW + 4, yEq + 3);
+                ctx.fillText(`EQ ${(analysis.eq + delta).toFixed(1)}`, plotW + 5, yEq + 3);
             }
 
-            // Zon Entry AI & aras BUY/SELL
+            // Zon Entry AI (aktif atau candidate putus-putus bila WAIT)
             if (analysis.action !== 'WAIT') {
                 const yTop = yOf(Math.max(analysis.zoneLow, analysis.zoneHigh) + delta);
                 const yBot = yOf(Math.min(analysis.zoneLow, analysis.zoneHigh) + delta);
@@ -978,12 +998,22 @@
                     ctx.strokeStyle = color; ctx.lineWidth = 1.2;
                     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
                     ctx.fillStyle = color; ctx.font = '700 9px ui-monospace, monospace';
-                    ctx.fillText(`${tag} ${(val + delta).toFixed(1)}`, plotW + 4, y + 3);
+                    ctx.fillText(`${tag} ${(val + delta).toFixed(1)}`, plotW + 5, y + 3);
                 };
                 drawLevel(analysis.entry, '#fbbf24', 'E');
                 drawLevel(analysis.sl,    '#fb7185', 'SL');
                 drawLevel(analysis.tp1,   '#34d399', 'T1');
                 drawLevel(analysis.tp2,   '#22d3ee', 'T2');
+            } else if (Number.isFinite(analysis.candidateZoneLow) && Number.isFinite(analysis.candidateZoneHigh)) {
+                const yTop = yOf(Math.max(analysis.candidateZoneLow, analysis.candidateZoneHigh) + delta);
+                const yBot = yOf(Math.min(analysis.candidateZoneLow, analysis.candidateZoneHigh) + delta);
+                ctx.save();
+                ctx.setLineDash([4, 3]);
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+                ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+                ctx.fillRect(0, yTop, plotW, Math.max(6, yBot - yTop));
+                ctx.strokeRect(0, yTop, plotW, Math.max(6, yBot - yTop));
+                ctx.restore();
             }
 
             // Candle M15
@@ -1015,7 +1045,7 @@
             if (analysis.action === 'WAIT') {
                 ctx.fillStyle = '#e2e8f0';
                 ctx.font = '700 10px ui-monospace, monospace';
-                ctx.fillText('WAIT — Tiada zon aktif (Strict A+ / ML)', 10, 14);
+                ctx.fillText(`WAIT (${analysis.candidateDir || '—'}) — Zon rujukan putus-putus`, 10, 15);
             }
         }
 
@@ -1061,7 +1091,9 @@
             $('tfM15Status').textContent = a.m15Bias;
 
             $('zonePhaseBadge').textContent = a.inDiscount ? 'DISCOUNT' : a.inPremium ? 'PREMIUM' : 'EQ';
-            $('entryZoneRange').textContent = a.action === 'WAIT' ? '—' : `${(a.zoneLow + d).toFixed(2)} – ${(a.zoneHigh + d).toFixed(2)}`;
+            $('entryZoneRange').textContent = a.action === 'WAIT'
+                ? `${(a.candidateZoneLow + d).toFixed(2)} – ${(a.candidateZoneHigh + d).toFixed(2)} (REF)`
+                : `${(a.zoneLow + d).toFixed(2)} – ${(a.zoneHigh + d).toFixed(2)}`;
             $('confBadge').textContent = `Conf: ${a.edgePct}%`;
             $('entryTriggerNote').textContent = a.action === 'WAIT'
                 ? 'Trigger: Tunggu penjajaran H4/H1/M15 & ML ≥ 58%.'
@@ -1352,6 +1384,14 @@
             renderJournal(); showToast('Journal & weights direset.', 'warn');
         });
 
+        if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => {
+                if (state.chartMode === 'ai' && !$('aiChartWrap').classList.contains('hidden')) {
+                    renderAiChart(lastAnalysis);
+                }
+            });
+            ro.observe($('aiChartWrap'));
+        }
         window.addEventListener('resize', () => { if (lastAnalysis && state.chartMode === 'ai') renderAiChart(lastAnalysis); });
 
         updateUtcClock();
@@ -1360,6 +1400,7 @@
         updateCooldownBanner();
         renderJournal();
         calcLot();
+        renderAiChart(null);
         runScan(false);
     })();
     </script>

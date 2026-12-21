@@ -283,7 +283,7 @@
                             <i class="fa-solid fa-lock text-amber-400 w-4 text-center"></i>
                             <div>
                                 <p class="text-xs font-semibold text-white">Strict Confluence Guard</p>
-                                <p class="text-[10px] text-slate-400">OFF benarkan Gred B (50% risk) bila H4 berbeza</p>
+                                <p class="text-[10px] text-slate-400">ON (disyorkan): kunci arah makro H4 & sekat Gred B</p>
                             </div>
                         </div>
                         <span id="strictGuardPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400">ON</span>
@@ -294,7 +294,7 @@
                             <i class="fa-solid fa-crown text-emerald-400 w-4 text-center"></i>
                             <div>
                                 <p class="text-xs font-semibold text-white">A+ Pullback Gate</p>
-                                <p class="text-[10px] text-slate-400">Strict: H4=H1, Discount/Premium, Trigger & Session</p>
+                                <p class="text-[10px] text-slate-400">STRICT (disyorkan): H4=H1, Discount/Premium & sesi aktif</p>
                             </div>
                         </div>
                         <span id="apPullbackPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">STRICT</span>
@@ -437,7 +437,7 @@
         </section>
 
         <footer class="mt-auto pt-2 pb-1 text-center text-[10px] text-slate-500 font-mono">
-            AI Trade Pilot v2 • XAU/USD Twelve Data • Strict A+ (ML 0.58) • Sahkan spread & SL di MT4/MT5
+            AI Trade Pilot v2 • XAU/USD Twelve Data • ON + STRICT A+ (ML 0.58) • Sahkan spread & SL di MT4/MT5
         </footer>
     </div>
 
@@ -451,7 +451,7 @@
         const CACHE_TTL = { m15: 5 * 60 * 1000, h1: 10 * 60 * 1000, h4: 15 * 60 * 1000 };
         const OUTPUT_SIZE = 180;
 
-        // Baseline Strict A+ + ML gate 0.58 (tanpa daily stop/target guard)
+        // Tetapan terbaik hasil backtest 1 tahun (ON + STRICT Baseline A+, tanpa daily stop/target guard)
         const STRATEGY_CFG = {
             mlThreshold: 0.58,
             tp1Partial: 0.55,
@@ -460,14 +460,15 @@
             slAtrMult: 1.25,
             slMinUsd: 2.5,
             zoneLowMult: 0.7,
-            zoneHighMult: 0.15
+            zoneHighMult: 0.15,
+            sessionMinScore: 0.8
         };
 
         const STORAGE_KEYS = {
             apiKey: 'atp_v2_td_key',
             ohlcCache: 'atp_v2_xau_cache',
             cooldownUntil: 'atp_v2_td_cooldown',
-            state: 'atp_v2_xau_state',
+            state: 'atp_v2_xau_state_fixed',
             journal: 'atp_v2_xau_journal',
             mlWeights: 'atp_v2_xau_ml',
             bayesStats: 'atp_v2_xau_bayes'
@@ -754,8 +755,8 @@
             const bullAligned = h1Bias === 'BULL' && (h4Bias === 'BULL' || (!state.strictGuard && h4Bias !== 'BEAR'));
             const bearAligned = h1Bias === 'BEAR' && (h4Bias === 'BEAR' || (!state.strictGuard && h4Bias !== 'BULL'));
 
-            const apBuyOk  = !state.apPullbackStrict || (h4Bias === 'BULL' && h1Bias === 'BULL' && inDiscount && session.score >= 0.8);
-            const apSellOk = !state.apPullbackStrict || (h4Bias === 'BEAR' && h1Bias === 'BEAR' && inPremium  && session.score >= 0.8);
+            const apBuyOk  = !state.apPullbackStrict || (h4Bias === 'BULL' && h1Bias === 'BULL' && inDiscount && session.score >= STRATEGY_CFG.sessionMinScore);
+            const apSellOk = !state.apPullbackStrict || (h4Bias === 'BEAR' && h1Bias === 'BEAR' && inPremium  && session.score >= STRATEGY_CFG.sessionMinScore);
 
             if (!state.newsGuard && bullAligned && (m15Bias === 'BULL' || inDiscount)) {
                 action = 'BUY';
@@ -768,7 +769,7 @@
                 tp2 = +(entry + rDist * STRATEGY_CFG.tp2R).toFixed(2);
                 grade = (h4Bias === 'BULL' && apBuyOk) ? 'A+' : 'B';
                 riskScale = grade === 'A+' ? 100 : 50;
-                reason = grade === 'A+' ? 'H4 & H1 Bull + Discount zone + sesi aktif.' : 'H1 Bull aktif (Gred B / skala risiko 50%).';
+                reason = grade === 'A+' ? 'Strict A+: H4 & H1 Bull + Discount + sesi aktif.' : 'Gred B (50% risk): H1 Bull aktif.';
             } else if (!state.newsGuard && bearAligned && (m15Bias === 'BEAR' || inPremium)) {
                 action = 'SELL';
                 zoneLow = +(spot - atr * STRATEGY_CFG.zoneHighMult).toFixed(2);
@@ -780,9 +781,17 @@
                 tp2 = +(entry - rDist * STRATEGY_CFG.tp2R).toFixed(2);
                 grade = (h4Bias === 'BEAR' && apSellOk) ? 'A+' : 'B';
                 riskScale = grade === 'A+' ? 100 : 50;
-                reason = grade === 'A+' ? 'H4 & H1 Bear + Premium zone + sesi aktif.' : 'H1 Bear aktif (Gred B / skala risiko 50%).';
+                reason = grade === 'A+' ? 'Strict A+: H4 & H1 Bear + Premium + sesi aktif.' : 'Gred B (50% risk): H1 Bear aktif.';
             } else if (state.newsGuard) {
                 reason = 'News Guard AKTIF: entry ditahan sementara.';
+            }
+
+            // Selari dengan backtest ON + STRICT: sekat Gred B apabila kedua-dua guard aktif
+            if (action !== 'WAIT' && state.strictGuard && state.apPullbackStrict && grade !== 'A+') {
+                reason = 'Strict A+ Guard: setup tidak memenuhi syarat penuh A+ (WAIT).';
+                action = 'WAIT';
+                grade = '—';
+                riskScale = 0;
             }
 
             const zFeat = action === 'BUY' ? (inDiscount ? 1 : 0.25) : action === 'SELL' ? (inPremium ? 1 : 0.25) : 0.1;
@@ -1040,6 +1049,8 @@
             $('strictGuardPill').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (state.strictGuard ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400');
 
             $('apPullbackPill').textContent = state.apPullbackStrict ? 'STRICT' : 'RELAXED';
+            $('apPullbackPill').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border ' + (state.apPullbackStrict ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30');
+
             $('demoModePill').textContent = state.demoMode ? 'ON' : 'OFF';
             $('demoModePill').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (state.demoMode ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-800 text-slate-400');
 
@@ -1157,7 +1168,6 @@
             row.status = res;
             safeSet(STORAGE_KEYS.journal, JSON.stringify(journal));
 
-            // Kemas kini ML & Bayesian hanya untuk rekod LIVE
             if ((row.mode || 'LIVE') === 'LIVE') {
                 const y = res === 'WIN' ? 1 : 0;
                 const p = Number(row.mlProb) || 0.5;

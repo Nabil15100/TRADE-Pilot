@@ -9,6 +9,7 @@
     <meta name="theme-color" content="#090d16">
     <title>AI Trade Pilot v2 — Structure & ML Analyst (XAU/USD)</title>
 
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -24,6 +25,7 @@
         };
     </script>
 
+    <!-- Google Fonts & Font Awesome -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -361,11 +363,51 @@
                 </button>
                 <div id="apiDrawerBody" class="hidden px-3.5 pb-3.5 pt-1 border-t border-slate-800/80 flex flex-col gap-2.5">
                     <p class="text-[11px] text-slate-400 leading-relaxed">
-                        Suapan utama <code class="font-mono text-amber-300">XAU/USD</code> melalui <code class="font-mono text-emerald-300">api.twelvedata.com</code> dengan cache TTL (5m–15m) & tiada <em>silent fallback</em> ke Demo apabila mod simulasi OFF.
+                        Suapan utama: <code class="font-mono text-emerald-300">XAU/USD</code> Twelve Data dengan cache TTL (5m–15m) & tiada <em>silent fallback</em> ke Demo apabila mod simulasi OFF.
                     </p>
                     <div class="flex gap-2">
                         <input id="inputApiKey" type="password" placeholder="Twelve Data API Key (wajib untuk XAU/USD live)..." autocomplete="off" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
                         <button id="btnSaveApiKey" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Simpan</button>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <div id="quotaText" class="text-[10px] font-mono text-slate-300">Kuota Twelve Data hari ini: 0/800</div>
+                        <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div id="quotaBar" class="h-full rounded-full bg-emerald-500 transition-all" style="width:0%"></div></div>
+                        <div class="text-[9px] text-slate-500">Reset 00:00 UTC (8 pagi waktu Malaysia). Auto-scan berhenti pada 760.</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex flex-col gap-1 text-[10px] text-slate-400">
+                            Simbol TradingView (broker MT5 anda)
+                            <input id="inputTvSymbol" list="tvSymbolList" type="text" autocomplete="off" spellcheck="false" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                            <datalist id="tvSymbolList">
+                                <option value="OANDA:XAUUSD"></option><option value="FOREXCOM:XAUUSD"></option><option value="FX:XAUUSD"></option>
+                                <option value="TVC:GOLD"></option><option value="ICMARKETS:XAUUSD"></option><option value="PEPPERSTONE:XAUUSD"></option>
+                                <option value="EIGHTCAP:XAUUSD"></option><option value="FXCM:XAUUSD"></option><option value="SKILLING:XAUUSD"></option>
+                            </datalist>
+                        </label>
+                        <label class="flex flex-col gap-1 text-[10px] text-slate-400">
+                            Waktu server MT5 (candle H4)
+                            <select id="selSrvOffset" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                                <option value="auto">Auto (GMT+2 / +3 ikut DST)</option><option value="0">GMT+0</option><option value="1">GMT+1</option><option value="2">GMT+2 tetap</option><option value="3">GMT+3 tetap</option>
+                            </select>
+                        </label>
+                        <div class="col-span-2 rounded-xl border border-slate-800 bg-slate-950/60 p-2.5 flex flex-col gap-2">
+                            <p class="text-[10px] text-slate-400 leading-relaxed">
+                                Tak pasti server MT5 anda? Buka carta <b>M1</b> di MT5, lihat masa candle terkini. Taip jam itu di bawah (4 digit, cth 1652), app kira offset secara automatik.
+                                <span class="block mt-1 font-mono text-slate-500">UTC sekarang: <span id="utcClock">--:--</span></span>
+                            </p>
+                            <div class="flex gap-2">
+                                <input id="inputMt5Clock" type="text" inputmode="numeric" placeholder="Jam MT5, cth 1652 (tanpa :)" maxlength="5" autocomplete="off" class="flex-1 px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                                <button id="btnDetectOffset" type="button" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">Kesan</button>
+                            </div>
+                        </div>
+                        <label class="flex flex-col gap-1 text-[10px] text-slate-400 col-span-2">
+                            Zon masa paparan TradingView
+                            <select id="selTvTz" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                                <option value="Asia/Kuala_Lumpur">Kuala Lumpur (GMT+8)</option>
+                                <option value="Europe/Athens">Server MT5 (Europe/Athens, GMT+2/+3)</option>
+                                <option value="Etc/UTC">UTC</option>
+                            </select>
+                        </label>
                     </div>
                     <div class="flex items-center justify-between">
                         <button id="btnClearApiKey" type="button" class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">Padam API Key</button>
@@ -446,12 +488,13 @@
         'use strict';
 
         const TD_SYMBOL = 'XAU/USD';
-        const TV_SYMBOL = 'OANDA:XAUUSD';
         const TD_INTERVAL_MAP = { '15m': '15min', '1h': '1h', '4h': '4h' };
         const CACHE_TTL = { m15: 5 * 60 * 1000, h1: 10 * 60 * 1000, h4: 15 * 60 * 1000 };
         const OUTPUT_SIZE = 180;
+        const QUOTA_LIMIT = 800;
+        const QUOTA_STOP = 760;
 
-        // Tetapan terbaik hasil backtest 1 tahun (ON + STRICT Baseline A+, tanpa daily stop/target guard)
+        // Baseline Strict A+ (ON + STRICT) + ML gate 0.58 (tanpa daily stop/target guard)
         const STRATEGY_CFG = {
             mlThreshold: 0.58,
             tp1Partial: 0.55,
@@ -466,6 +509,7 @@
 
         const STORAGE_KEYS = {
             apiKey: 'atp_v2_td_key',
+            quota: 'atp_v2_td_quota',
             ohlcCache: 'atp_v2_xau_cache',
             cooldownUntil: 'atp_v2_td_cooldown',
             state: 'atp_v2_xau_state_fixed',
@@ -489,7 +533,10 @@
             slUsd: 5,
             basisDelta: 0,
             tf: 15,
-            chartMode: 'ai'
+            chartMode: 'ai',
+            tvSymbol: 'OANDA:XAUUSD',
+            srvOffset: 'auto',
+            tvTz: 'Asia/Kuala_Lumpur'
         }, JSON.parse(safeGet(STORAGE_KEYS.state, '{}') || '{}'));
 
         let journal = JSON.parse(safeGet(STORAGE_KEYS.journal, '[]') || '[]');
@@ -503,6 +550,26 @@
         let sentinelRemaining = 300;
         let cooldownTimer = null;
         let scanController = null;
+
+        function getQuota() {
+            const today = new Date().toISOString().slice(0, 10);
+            const q = JSON.parse(safeGet(STORAGE_KEYS.quota, '{}') || '{}');
+            if (q.date !== today) return { date: today, count: 0 };
+            return { date: today, count: Number(q.count) || 0 };
+        }
+        function bumpQuota(n = 1) {
+            const q = getQuota();
+            q.count += n;
+            safeSet(STORAGE_KEYS.quota, JSON.stringify(q));
+            renderQuota();
+        }
+        function renderQuota() {
+            const q = getQuota();
+            const pct = Math.min(100, (q.count / QUOTA_LIMIT) * 100);
+            $('quotaText').textContent = `Kuota Twelve Data hari ini: ${q.count}/${QUOTA_LIMIT}`;
+            $('quotaBar').style.width = `${pct}%`;
+            $('quotaBar').className = 'h-full rounded-full transition-all ' + (q.count >= QUOTA_STOP ? 'bg-rose-500' : q.count >= 640 ? 'bg-amber-400' : 'bg-emerald-500');
+        }
 
         function showToast(msg, type = 'info') {
             const box = $('toastBox');
@@ -542,11 +609,9 @@
         }
 
         function startCooldown(seconds = 65) {
-            const until = Date.now() + seconds * 1000;
-            safeSet(STORAGE_KEYS.cooldownUntil, String(until));
+            safeSet(STORAGE_KEYS.cooldownUntil, String(Date.now() + seconds * 1000));
             updateCooldownBanner();
         }
-
         function updateCooldownBanner() {
             const until = Number(safeGet(STORAGE_KEYS.cooldownUntil, '0') || '0');
             const rem = Math.max(0, Math.ceil((until - Date.now()) / 1000));
@@ -562,6 +627,11 @@
             const s = String(rem % 60).padStart(2, '0');
             $('cooldownTimer').textContent = `${m}:${s}`;
             if (!cooldownTimer) cooldownTimer = setInterval(updateCooldownBanner, 1000);
+        }
+
+        function updateUtcClock() {
+            const now = new Date();
+            $('utcClock').textContent = `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}`;
         }
 
         function getSession() {
@@ -600,6 +670,7 @@
         async function fetchTwelveDataSeries(interval, apiKey, signal) {
             const tdInterval = TD_INTERVAL_MAP[interval] || '15min';
             const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(TD_SYMBOL)}&interval=${encodeURIComponent(tdInterval)}&outputsize=${OUTPUT_SIZE}&apikey=${encodeURIComponent(apiKey)}`;
+            bumpQuota(1);
             const res = await fetch(url, { signal, cache: 'no-store' });
             const data = await res.json().catch(() => ({}));
 
@@ -651,10 +722,17 @@
                 throw new Error('Tiada Twelve Data API Key. Buka Live Feed & masukkan key (atau aktifkan Simulated Demo Mode).');
             }
 
+            if (getQuota().count >= QUOTA_STOP) {
+                if (hasCache) {
+                    return { raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles }, freshness: 'STALE_CACHE', sourceLabel: 'STALE (Quota)', error: 'Kuota harian ≥ 760.' };
+                }
+                throw new Error('Kuota harian Twelve Data mencapai had 760.');
+            }
+
             const cdUntil = Number(safeGet(STORAGE_KEYS.cooldownUntil, '0') || '0');
             if (cdUntil > now) {
                 if (hasCache) {
-                    return { raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles }, freshness: 'STALE_CACHE', sourceLabel: 'STALE (429 Cooldown)', error: 'Cooldown 429 aktif.' };
+                    return { raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles }, freshness: 'STALE_CACHE', sourceLabel: 'STALE (429)', error: 'Cooldown 429 aktif.' };
                 }
                 throw new Error('Cooldown HTTP 429 aktif & tiada cache tempatan.');
             }
@@ -685,7 +763,6 @@
             for (let i = 1; i < arr.length; i++) ema = arr[i] * k + ema * (1 - k);
             return ema;
         }
-
         function calcATR(candles, period = 14) {
             if (candles.length < period + 1) return 2.5;
             let sum = 0;
@@ -695,7 +772,6 @@
             }
             return sum / period;
         }
-
         function detectTrend(candles) {
             const closes = candles.map(c => c.c);
             const e20 = calcEMA(closes.slice(-60), 20);
@@ -705,7 +781,6 @@
             if (last < e20 && e20 <= e50) return 'BEAR';
             return 'RANGE';
         }
-
         function detectPattern(candles) {
             const a = candles[candles.length - 2], b = candles[candles.length - 1];
             if (b.c > b.o && a.c < a.o && b.c >= a.o && b.o <= a.c) return 'Bullish Engulfing';
@@ -717,7 +792,6 @@
             if (upperWick > body * 2.1 && lowerWick < body * 0.7) return 'Pinbar Bear';
             return 'Structure Pullback';
         }
-
         function getBayesCtxProb(ctxKey) {
             const st = bayesStats[ctxKey] || { w: 0, l: 0 };
             return (st.w + 2) / (st.w + st.l + 4);
@@ -744,13 +818,10 @@
             const inPremium  = spot >= eq;
             const regime = Math.abs(hi - lo) > atr * 5.5 ? 'TREND' : 'RANGE';
 
-            let action = 'WAIT';
-            let grade = '—';
-            let zoneLow = spot - atr * 0.6;
-            let zoneHigh = spot + atr * 0.6;
+            let action = 'WAIT', grade = '—', riskScale = 0;
+            let zoneLow = spot - atr * 0.6, zoneHigh = spot + atr * 0.6;
             let entry = spot, sl = spot - atr * 1.4, tp1 = spot + atr * 1.8, tp2 = spot + atr * 3.0;
             let reason = 'Tiada penjajaran H4/H1/M15 yang cukup kuat.';
-            let riskScale = 0;
 
             const bullAligned = h1Bias === 'BULL' && (h4Bias === 'BULL' || (!state.strictGuard && h4Bias !== 'BEAR'));
             const bearAligned = h1Bias === 'BEAR' && (h4Bias === 'BEAR' || (!state.strictGuard && h4Bias !== 'BULL'));
@@ -786,12 +857,9 @@
                 reason = 'News Guard AKTIF: entry ditahan sementara.';
             }
 
-            // Selari dengan backtest ON + STRICT: sekat Gred B apabila kedua-dua guard aktif
             if (action !== 'WAIT' && state.strictGuard && state.apPullbackStrict && grade !== 'A+') {
                 reason = 'Strict A+ Guard: setup tidak memenuhi syarat penuh A+ (WAIT).';
-                action = 'WAIT';
-                grade = '—';
-                riskScale = 0;
+                action = 'WAIT'; grade = '—'; riskScale = 0;
             }
 
             const zFeat = action === 'BUY' ? (inDiscount ? 1 : 0.25) : action === 'SELL' ? (inPremium ? 1 : 0.25) : 0.1;
@@ -804,9 +872,7 @@
 
             if (action !== 'WAIT' && mlProb < STRATEGY_CFG.mlThreshold) {
                 reason = `ML gate (${(mlProb * 100).toFixed(0)}% < ${(STRATEGY_CFG.mlThreshold * 100).toFixed(0)}%) menahan entry ${action}.`;
-                action = 'WAIT';
-                grade = '—';
-                riskScale = 0;
+                action = 'WAIT'; grade = '—'; riskScale = 0;
             }
 
             const edgePct = Math.round(Math.min(92, Math.max(35, (mlProb * 0.7 + bayesProb * 0.3) * 100)));
@@ -814,7 +880,7 @@
             return {
                 spot, mtSpot, delta, lastTs: last.t, atr, h4Bias, h1Bias, m15Bias, regime, session, pattern, ctxKey,
                 action, grade, riskScale, reason, zoneLow, zoneHigh, entry, sl, tp1, tp2,
-                mlProb, bayesProb, edgePct, inDiscount, inPremium, eq, m15,
+                mlProb, bayesProb, edgePct, inDiscount, inPremium, eq, hi, lo, m15,
                 feats: { t: tFeat, z: zFeat, s: session.score, a: atrNorm }
             };
         }
@@ -836,6 +902,7 @@
 
         function renderAiChart(analysis) {
             const canvas = $('aiChartCanvas');
+            if (!canvas) return;
             const ctx = canvas.getContext('2d');
             const dpr = window.devicePixelRatio || 1;
             const rect = canvas.parentElement.getBoundingClientRect();
@@ -845,33 +912,81 @@
 
             const w = rect.width, h = rect.height;
             ctx.clearRect(0, 0, w, h);
-            if (!analysis?.m15?.length) return;
 
-            const candles = analysis.m15.slice(-65);
-            const prices = candles.flatMap(c => [c.h, c.l]);
-            if (analysis.action !== 'WAIT') prices.push(analysis.sl, analysis.tp1, analysis.tp2, analysis.zoneLow, analysis.zoneHigh);
-            const maxP = Math.max(...prices), minP = Math.min(...prices);
-            const span = Math.max(0.5, maxP - minP);
-            const yOf = (p) => 16 + (h - 32) * (1 - (p - minP) / span);
-
-            if (analysis.action !== 'WAIT') {
-                const y1 = yOf(analysis.zoneHigh), y2 = yOf(analysis.zoneLow);
-                ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
-                ctx.fillRect(0, Math.min(y1, y2), w, Math.max(4, Math.abs(y2 - y1)));
+            if (!analysis?.m15?.length) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillText('AI Zones: Tiada data candle — tekan Auto-Scan atau aktifkan Demo', 12, h / 2);
+                return;
             }
 
-            const step = w / candles.length;
+            const delta = Number(analysis.delta) || 0;
+            const candles = analysis.m15.slice(-65);
+            const prices = candles.flatMap(c => [c.h + delta, c.l + delta]);
+            if (Number.isFinite(analysis.eq)) prices.push(analysis.eq + delta);
+            if (analysis.action !== 'WAIT') {
+                prices.push(analysis.sl + delta, analysis.tp1 + delta, analysis.tp2 + delta, analysis.zoneLow + delta, analysis.zoneHigh + delta);
+            }
+
+            const maxP = Math.max(...prices), minP = Math.min(...prices);
+            const span = Math.max(0.5, maxP - minP);
+            const padRight = 56;
+            const plotW = Math.max(40, w - padRight);
+            const yOf = (p) => 20 + (h - 36) * (1 - (p - minP) / span);
+
+            // Zon Discount / Premium halus
+            if (Number.isFinite(analysis.eq)) {
+                const yEq = yOf(analysis.eq + delta);
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.04)';
+                ctx.fillRect(0, yEq, plotW, Math.max(0, h - 16 - yEq));
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.04)';
+                ctx.fillRect(0, 20, plotW, Math.max(0, yEq - 20));
+
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+                ctx.beginPath(); ctx.moveTo(0, yEq); ctx.lineTo(plotW, yEq); ctx.stroke();
+                ctx.restore();
+            }
+
+            // Kotak Zon Entry AI & aras
+            if (analysis.action !== 'WAIT') {
+                const yTop = yOf(Math.max(analysis.zoneLow, analysis.zoneHigh) + delta);
+                const yBot = yOf(Math.min(analysis.zoneLow, analysis.zoneHigh) + delta);
+                ctx.fillStyle = analysis.action === 'BUY' ? 'rgba(16, 185, 129, 0.18)' : 'rgba(244, 63, 94, 0.18)';
+                ctx.fillRect(0, yTop, plotW, Math.max(6, yBot - yTop));
+
+                const drawLevel = (val, color, tag) => {
+                    const y = yOf(val + delta);
+                    ctx.strokeStyle = color; ctx.lineWidth = 1.2;
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+                    ctx.fillStyle = color; ctx.font = '700 9px ui-monospace, monospace';
+                    ctx.fillText(`${tag} ${(val + delta).toFixed(1)}`, plotW + 3, y + 3);
+                };
+                drawLevel(analysis.entry, '#fbbf24', 'E');
+                drawLevel(analysis.sl,    '#fb7185', 'SL');
+                drawLevel(analysis.tp1,   '#34d399', 'T1');
+                drawLevel(analysis.tp2,   '#22d3ee', 'T2');
+            }
+
+            // Candle M15
+            const step = plotW / candles.length;
             candles.forEach((c, i) => {
                 const x = i * step + step * 0.5;
                 const bull = c.c >= c.o;
                 ctx.strokeStyle = bull ? '#34d399' : '#fb7185';
                 ctx.lineWidth = 1;
-                ctx.beginPath(); ctx.moveTo(x, yOf(c.h)); ctx.lineTo(x, yOf(c.l)); ctx.stroke();
-
-                const yO = yOf(c.o), yC = yOf(c.c);
+                ctx.beginPath(); ctx.moveTo(x, yOf(c.h + delta)); ctx.lineTo(x, yOf(c.l + delta)); ctx.stroke();
+                const yO = yOf(c.o + delta), yC = yOf(c.c + delta);
                 ctx.fillStyle = bull ? '#10b981' : '#f43f5e';
                 ctx.fillRect(x - Math.max(1.5, step * 0.32), Math.min(yO, yC), Math.max(3, step * 0.64), Math.max(1.5, Math.abs(yC - yO)));
             });
+
+            if (analysis.action === 'WAIT') {
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+                ctx.font = '700 10px ui-monospace, monospace';
+                ctx.fillText('WAIT — Tiada zon aktif (Strict A+ / ML)', 10, 14);
+            }
         }
 
         function renderTradingView() {
@@ -883,9 +998,9 @@
             s.async = true;
             s.textContent = JSON.stringify({
                 autosize: true,
-                symbol: TV_SYMBOL,
+                symbol: (state.tvSymbol || 'OANDA:XAUUSD').trim(),
                 interval: tfMap[state.tf] || '15',
-                timezone: 'Asia/Kuala_Lumpur',
+                timezone: state.tvTz || 'Asia/Kuala_Lumpur',
                 theme: 'dark',
                 style: '1',
                 locale: 'ms',
@@ -939,20 +1054,11 @@
 
             if (a.action !== 'WAIT' && meta.freshness === 'LIVE') {
                 journal.unshift({
-                    id: Date.now(),
-                    ts: new Date().toISOString(),
-                    action: a.action,
-                    grade: a.grade,
-                    entry: +(a.entry + d).toFixed(2),
-                    sl: +(a.sl + d).toFixed(2),
-                    tp1: +(a.tp1 + d).toFixed(2),
-                    tp2: +(a.tp2 + d).toFixed(2),
-                    ctxKey: a.ctxKey,
-                    feats: a.feats,
-                    mlProb: a.mlProb,
-                    status: 'OPEN',
-                    mode: 'LIVE',
-                    source: meta.sourceLabel
+                    id: Date.now(), ts: new Date().toISOString(), action: a.action, grade: a.grade,
+                    entry: +(a.entry + d).toFixed(2), sl: +(a.sl + d).toFixed(2),
+                    tp1: +(a.tp1 + d).toFixed(2), tp2: +(a.tp2 + d).toFixed(2),
+                    ctxKey: a.ctxKey, feats: a.feats, mlProb: a.mlProb,
+                    status: 'OPEN', mode: 'LIVE', source: meta.sourceLabel
                 });
                 journal = journal.slice(0, 60);
                 safeSet(STORAGE_KEYS.journal, JSON.stringify(journal));
@@ -1017,23 +1123,19 @@
                 renderAnalysis(analysis, data);
 
                 if (data.freshness === 'LIVE') {
-                    setFreshness('LIVE', 'live');
-                    setHeaderStatus('Live XAU', 'live');
+                    setFreshness('LIVE', 'live'); setHeaderStatus('Live XAU', 'live');
                 } else if (data.freshness === 'CACHED') {
-                    setFreshness('CACHED', 'cache');
-                    setHeaderStatus('Cached', 'live');
+                    setFreshness('CACHED', 'cache'); setHeaderStatus('Cached', 'live');
                 } else if (data.freshness === 'STALE_CACHE') {
-                    setFreshness('STALE', 'error');
-                    setHeaderStatus('Stale', 'warn');
+                    setFreshness('STALE', 'error'); setHeaderStatus('Stale', 'warn');
                     showToast(`Feed gagal (${data.error}) — guna STALE_CACHE.`, 'warn');
                 } else {
-                    setFreshness('DEMO', 'demo');
-                    setHeaderStatus('Demo', 'warn');
+                    setFreshness('DEMO', 'demo'); setHeaderStatus('Demo', 'warn');
                 }
             } catch (err) {
-                setFreshness('NO FEED', 'error');
-                setHeaderStatus('Error', 'error');
+                setFreshness('NO FEED', 'error'); setHeaderStatus('Error', 'error');
                 $('signalReason').textContent = `Ralat suapan: ${err.message}`;
+                renderAiChart(lastAnalysis);
                 showToast(err.message, 'error');
             } finally {
                 $('scanBtnIcon').className = 'fa-solid fa-magnifying-glass-chart';
@@ -1044,13 +1146,10 @@
         function syncControlsUI() {
             $('newsGuardPill').textContent = state.newsGuard ? 'ON' : 'OFF';
             $('newsGuardPill').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (state.newsGuard ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-400');
-
             $('strictGuardPill').textContent = state.strictGuard ? 'ON' : 'OFF';
             $('strictGuardPill').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (state.strictGuard ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400');
-
             $('apPullbackPill').textContent = state.apPullbackStrict ? 'STRICT' : 'RELAXED';
             $('apPullbackPill').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold border ' + (state.apPullbackStrict ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30');
-
             $('demoModePill').textContent = state.demoMode ? 'ON' : 'OFF';
             $('demoModePill').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (state.demoMode ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-800 text-slate-400');
 
@@ -1059,6 +1158,9 @@
             $('inputSlUsd').value = state.slUsd;
             $('inputBasisDelta').value = state.basisDelta;
             $('inputApiKey').value = safeGet(STORAGE_KEYS.apiKey, '');
+            $('inputTvSymbol').value = state.tvSymbol || 'OANDA:XAUUSD';
+            $('selSrvOffset').value = state.srvOffset || 'auto';
+            $('selTvTz').value = state.tvTz || 'Asia/Kuala_Lumpur';
             $('apiKeyStateText').textContent = (safeGet(STORAGE_KEYS.apiKey, '') || '').trim() ? 'Key Saved' : 'No Key';
 
             const isTv = state.chartMode === 'tv';
@@ -1072,19 +1174,19 @@
                 const active = Number(btn.dataset.tf) === Number(state.tf);
                 btn.className = 'tv-tf-btn px-2.5 py-1 rounded-lg text-[10px] font-bold transition ' + (active ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
             });
+            renderQuota();
         }
 
         function saveState() { safeSet(STORAGE_KEYS.state, JSON.stringify(state)); }
 
         $('tabBtnScanner').addEventListener('click', () => {
-            $('panelScanner').classList.remove('hidden');
-            $('panelJournal').classList.add('hidden');
+            $('panelScanner').classList.remove('hidden'); $('panelJournal').classList.add('hidden');
             $('tabBtnScanner').className = 'py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5';
             $('tabBtnJournal').className = 'py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5';
+            if (lastAnalysis && state.chartMode === 'ai') renderAiChart(lastAnalysis);
         });
         $('tabBtnJournal').addEventListener('click', () => {
-            $('panelJournal').classList.remove('hidden');
-            $('panelScanner').classList.add('hidden');
+            $('panelJournal').classList.remove('hidden'); $('panelScanner').classList.add('hidden');
             $('tabBtnJournal').className = 'py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5';
             $('tabBtnScanner').className = 'py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5';
             renderJournal();
@@ -1097,8 +1199,7 @@
         $('btnDemoMode').addEventListener('click', () => { state.demoMode = !state.demoMode; saveState(); syncControlsUI(); runScan(true); });
 
         $('btnSentinelToggle').addEventListener('click', () => {
-            state.sentinel = !state.sentinel;
-            saveState();
+            state.sentinel = !state.sentinel; saveState();
             $('sentinelText').textContent = state.sentinel ? 'Sentinel: ON' : 'Sentinel: OFF';
             $('sentinelBar').classList.toggle('hidden', !state.sentinel);
             clearInterval(sentinelTimer);
@@ -1120,10 +1221,28 @@
                 state.riskPct = Number($('inputRiskPct').value) || 1;
                 state.slUsd = Number($('inputSlUsd').value) || 5;
                 state.basisDelta = Number($('inputBasisDelta').value) || 0;
-                saveState();
-                calcLot();
+                saveState(); calcLot();
                 if (lastAnalysis) renderAnalysis(lastAnalysis, { sourceLabel: $('lastScanTime').textContent, freshness: $('freshnessBadge').textContent });
             });
+        });
+
+        $('inputTvSymbol').addEventListener('change', () => { state.tvSymbol = $('inputTvSymbol').value.trim() || 'OANDA:XAUUSD'; saveState(); if (state.chartMode === 'tv') renderTradingView(); });
+        $('selSrvOffset').addEventListener('change', () => { state.srvOffset = $('selSrvOffset').value; saveState(); });
+        $('selTvTz').addEventListener('change', () => { state.tvTz = $('selTvTz').value; saveState(); if (state.chartMode === 'tv') renderTradingView(); });
+
+        $('btnDetectOffset').addEventListener('click', () => {
+            const raw = ($('inputMt5Clock').value || '').replace(/\D/g, '');
+            if (raw.length < 3) { showToast('Masukkan 4 digit jam MT5, cth 1652.', 'warn'); return; }
+            const hh = Number(raw.slice(0, raw.length - 2));
+            const now = new Date();
+            let diff = hh - now.getUTCHours();
+            if (diff > 12) diff -= 24;
+            if (diff < -12) diff += 24;
+            const snap = [0, 1, 2, 3].includes(diff) ? String(diff) : 'auto';
+            state.srvOffset = snap;
+            $('selSrvOffset').value = snap;
+            saveState();
+            showToast(`Anggaran offset server MT5: GMT${diff >= 0 ? '+' : ''}${diff}.`);
         });
 
         $('toggleApiDrawer').addEventListener('click', () => {
@@ -1132,56 +1251,38 @@
         });
         $('btnSaveApiKey').addEventListener('click', () => {
             safeSet(STORAGE_KEYS.apiKey, $('inputApiKey').value.trim());
-            syncControlsUI();
-            showToast('Twelve Data API Key disimpan.');
-            runScan(true);
+            syncControlsUI(); showToast('Twelve Data API Key disimpan.'); runScan(true);
         });
         $('btnClearApiKey').addEventListener('click', () => {
-            safeSet(STORAGE_KEYS.apiKey, '');
-            syncControlsUI();
-            showToast('API Key dipadam.', 'warn');
+            safeSet(STORAGE_KEYS.apiKey, ''); syncControlsUI(); showToast('API Key dipadam.', 'warn');
         });
         $('btnClearCache').addEventListener('click', () => {
             localStorage.removeItem(STORAGE_KEYS.ohlcCache);
             localStorage.removeItem(STORAGE_KEYS.cooldownUntil);
-            updateCooldownBanner();
-            showToast('Cache & cooldown dikosongkan.');
+            updateCooldownBanner(); showToast('Cache & cooldown dikosongkan.');
         });
 
         $('chartModeAi').addEventListener('click', () => { state.chartMode = 'ai'; saveState(); syncControlsUI(); if (lastAnalysis) renderAiChart(lastAnalysis); });
         $('chartModeTv').addEventListener('click', () => { state.chartMode = 'tv'; saveState(); syncControlsUI(); });
         document.querySelectorAll('.tv-tf-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.tf = Number(btn.dataset.tf);
-                saveState();
-                syncControlsUI();
-            });
+            btn.addEventListener('click', () => { state.tf = Number(btn.dataset.tf); saveState(); syncControlsUI(); });
         });
 
         $('journalList').addEventListener('click', (e) => {
             const btn = e.target.closest('.j-btn');
             if (!btn) return;
-            const id = Number(btn.dataset.jid);
-            const res = btn.dataset.res;
-            const row = journal.find(x => x.id === id);
+            const row = journal.find(x => x.id === Number(btn.dataset.jid));
             if (!row || row.status !== 'OPEN') return;
-            row.status = res;
+            row.status = btn.dataset.res;
             safeSet(STORAGE_KEYS.journal, JSON.stringify(journal));
-
             if ((row.mode || 'LIVE') === 'LIVE') {
-                const y = res === 'WIN' ? 1 : 0;
-                const p = Number(row.mlProb) || 0.5;
-                const lr = 0.05;
-                const err = y - p;
+                const y = row.status === 'WIN' ? 1 : 0;
+                const lr = 0.05, err = y - (Number(row.mlProb) || 0.5);
                 const f = row.feats || { t: 1, z: 1, s: 0.85, a: 0.4 };
-                mlWeights.bias = (mlWeights.bias || 0.1) + lr * err;
-                mlWeights.trend = (mlWeights.trend || 0.5) + lr * err * f.t;
-                mlWeights.zone = (mlWeights.zone || 0.4) + lr * err * f.z;
-                mlWeights.session = (mlWeights.session || 0.25) + lr * err * f.s;
-                mlWeights.atr = (mlWeights.atr || 0.2) + lr * err * f.a;
-                mlWeights.updates = (mlWeights.updates || 0) + 1;
+                mlWeights.bias += lr * err; mlWeights.trend += lr * err * f.t;
+                mlWeights.zone += lr * err * f.z; mlWeights.session += lr * err * f.s;
+                mlWeights.atr += lr * err * f.a; mlWeights.updates = (mlWeights.updates || 0) + 1;
                 safeSet(STORAGE_KEYS.mlWeights, JSON.stringify(mlWeights));
-
                 const ck = row.ctxKey || `${row.action}_${row.grade}_LIVE`;
                 bayesStats[ck] = bayesStats[ck] || { w: 0, l: 0 };
                 if (y === 1) bayesStats[ck].w++; else bayesStats[ck].l++;
@@ -1203,31 +1304,27 @@
             if (!f) return;
             try {
                 const parsed = JSON.parse(await f.text());
-                if (Array.isArray(parsed)) {
-                    journal = parsed;
-                } else if (Array.isArray(parsed?.journal)) {
+                if (Array.isArray(parsed)) journal = parsed;
+                else if (Array.isArray(parsed?.journal)) {
                     journal = parsed.journal;
                     if (parsed.mlWeights) { mlWeights = Object.assign(mlWeights, parsed.mlWeights); safeSet(STORAGE_KEYS.mlWeights, JSON.stringify(mlWeights)); }
                     if (parsed.bayesStats) { bayesStats = parsed.bayesStats; safeSet(STORAGE_KEYS.bayesStats, JSON.stringify(bayesStats)); }
-                } else {
-                    throw new Error('Format tidak sah');
-                }
+                } else throw new Error('Format tidak sah');
                 safeSet(STORAGE_KEYS.journal, JSON.stringify(journal));
-                renderJournal();
-                showToast('Journal diimport.');
+                renderJournal(); showToast('Journal diimport.');
             } catch { showToast('Fail JSON tidak sah.', 'error'); }
         });
         $('btnClearJournal').addEventListener('click', () => {
-            journal = [];
-            bayesStats = {};
+            journal = []; bayesStats = {};
             mlWeights = { bias: 0.1, trend: 0.5, zone: 0.4, session: 0.25, atr: 0.2, updates: 0 };
-            safeSet(STORAGE_KEYS.journal, '[]');
-            safeSet(STORAGE_KEYS.bayesStats, '{}');
-            safeSet(STORAGE_KEYS.mlWeights, JSON.stringify(mlWeights));
-            renderJournal();
-            showToast('Journal & weights direset.', 'warn');
+            safeSet(STORAGE_KEYS.journal, '[]'); safeSet(STORAGE_KEYS.bayesStats, '{}'); safeSet(STORAGE_KEYS.mlWeights, JSON.stringify(mlWeights));
+            renderJournal(); showToast('Journal & weights direset.', 'warn');
         });
 
+        window.addEventListener('resize', () => { if (lastAnalysis && state.chartMode === 'ai') renderAiChart(lastAnalysis); });
+
+        updateUtcClock();
+        setInterval(updateUtcClock, 30000);
         syncControlsUI();
         updateCooldownBanner();
         renderJournal();

@@ -388,11 +388,11 @@
                         </label>
                         <div class="col-span-2 rounded-xl border border-slate-800 bg-slate-950/60 p-2.5 flex flex-col gap-2">
                             <p class="text-[10px] text-slate-400 leading-relaxed">
-                                Tak pasti server MT5 anda? Buka carta <b>M1</b> di MT5, lihat masa candle terkini (arahkan kursor ke candle terakhir). Taip jam itu di bawah, app kira offset secara automatik.
+                                Tak pasti server MT5 anda? Buka carta <b>M1</b> di MT5, lihat masa candle terkini (arahkan kursor ke candle terakhir). Taip jam itu di bawah sebagai 4 digit tanpa titik dua (cth 1652 atau 0905), app kira offset secara automatik.
                                 <span class="block mt-1 font-mono text-slate-500">UTC sekarang: <span id="utcClock">--:--</span></span>
                             </p>
                             <div class="flex gap-2">
-                                <input id="inputMt5Clock" type="text" inputmode="numeric" placeholder="Jam MT5 sekarang, cth 16:52" maxlength="5" autocomplete="off" class="flex-1 px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                                <input id="inputMt5Clock" type="text" inputmode="numeric" placeholder="Jam MT5, cth 1652 (tanpa :)" maxlength="5" autocomplete="off" class="flex-1 px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
                                 <button id="btnDetectOffset" type="button" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">Kesan</button>
                             </div>
                         </div>
@@ -2170,9 +2170,9 @@
                 let hi = Math.max(...vis.map(x => x.h)), lo = Math.min(...vis.map(x => x.l));
                 const span0 = hi - lo;
                 if (plan) {
-                    for (const v of [plan.zone.low, plan.zone.high, plan.sl, plan.tp1.price, plan.tp2.price]) {
-                        if (v > hi && v < hi + span0 * 0.6) hi = v;
-                        if (v < lo && v > lo - span0 * 0.6) lo = v;
+                    for (const v of [plan.zone.low, plan.zone.high, plan.entry, plan.sl, plan.tp1.price, plan.tp2.price]) {
+                        if (v > hi && v < hi + span0 * 1.5) hi = v;
+                        if (v < lo && v > lo - span0 * 1.5) lo = v;
                     }
                 }
                 const pad = (hi - lo) * 0.04; hi += pad; lo -= pad;
@@ -2224,18 +2224,39 @@
                     const zt = y(plan.zone.high), zh = Math.max(2, y(plan.zone.low) - y(plan.zone.high));
                     g.fillRect(x0, zt, plotW - x0, zh); g.strokeRect(x0, zt, plotW - x0, zh);
                     g.fillStyle = '#fbbf24'; g.textAlign = 'left';
-                    g.fillText(`ZON ${plan.dirTxt}`, x0 + 4, zt - 3);
-                    const line = (p, color, label) => {
-                        if (!inRange(p)) return;
-                        g.strokeStyle = color; g.setLineDash([5, 3]); g.lineWidth = 1;
-                        g.beginPath(); g.moveTo(x0, y(p)); g.lineTo(plotW, y(p)); g.stroke(); g.setLineDash([]);
-                        g.fillStyle = color; g.textAlign = 'left'; g.fillText(`${label} ${p.toFixed(1)}`, plotW + 2, y(p) - 2);
-                    };
-                    line(plan.entry, '#e2e8f0', 'E');
-                    line(plan.sl, '#f43f5e', 'SL');
-                    line(plan.tp1.price, '#10b981', 'TP1');
-                    line(plan.tp2.price, '#22d3ee', 'TP2');
+                    g.fillText(`ZON ${plan.dirTxt}${state.lastResult.action === 'WAIT' ? ' (WAIT, belum masuk)' : ''}`, x0 + 4, zt - 3);
+                    const yc = p => Math.max(padT, Math.min(padT + plotH, y(p)));
+                    // kawasan untung (Entry -> TP2) dan rugi (Entry -> SL), macam alat posisi MT5
+                    g.fillStyle = 'rgba(16,185,129,0.07)';
+                    g.fillRect(x0, Math.min(yc(plan.entry), yc(plan.tp2.price)), plotW - x0, Math.abs(yc(plan.entry) - yc(plan.tp2.price)));
+                    g.fillStyle = 'rgba(244,63,94,0.09)';
+                    g.fillRect(x0, Math.min(yc(plan.entry), yc(plan.sl)), plotW - x0, Math.abs(yc(plan.entry) - yc(plan.sl)));
+                    const items = [
+                        { p: plan.entry, color: '#e2e8f0', label: 'E' },
+                        { p: plan.sl, color: '#f43f5e', label: 'SL' },
+                        { p: plan.tp1.price, color: '#10b981', label: 'TP1' },
+                        { p: plan.tp2.price, color: '#22d3ee', label: 'TP2' }
+                    ].map(it => {
+                        const out = it.p > hi ? 1 : it.p < lo ? -1 : 0;
+                        return { ...it, out, yy: yc(it.p) };
+                    }).sort((m, n) => m.yy - n.yy);
+                    let prevLabelY = -99;
+                    for (const it of items) {
+                        g.strokeStyle = it.color; g.lineWidth = 1.4; g.setLineDash(it.out ? [2, 4] : [6, 3]);
+                        g.beginPath(); g.moveTo(x0, it.yy); g.lineTo(plotW, it.yy); g.stroke(); g.setLineDash([]);
+                        const txt = `${it.label} ${it.p.toFixed(1)}${it.out === 1 ? ' \u25B2' : it.out === -1 ? ' \u25BC' : ''}`;
+                        const tw = g.measureText(txt).width + 8;
+                        const ly = Math.max(it.yy, prevLabelY + 13);
+                        prevLabelY = ly;
+                        g.fillStyle = it.color; g.fillRect(plotW - tw - 2, ly - 11, tw, 12);
+                        g.fillStyle = '#0f172a'; g.textAlign = 'left'; g.fillText(txt, plotW - tw + 2, ly - 2);
+                    }
                     g.lineWidth = 1;
+                }
+
+                if (!plan) {
+                    g.fillStyle = '#94a3b8'; g.textAlign = 'left';
+                    g.fillText('Tiada plan entry (WAIT): garis SL/TP muncul bila ada zon sah', 6, padT + 10);
                 }
 
                 const spot = last(series).c;
@@ -2382,8 +2403,9 @@
                 const tickUtc = () => { const el = $('utcClock'); if (el) el.textContent = new Date().toISOString().slice(11, 16); };
                 tickUtc(); setInterval(tickUtc, 15000);
                 $('btnDetectOffset')?.addEventListener('click', () => {
-                    const m = /^\s*(\d{1,2})[:.](\d{2})\s*$/.exec($('inputMt5Clock')?.value || '');
-                    if (!m || +m[1] > 23 || +m[2] > 59) { showToast('Format jam: HH:MM, cth 16:52', 'warn'); return; }
+                    const digits = ($('inputMt5Clock')?.value || '').replace(/\D/g, '');
+                    const m = (digits.length === 3 || digits.length === 4) ? [null, digits.slice(0, -2), digits.slice(-2)] : null;
+                    if (!m || +m[1] > 23 || +m[2] > 59) { showToast('Taip 4 digit tanpa titik dua, cth 1652 atau 0905', 'warn'); return; }
                     const now = new Date();
                     let diff = (+m[1] * 60 + +m[2]) - (now.getUTCHours() * 60 + now.getUTCMinutes());
                     while (diff > 720) diff -= 1440;

@@ -365,6 +365,11 @@
                         <input id="inputApiKey" type="password" placeholder="Pilihan: Twelve Data API Key..." autocomplete="off" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
                         <button id="btnSaveApiKey" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Simpan</button>
                     </div>
+                    <div class="flex flex-col gap-1">
+                        <div id="quotaText" class="text-[10px] font-mono text-slate-300">Kuota Twelve Data hari ini: 0/800</div>
+                        <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div id="quotaBar" class="h-full rounded-full bg-emerald-500 transition-all" style="width:0%"></div></div>
+                        <div class="text-[9px] text-slate-500">Reset 00:00 UTC (8 pagi waktu Malaysia). Auto-scan berhenti pada 760, tick dimatikan pada 640.</div>
+                    </div>
                     <div class="grid grid-cols-2 gap-2">
                         <label class="flex flex-col gap-1 text-[10px] text-slate-400">
                             Simbol TradingView (broker MT5 anda)
@@ -376,11 +381,21 @@
                             </datalist>
                         </label>
                         <label class="flex flex-col gap-1 text-[10px] text-slate-400">
-                            Waktu server MT5 (untuk candle H4)
+                            Waktu server MT5 (candle H4)
                             <select id="selSrvOffset" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
-                                <option value="0">GMT+0</option><option value="1">GMT+1</option><option value="2">GMT+2 (musim sejuk)</option><option value="3">GMT+3 (musim panas)</option>
+                                <option value="auto">Auto (GMT+2 / +3 ikut DST)</option><option value="0">GMT+0</option><option value="1">GMT+1</option><option value="2">GMT+2 tetap</option><option value="3">GMT+3 tetap</option>
                             </select>
                         </label>
+                        <div class="col-span-2 rounded-xl border border-slate-800 bg-slate-950/60 p-2.5 flex flex-col gap-2">
+                            <p class="text-[10px] text-slate-400 leading-relaxed">
+                                Tak pasti server MT5 anda? Buka carta <b>M1</b> di MT5, lihat masa candle terkini (arahkan kursor ke candle terakhir). Taip jam itu di bawah, app kira offset secara automatik.
+                                <span class="block mt-1 font-mono text-slate-500">UTC sekarang: <span id="utcClock">--:--</span></span>
+                            </p>
+                            <div class="flex gap-2">
+                                <input id="inputMt5Clock" type="text" inputmode="numeric" placeholder="Jam MT5 sekarang, cth 16:52" maxlength="5" autocomplete="off" class="flex-1 px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
+                                <button id="btnDetectOffset" type="button" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold transition">Kesan</button>
+                            </div>
+                        </div>
                         <label class="flex flex-col gap-1 text-[10px] text-slate-400 col-span-2">
                             Zon masa paparan TradingView
                             <select id="selTvTz" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-white focus:outline-none focus:border-amber-500">
@@ -495,14 +510,18 @@
                 ohlcCache: 'atp_xau_ohlc_cache_v3',
                 tvSymbol: 'atp_xau_tv_symbol',
                 tvTz: 'atp_xau_tv_tz',
-                srvOffset: 'atp_xau_srv_offset'
+                srvOffset: 'atp_xau_srv_offset',
+                tdQuota: 'atp_xau_td_quota_v1'
             };
 
             const TF_MS = { m15: 15 * 60e3, h1: 60 * 60e3, h4: 240 * 60e3 };
             const CACHE_TTL = { m15: 4 * 60e3, h1: 10 * 60e3, h4: 30 * 60e3 };
             const OUTPUT_SIZE = 200;
             const H1_FETCH_SIZE = 840; // ~210 candle H4 selepas agregat
-            const TD_TICK_MS = 60 * 1000;
+            const TD_TICK_MS = 5 * 60 * 1000;
+            const TD_DAILY_LIMIT = 800;
+            const TD_SOFT_LIMIT = 640;  // 80%: matikan live tick
+            const TD_HARD_LIMIT = 760;  // 95%: henti scan automatik, manual masih boleh
             const DEFAULT_TV_SYMBOL = 'OANDA:XAUUSD';
             const SENTINEL_INTERVAL_MS = 5 * 60e3;
             const LIVE_TICK_INTERVAL_MS = 10 * 1000;
@@ -534,7 +553,7 @@
                 apiKey: '',
                 tvSymbol: DEFAULT_TV_SYMBOL,
                 tvTz: 'Asia/Kuala_Lumpur',
-                srvOffset: 2,
+                srvOffset: 'auto',
                 balance: 500,
                 riskPct: 1,
                 slUsd: 5,
@@ -648,8 +667,9 @@
                 state.apiKey = safeGet(STORAGE_KEYS.apiKey, '').trim();
                 state.tvSymbol = (safeGet(STORAGE_KEYS.tvSymbol, DEFAULT_TV_SYMBOL) || DEFAULT_TV_SYMBOL).trim().toUpperCase();
                 state.tvTz = safeGet(STORAGE_KEYS.tvTz, 'Asia/Kuala_Lumpur');
-                const so = parseInt(safeGet(STORAGE_KEYS.srvOffset, '2'), 10);
-                state.srvOffset = Number.isFinite(so) && so >= 0 && so <= 3 ? so : 2;
+                const soRaw = safeGet(STORAGE_KEYS.srvOffset, 'auto');
+                const so = parseInt(soRaw, 10);
+                state.srvOffset = soRaw !== 'auto' && Number.isFinite(so) && so >= 0 && so <= 3 ? so : 'auto';
                 state.balance = parseFloat(safeGet(STORAGE_KEYS.balance, '500')) || 500;
                 state.riskPct = parseFloat(safeGet(STORAGE_KEYS.riskPct, '1')) || 1;
                 state.slUsd = parseFloat(safeGet(STORAGE_KEYS.slUsd, '5')) || 5;
@@ -1332,6 +1352,7 @@
             async function fetchTwelveDataSeries(interval, size, signal) {
                 if (!state.apiKey) throw new Error('No Twelve Data API Key');
                 const url = `https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${encodeURIComponent(interval)}&outputsize=${size}&timezone=UTC&order=desc&apikey=${encodeURIComponent(state.apiKey)}`;
+                quotaAdd(1);
                 const res = await fetchWithTimeout(url, { signal }, 15000);
                 if (res.status === 429) throw new Error('HTTP 429 rate limit');
                 const json = await res.json();
@@ -1346,6 +1367,7 @@
 
             async function fetchTwelveDataPrice(signal) {
                 const url = `https://api.twelvedata.com/price?symbol=XAU/USD&apikey=${encodeURIComponent(state.apiKey)}`;
+                quotaAdd(1);
                 const res = await fetchWithTimeout(url, { signal }, 10000);
                 if (res.status === 429) throw new Error('HTTP 429 rate limit');
                 const json = await res.json();
@@ -1354,12 +1376,53 @@
                 return price;
             }
 
+            // ---- Kuota harian Twelve Data (reset 00:00 UTC) ----
+            function quotaRead() {
+                const day = new Date().toISOString().slice(0, 10);
+                try { const q = JSON.parse(safeGet(STORAGE_KEYS.tdQuota, '{}')); if (q && q.day === day) return q; } catch { /* ignore */ }
+                return { day, n: 0 };
+            }
+            function quotaUsed() { return quotaRead().n; }
+            function quotaAdd(n = 1) {
+                const q = quotaRead(); q.n += n;
+                safeSet(STORAGE_KEYS.tdQuota, JSON.stringify(q));
+                renderQuota();
+                return q.n;
+            }
+            function renderQuota() {
+                const used = quotaUsed();
+                const pct = Math.min(100, Math.round(used / TD_DAILY_LIMIT * 100));
+                const txt = $('quotaText'), bar = $('quotaBar');
+                const color = used >= TD_HARD_LIMIT ? 'bg-rose-500' : used >= TD_SOFT_LIMIT ? 'bg-amber-400' : 'bg-emerald-500';
+                if (txt) txt.textContent = `Kuota Twelve Data hari ini: ${used}/${TD_DAILY_LIMIT}`;
+                if (bar) { bar.style.width = pct + '%'; bar.className = `h-full rounded-full transition-all ${color}`; }
+                if (state.apiKey && state.apiKey.length >= 8 && $('apiKeyStateText')) $('apiKeyStateText').textContent = `TD XAU/USD \u2022 ${used}/${TD_DAILY_LIMIT}`;
+            }
+
+            // ---- Pasaran emas tutup: Jumaat 22:00 UTC hingga Ahad 22:00 UTC ----
+            function isGoldMarketClosed(ms = Date.now()) {
+                const d = new Date(ms), day = d.getUTCDay(), h = d.getUTCHours();
+                return day === 6 || (day === 5 && h >= 22) || (day === 0 && h < 22);
+            }
+
+            // ---- Offset server MT5: 'auto' = GMT+2 (musim sejuk) / GMT+3 (DST AS) ----
+            function isUsDst(ms) {
+                const y = new Date(ms).getUTCFullYear();
+                const dowMar = new Date(Date.UTC(y, 2, 1)).getUTCDay();
+                const dowNov = new Date(Date.UTC(y, 10, 1)).getUTCDay();
+                const start = Date.UTC(y, 2, 1 + (7 - dowMar) % 7 + 7, 7);
+                const end = Date.UTC(y, 10, 1 + (7 - dowNov) % 7, 6);
+                return ms >= start && ms < end;
+            }
+            function offsetAt(ms) { return state.srvOffset === 'auto' ? (isUsDst(ms) ? 3 : 2) : state.srvOffset; }
+
             // Bina candle H4 daripada H1 mengikut sempadan masa server broker MT5 (GMT+offset)
-            function aggregateH4(h1, offsetHours) {
-                const off = offsetHours * 3600e3, H4 = 4 * 3600e3;
+            function aggregateH4(h1) {
+                const H4 = 4 * 3600e3;
                 const out = [];
                 let cur = null;
                 for (const c of h1) {
+                    const off = offsetAt(c.t) * 3600e3;
                     const b = Math.floor((c.t + off) / H4) * H4 - off;
                     if (!cur || cur.t !== b) {
                         cur = { t: b, o: c.o, h: c.h, l: c.l, c: c.c };
@@ -1398,7 +1461,7 @@
                 cooldownTickTimer = setInterval(tick, 1000);
             }
 
-            async function loadMarketData(signal, forceLive = false) {
+            async function loadMarketData(signal, forceLive = false, isAuto = false) {
                 if (state.demoMode) {
                     const demoRaw = generateDemoData();
                     if (demoRaw) {
@@ -1415,35 +1478,47 @@
                     if (hasKey) return e.source === 'TD' && e.off === state.srvOffset;
                     return e.source !== 'TD';
                 };
-                const allFresh = !forceLive && ['m15', 'h1', 'h4'].every(k => usable(k) && (now - cache[k].savedAt) < CACHE_TTL[k]);
-                if (allFresh) {
-                    return {
-                        raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles },
-                        freshness: 'CACHED',
-                        source: cache.m15.source || 'CACHE',
-                        sourceLabel: 'Cache TTL'
-                    };
-                }
+                const allUsable = ['m15', 'h1', 'h4'].every(usable);
+                const fromCache = (freshness, label) => ({
+                    raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles },
+                    freshness, source: cache.m15.source || 'CACHE', sourceLabel: label
+                });
 
-                // 1. Utama: Twelve Data XAU/USD (spot sebenar, sama jenis dengan MT5)
                 if (hasKey) {
-                    if (Date.now() >= state.cooldownUntil) {
+                    // 1. Utama: Twelve Data XAU/USD. Hemat kuota: M15 setiap ~4 min, H1/H4 sekali sejam.
+                    const hourNow = Math.floor(now / 3600e3);
+                    const m15Fresh = usable('m15') && (now - cache.m15.savedAt) < CACHE_TTL.m15;
+                    const h1Fresh = usable('h1') && usable('h4') && Math.floor(cache.h1.savedAt / 3600e3) === hourNow;
+
+                    if (!forceLive && isGoldMarketClosed(now) && allUsable) return fromCache('CACHED', 'Pasaran tutup (cache)');
+                    if (!forceLive && m15Fresh && h1Fresh) return fromCache('LIVE', 'XAU/USD (cache)');
+
+                    const needM15 = forceLive || !m15Fresh;
+                    const needH1 = forceLive || !h1Fresh;
+                    const cost = (needM15 ? 1 : 0) + (needH1 ? 1 : 0);
+                    const blockedByQuota = isAuto && !forceLive && quotaUsed() + cost > TD_HARD_LIMIT;
+                    const blockedByCooldown = Date.now() < state.cooldownUntil;
+
+                    if (!blockedByQuota && !blockedByCooldown) {
                         try {
                             const [m15, h1raw] = await Promise.all([
-                                fetchTwelveDataSeries('15min', OUTPUT_SIZE, signal),
-                                fetchTwelveDataSeries('1h', H1_FETCH_SIZE, signal)
+                                needM15 ? fetchTwelveDataSeries('15min', OUTPUT_SIZE, signal) : Promise.resolve(cache.m15.candles),
+                                needH1 ? fetchTwelveDataSeries('1h', H1_FETCH_SIZE, signal) : Promise.resolve(null)
                             ]);
-                            const h1 = h1raw.slice(-OUTPUT_SIZE);
-                            const h4 = aggregateH4(h1raw, state.srvOffset).slice(-OUTPUT_SIZE);
-                            if (h4.length < 60) throw new Error('H4 terlalu pendek selepas agregat');
+                            let h1, h4;
+                            if (h1raw) {
+                                h1 = h1raw.slice(-OUTPUT_SIZE);
+                                h4 = aggregateH4(h1raw).slice(-OUTPUT_SIZE);
+                                if (h4.length < 60) throw new Error('H4 terlalu pendek selepas agregat');
+                            } else { h1 = cache.h1.candles; h4 = cache.h4.candles; }
                             const off = state.srvOffset;
                             writeCacheStore({
-                                m15: { savedAt: now, source: 'TD', off, candles: m15 },
-                                h1: { savedAt: now, source: 'TD', off, candles: h1 },
-                                h4: { savedAt: now, source: 'TD', off, candles: h4 }
+                                m15: { savedAt: needM15 ? now : cache.m15.savedAt, source: 'TD', off, candles: m15 },
+                                h1: { savedAt: needH1 ? now : cache.h1.savedAt, source: 'TD', off, candles: h1 },
+                                h4: { savedAt: needH1 ? now : cache.h4.savedAt, source: 'TD', off, candles: h4 }
                             });
                             lastSyncAt = now;
-                            return { raw: { m15, h1, h4 }, freshness: 'LIVE', source: 'TD', sourceLabel: `XAU/USD (GMT+${off})` };
+                            return { raw: { m15, h1, h4 }, freshness: 'LIVE', source: 'TD', sourceLabel: `XAU/USD (GMT+${offsetAt(now)})` };
                         } catch (tdErr) {
                             if (String(tdErr.message || '').includes('429')) {
                                 state.cooldownUntil = Date.now() + COOLDOWN_429_MS;
@@ -1454,19 +1529,15 @@
                             state.lastTdError = String(tdErr.message || tdErr);
                         }
                     }
-                    // TD gagal / cooldown: guna cache XAU/USD sahaja. TIADA fallback PAXG senyap.
-                    if (['m15', 'h1', 'h4'].every(usable)) {
-                        return {
-                            raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles },
-                            freshness: 'CACHED',
-                            source: 'TD',
-                            sourceLabel: 'Cache XAU/USD'
-                        };
-                    }
-                    throw new Error(`Twelve Data gagal${state.lastTdError ? ': ' + state.lastTdError : ''}. Semak API key / tunggu cooldown.`);
+                    // TD gagal / cooldown / kuota hampir habis: cache XAU/USD sahaja. TIADA fallback PAXG senyap.
+                    if (allUsable) return fromCache('CACHED', blockedByQuota ? 'Kuota hampir habis (cache)' : 'Cache XAU/USD');
+                    throw new Error(blockedByQuota
+                        ? 'Kuota Twelve Data harian hampir habis. Tekan Scan manual jika perlu.'
+                        : `Twelve Data gagal${state.lastTdError ? ': ' + state.lastTdError : ''}. Semak API key / tunggu cooldown.`);
                 }
 
                 // 2. Tanpa API key: PAXG/USDT (BUKAN XAU/USD, harga boleh beza $2-$15 daripada MT5)
+                if (!forceLive && ['m15', 'h1', 'h4'].every(k => usable(k) && (now - cache[k].savedAt) < CACHE_TTL[k])) return fromCache('CACHED', 'Cache PAXG');
                 try {
                     const [k15, k1h, k4h] = await Promise.all([
                         fetchBinanceKlines('15m', signal),
@@ -1487,14 +1558,7 @@
                         sourceLabel: 'PAXG \u2260 XAU (masukkan API key)'
                     };
                 } catch (_binanceErr) {
-                    if (['m15', 'h1', 'h4'].every(usable)) {
-                        return {
-                            raw: { m15: cache.m15.candles, h1: cache.h1.candles, h4: cache.h4.candles },
-                            freshness: 'CACHED',
-                            source: cache.m15.source || 'CACHE',
-                            sourceLabel: 'Cache PAXG'
-                        };
-                    }
+                    if (allUsable) return fromCache('CACHED', 'Cache PAXG');
                     const fallbackDemo = generateDemoData();
                     if (fallbackDemo) {
                         return { raw: fallbackDemo, freshness: 'DEMO', source: 'DEMO_FALLBACK', sourceLabel: 'Offline Demo' };
@@ -1802,7 +1866,8 @@
 
                 try {
                     const forceLive = trigger === 'Force Live';
-                    const loaded = await loadMarketData(scanAbortController.signal, forceLive);
+                    const isAuto = /^(Sentinel|Init|BootCheck)/.test(trigger);
+                    const loaded = await loadMarketData(scanAbortController.signal, forceLive, isAuto);
                     if (!loaded || !loaded.raw || !loaded.raw.m15?.length || !loaded.raw.h1?.length || !loaded.raw.h4?.length) {
                         throw new Error('Data OHLC tidak lengkap');
                     }
@@ -2187,7 +2252,7 @@
             // =========================================================================
             function syncGuardsUi() {
                 const hasKey = Boolean(state.apiKey && state.apiKey.length >= 8);
-                if ($('apiKeyStateText')) $('apiKeyStateText').textContent = hasKey ? 'TD XAU/USD' : 'PAXG (\u2260 XAU)';
+                if ($('apiKeyStateText')) $('apiKeyStateText').textContent = hasKey ? `TD XAU/USD \u2022 ${quotaUsed()}/${TD_DAILY_LIMIT}` : 'PAXG (\u2260 XAU)';
                 const keyLabel = $('apiKeyStateLabel');
                 if (keyLabel) { keyLabel.classList.toggle('text-emerald-400', hasKey); keyLabel.classList.toggle('text-amber-400', !hasKey); }
                 const setPill = (id, active, activeClass) => {
@@ -2268,6 +2333,7 @@
                     try {
                         let price;
                         if (state.apiKey) {
+                            if (state.sentinelActive || isGoldMarketClosed() || quotaUsed() >= TD_SOFT_LIMIT) return;
                             if (Date.now() < state.cooldownUntil || Date.now() - lastTdTickAt < TD_TICK_MS) return;
                             lastTdTickAt = Date.now();
                             price = await fetchTwelveDataPrice(null);
@@ -2294,6 +2360,7 @@
             function bindEvents() {
                 if ($('inputTvSymbol')) $('inputTvSymbol').value = state.tvSymbol;
                 if ($('selSrvOffset')) $('selSrvOffset').value = String(state.srvOffset);
+                renderQuota();
                 if ($('selTvTz')) $('selTvTz').value = state.tvTz;
                 const refreshTv = () => { if (state.chartMode === 'tv') initTradingViewChart(state.currentTf); };
                 $('inputTvSymbol')?.addEventListener('change', e => {
@@ -2305,10 +2372,28 @@
                     state.tvTz = e.target.value; safeSet(STORAGE_KEYS.tvTz, state.tvTz); refreshTv();
                 });
                 $('selSrvOffset')?.addEventListener('change', e => {
-                    state.srvOffset = parseInt(e.target.value, 10) || 0; safeSet(STORAGE_KEYS.srvOffset, String(state.srvOffset));
+                    const v = e.target.value;
+                    state.srvOffset = v === 'auto' ? 'auto' : (parseInt(v, 10) || 0);
+                    safeSet(STORAGE_KEYS.srvOffset, String(state.srvOffset));
                     safeRemove(STORAGE_KEYS.ohlcCache);
-                    showToast(`Server MT5 GMT+${state.srvOffset}, H4 dibina semula...`, 'info');
+                    showToast(`Server MT5: ${state.srvOffset === 'auto' ? 'Auto' : 'GMT+' + state.srvOffset}, H4 dibina semula...`, 'info');
                     runAutoScan('Force Live', true);
+                });
+                const tickUtc = () => { const el = $('utcClock'); if (el) el.textContent = new Date().toISOString().slice(11, 16); };
+                tickUtc(); setInterval(tickUtc, 15000);
+                $('btnDetectOffset')?.addEventListener('click', () => {
+                    const m = /^\s*(\d{1,2})[:.](\d{2})\s*$/.exec($('inputMt5Clock')?.value || '');
+                    if (!m || +m[1] > 23 || +m[2] > 59) { showToast('Format jam: HH:MM, cth 16:52', 'warn'); return; }
+                    const now = new Date();
+                    let diff = (+m[1] * 60 + +m[2]) - (now.getUTCHours() * 60 + now.getUTCMinutes());
+                    while (diff > 720) diff -= 1440;
+                    while (diff <= -720) diff += 1440;
+                    const hrs = Math.round(diff / 60);
+                    if (hrs < 0 || hrs > 3) { showToast(`Dikesan GMT${hrs >= 0 ? '+' : ''}${hrs}, tidak disokong (0 hingga +3). Semak jam yang ditaip.`, 'error'); return; }
+                    const val = hrs === offsetAt(Date.now()) && (hrs === 2 || hrs === 3) ? 'auto' : String(hrs);
+                    if ($('selSrvOffset')) $('selSrvOffset').value = val;
+                    $('selSrvOffset')?.dispatchEvent(new Event('change'));
+                    showToast(`Server MT5 dikesan GMT+${hrs}${val === 'auto' ? ' (Auto DST dipilih)' : ''}`, 'success');
                 });
                 const tabOn = 'py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5';
                 const tabOff = 'py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5';

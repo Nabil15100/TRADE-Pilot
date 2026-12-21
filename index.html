@@ -123,9 +123,9 @@
                     <div id="tvChartContainer" class="w-full h-full hidden"></div>
                 </div>
                 <div id="chartLegend" class="px-3 py-1.5 border-t border-slate-800/80 flex flex-wrap gap-x-3 gap-y-0.5 text-[9px] font-mono text-slate-500">
-                    <span><span class="inline-block w-2 h-2 rounded-sm bg-emerald-500/50 mr-1"></span>OB/FVG bullish</span>
-                    <span><span class="inline-block w-2 h-2 rounded-sm bg-rose-500/50 mr-1"></span>OB/FVG bearish</span>
-                    <span><span class="inline-block w-2 h-2 rounded-sm bg-amber-400/70 mr-1"></span>Zon entry AI</span>
+                    <span><span class="inline-block w-2 h-2 rounded-sm bg-emerald-500/50 mr-1"></span>Discount / BUY zone</span>
+                    <span><span class="inline-block w-2 h-2 rounded-sm bg-rose-500/50 mr-1"></span>Premium / SELL zone</span>
+                    <span><span class="inline-block w-2 h-2 rounded-sm bg-amber-400/70 mr-1"></span>Spot & Entry AI</span>
                 </div>
             </section>
 
@@ -512,7 +512,7 @@
             quota: 'atp_v2_td_quota',
             ohlcCache: 'atp_v2_xau_cache',
             cooldownUntil: 'atp_v2_td_cooldown',
-            state: 'atp_v2_xau_state_fixed',
+            state: 'atp_v2_xau_state_fixed_v2',
             journal: 'atp_v2_xau_journal',
             mlWeights: 'atp_v2_xau_ml',
             bayesStats: 'atp_v2_xau_bayes'
@@ -905,18 +905,20 @@
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             const dpr = window.devicePixelRatio || 1;
-            const rect = canvas.parentElement.getBoundingClientRect();
-            canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-            canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const wrap = canvas.parentElement;
+            const rect = wrap.getBoundingClientRect();
+            const w = Math.max(260, Math.floor(rect.width || wrap.clientWidth || 420));
+            const h = Math.max(220, Math.floor(rect.height || wrap.clientHeight || 290));
 
-            const w = rect.width, h = rect.height;
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, w, h);
 
             if (!analysis?.m15?.length) {
                 ctx.fillStyle = '#94a3b8';
                 ctx.font = '600 12px Inter, sans-serif';
-                ctx.fillText('AI Zones: Tiada data candle — tekan Auto-Scan atau aktifkan Demo', 12, h / 2);
+                ctx.fillText('AI Zones: Tiada data candle — aktifkan Demo atau simpan API Key', 14, h / 2);
                 return;
             }
 
@@ -928,13 +930,25 @@
                 prices.push(analysis.sl + delta, analysis.tp1 + delta, analysis.tp2 + delta, analysis.zoneLow + delta, analysis.zoneHigh + delta);
             }
 
-            const maxP = Math.max(...prices), minP = Math.min(...prices);
+            const maxP = Math.max(...prices);
+            const minP = Math.min(...prices);
             const span = Math.max(0.5, maxP - minP);
-            const padRight = 56;
+            const padRight = 66;
             const plotW = Math.max(40, w - padRight);
-            const yOf = (p) => 20 + (h - 36) * (1 - (p - minP) / span);
+            const yOf = (p) => 22 + (h - 38) * (1 - (p - minP) / span);
 
-            // Zon Discount / Premium halus
+            // Paksi harga kanan (min / eq / max)
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(plotW, 0, padRight, h);
+            ctx.strokeStyle = '#1e293b';
+            ctx.beginPath(); ctx.moveTo(plotW, 0); ctx.lineTo(plotW, h); ctx.stroke();
+
+            ctx.font = '600 9px ui-monospace, monospace';
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(maxP.toFixed(2), plotW + 4, 25);
+            ctx.fillText(minP.toFixed(2), plotW + 4, h - 14);
+
+            // Zon Discount / Premium + EQ
             if (Number.isFinite(analysis.eq)) {
                 const yEq = yOf(analysis.eq + delta);
                 ctx.fillStyle = 'rgba(16, 185, 129, 0.04)';
@@ -947,9 +961,12 @@
                 ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
                 ctx.beginPath(); ctx.moveTo(0, yEq); ctx.lineTo(plotW, yEq); ctx.stroke();
                 ctx.restore();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(`EQ ${(analysis.eq + delta).toFixed(1)}`, plotW + 4, yEq + 3);
             }
 
-            // Kotak Zon Entry AI & aras
+            // Zon Entry AI & aras BUY/SELL
             if (analysis.action !== 'WAIT') {
                 const yTop = yOf(Math.max(analysis.zoneLow, analysis.zoneHigh) + delta);
                 const yBot = yOf(Math.min(analysis.zoneLow, analysis.zoneHigh) + delta);
@@ -961,7 +978,7 @@
                     ctx.strokeStyle = color; ctx.lineWidth = 1.2;
                     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
                     ctx.fillStyle = color; ctx.font = '700 9px ui-monospace, monospace';
-                    ctx.fillText(`${tag} ${(val + delta).toFixed(1)}`, plotW + 3, y + 3);
+                    ctx.fillText(`${tag} ${(val + delta).toFixed(1)}`, plotW + 4, y + 3);
                 };
                 drawLevel(analysis.entry, '#fbbf24', 'E');
                 drawLevel(analysis.sl,    '#fb7185', 'SL');
@@ -982,8 +999,21 @@
                 ctx.fillRect(x - Math.max(1.5, step * 0.32), Math.min(yO, yC), Math.max(3, step * 0.64), Math.max(1.5, Math.abs(yC - yO)));
             });
 
+            // Garis harga semasa (Spot) + badge harga
+            const lastP = candles[candles.length - 1].c + delta;
+            const ySpot = yOf(lastP);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.setLineDash([2, 2]);
+            ctx.beginPath(); ctx.moveTo(0, ySpot); ctx.lineTo(plotW, ySpot); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(plotW, ySpot - 7, padRight, 14);
+            ctx.fillStyle = '#090d16';
+            ctx.font = '800 9px ui-monospace, monospace';
+            ctx.fillText(lastP.toFixed(2), plotW + 3, ySpot + 3);
+
             if (analysis.action === 'WAIT') {
-                ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+                ctx.fillStyle = '#e2e8f0';
                 ctx.font = '700 10px ui-monospace, monospace';
                 ctx.fillText('WAIT — Tiada zon aktif (Strict A+ / ML)', 10, 14);
             }
@@ -1065,7 +1095,7 @@
             }
             renderJournal();
             calcLot();
-            renderAiChart(a);
+            if (state.chartMode === 'ai') renderAiChart(a);
         }
 
         function renderJournal() {
@@ -1135,7 +1165,7 @@
             } catch (err) {
                 setFreshness('NO FEED', 'error'); setHeaderStatus('Error', 'error');
                 $('signalReason').textContent = `Ralat suapan: ${err.message}`;
-                renderAiChart(lastAnalysis);
+                if (state.chartMode === 'ai') renderAiChart(lastAnalysis);
                 showToast(err.message, 'error');
             } finally {
                 $('scanBtnIcon').className = 'fa-solid fa-magnifying-glass-chart';
@@ -1169,6 +1199,7 @@
             $('chartModeAi').className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold transition ' + (!isTv ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300');
             $('chartModeTv').className = 'px-2.5 py-1 rounded-lg text-[10px] font-bold transition ' + (isTv ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300');
             if (isTv) renderTradingView();
+            else requestAnimationFrame(() => renderAiChart(lastAnalysis));
 
             document.querySelectorAll('.tv-tf-btn').forEach(btn => {
                 const active = Number(btn.dataset.tf) === Number(state.tf);
@@ -1183,7 +1214,7 @@
             $('panelScanner').classList.remove('hidden'); $('panelJournal').classList.add('hidden');
             $('tabBtnScanner').className = 'py-2 rounded-xl text-xs font-semibold transition-all bg-slate-800 text-amber-400 shadow-sm flex items-center justify-center gap-1.5';
             $('tabBtnJournal').className = 'py-2 rounded-xl text-xs font-semibold transition-all text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5';
-            if (lastAnalysis && state.chartMode === 'ai') renderAiChart(lastAnalysis);
+            if (state.chartMode === 'ai') requestAnimationFrame(() => renderAiChart(lastAnalysis));
         });
         $('tabBtnJournal').addEventListener('click', () => {
             $('panelJournal').classList.remove('hidden'); $('panelScanner').classList.add('hidden');
@@ -1262,7 +1293,7 @@
             updateCooldownBanner(); showToast('Cache & cooldown dikosongkan.');
         });
 
-        $('chartModeAi').addEventListener('click', () => { state.chartMode = 'ai'; saveState(); syncControlsUI(); if (lastAnalysis) renderAiChart(lastAnalysis); });
+        $('chartModeAi').addEventListener('click', () => { state.chartMode = 'ai'; saveState(); syncControlsUI(); });
         $('chartModeTv').addEventListener('click', () => { state.chartMode = 'tv'; saveState(); syncControlsUI(); });
         document.querySelectorAll('.tv-tf-btn').forEach(btn => {
             btn.addEventListener('click', () => { state.tf = Number(btn.dataset.tf); saveState(); syncControlsUI(); });
